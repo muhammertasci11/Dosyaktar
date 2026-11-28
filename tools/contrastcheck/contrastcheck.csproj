@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>contrastcheck</AssemblyName>
+    <RootNamespace>ContrastCheck</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The palette code under test, linked rather than copied so the
+         report always describes the colours the app actually ships. -->
+    <Compile Include="..\..\Dosyaktar\ThemeManager.cs" Link="ThemeManager.cs" />
+  </ItemGroup>
+</Project>
