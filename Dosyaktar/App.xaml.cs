@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Dosyaktar.Localization;
 using Dosyaktar.Services;
@@ -12,6 +14,9 @@ namespace Dosyaktar
     {
         /// <summary>True for CLI-driven runs (screenshots): nothing is written to settings.</summary>
         public static bool Ephemeral { get; private set; }
+
+        /// <summary>--pair-port= : eşleştirme portunu bu oturum için değiştirir.</summary>
+        public static int? PairPortOverride { get; private set; }
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -29,6 +34,12 @@ namespace Dosyaktar
             // screenshot pipeline and by people who keep several shortcuts).
             string? langArg = null;
             string? pageArg = null;
+            string? nameArg = null;
+            string? portArg = null;
+            string? pairArg = null;
+            string? shotDir = null;
+            string? queueArg = null;
+            int shotCount = 1, shotEvery = 250, shotDelay = 1200;
             bool offscreen = false;
             foreach (var arg in e.Args)
             {
@@ -36,15 +47,36 @@ namespace Dosyaktar
                     langArg = arg.Substring("--lang=".Length);
                 else if (arg.StartsWith("--page=", StringComparison.OrdinalIgnoreCase))
                     pageArg = arg.Substring("--page=".Length);
+                else if (arg.StartsWith("--name=", StringComparison.OrdinalIgnoreCase))
+                    nameArg = arg.Substring("--name=".Length);
+                else if (arg.StartsWith("--port=", StringComparison.OrdinalIgnoreCase))
+                    portArg = arg.Substring("--port=".Length);
+                else if (arg.StartsWith("--pair-port=", StringComparison.OrdinalIgnoreCase))
+                    pairArg = arg.Substring("--pair-port=".Length);
+                else if (arg.StartsWith("--shot=", StringComparison.OrdinalIgnoreCase))
+                    shotDir = arg.Substring("--shot=".Length);
+                else if (arg.StartsWith("--queue=", StringComparison.OrdinalIgnoreCase))
+                    queueArg = arg.Substring("--queue=".Length);
+                else if (arg.StartsWith("--shot-count=", StringComparison.OrdinalIgnoreCase))
+                    int.TryParse(arg.Substring("--shot-count=".Length), out shotCount);
+                else if (arg.StartsWith("--shot-every=", StringComparison.OrdinalIgnoreCase))
+                    int.TryParse(arg.Substring("--shot-every=".Length), out shotEvery);
+                else if (arg.StartsWith("--shot-delay=", StringComparison.OrdinalIgnoreCase))
+                    int.TryParse(arg.Substring("--shot-delay=".Length), out shotDelay);
                 else if (arg.Equals("--offscreen", StringComparison.OrdinalIgnoreCase))
                     offscreen = true;
             }
 
             if (!string.IsNullOrWhiteSpace(pageArg)) settings.LastPage = pageArg;
+            if (!string.IsNullOrWhiteSpace(nameArg)) settings.Hostname = nameArg.Trim();
+            if (int.TryParse(portArg, out var pv) && pv is > 0 and < 65536) settings.Port = pv;
+            if (int.TryParse(pairArg, out var ppv) && ppv is > 0 and < 65536) PairPortOverride = ppv;
 
             // Screenshot runs (--lang / --page / --offscreen) must not overwrite the
             // user's saved session state.
-            Ephemeral = offscreen || langArg != null || pageArg != null;
+            Ephemeral = offscreen || langArg != null || pageArg != null
+                        || nameArg != null || portArg != null || pairArg != null
+                        || shotDir != null || queueArg != null;
 
             Loc.SetLanguage(langArg ?? settings.Language);
 
@@ -59,6 +91,52 @@ namespace Dosyaktar
 
             MainWindow = window;
             window.Show();
+
+            if (!string.IsNullOrWhiteSpace(queueArg) && File.Exists(queueArg))
+                window.EnqueueFile(queueArg!);
+
+            if (!string.IsNullOrWhiteSpace(shotDir)) StartFrameCapture(window, shotDir!, shotDelay, shotEvery, shotCount);
+        }
+
+        // ─── kare yakalama (--shot) ──────────────────────────────────────────
+        // PrintWindow DWM'e bağlıdır ve pencere ekran dışındayken sessizce boş
+        // dönebilir. Burada görsel ağaç doğrudan bitmap'e çizilir; ekran durumu
+        // ne olursa olsun aynı kareyi verir.
+        private static void StartFrameCapture(Window window, string dir, int delayMs, int everyMs, int count)
+        {
+            try { Directory.CreateDirectory(dir); } catch { return; }
+
+            int index = 0;
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(0, delayMs)) };
+            timer.Tick += (_, _) =>
+            {
+                try
+                {
+                    window.UpdateLayout();
+                    var dpi = VisualTreeHelper.GetDpi(window);
+                    int w = (int)Math.Round(window.ActualWidth  * dpi.DpiScaleX);
+                    int h = (int)Math.Round(window.ActualHeight * dpi.DpiScaleY);
+                    if (w > 0 && h > 0)
+                    {
+                        var rtb = new RenderTargetBitmap(w, h, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+                        rtb.Render(window);
+                        var enc = new PngBitmapEncoder();
+                        enc.Frames.Add(BitmapFrame.Create(rtb));
+                        string file = Path.Combine(dir, $"frame-{index:D4}.png");
+                        using (var fs = File.Create(file)) enc.Save(fs);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // yakalama hatası uygulamayı düşürmez ama sessiz de kalmaz
+                    try { File.WriteAllText(Path.Combine(dir, "shot-error.txt"), ex.ToString()); } catch { }
+                }
+
+                index++;
+                if (index >= Math.Max(1, count)) timer.Stop();
+                else timer.Interval = TimeSpan.FromMilliseconds(Math.Max(16, everyMs));
+            };
+            timer.Start();
         }
 
         // ─── crash reporting ─────────────────────────────────────────────────

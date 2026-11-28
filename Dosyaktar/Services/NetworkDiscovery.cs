@@ -19,6 +19,7 @@ namespace Dosyaktar.Services
         public string Hostname  { get; init; } = string.Empty;
         public string IP        { get; init; } = string.Empty;
         public int    Port      { get; init; }
+        public int    PairPort  { get; init; } = PairingService.PairingPort;
         public string Version   { get; init; } = string.Empty;
         public bool   IsWifi    { get; init; }
         public string ConnectionIcon => IsWifi ? "\uE701" : "\uE839";
@@ -40,7 +41,7 @@ namespace Dosyaktar.Services
     ///   - Discovery port : 5002  (sabit)
     ///   - Transfer port  : 5001  (ayarlanabilir)
     ///   - Her 2 saniyede bir broadcast UDP paketi yayınlanır
-    ///   - Paket içeriği : UTF-8 JSON  { hostname, ip, port, version, isReceiving }
+    ///   - Paket içeriği : UTF-8 JSON  { hostname, ip, port, pairPort, instance, version, isReceiving }
     ///   - 8 saniye cevap alınmayan peer listeden çıkarılır
     /// </summary>
     public sealed class NetworkDiscovery : IDisposable
@@ -60,7 +61,15 @@ namespace Dosyaktar.Services
         private CancellationTokenSource? _cts;
         private bool _isReceiving;
         private int  _transferPort;
+        private int  _pairPort = PairingService.PairingPort;
         private bool _disposed;
+
+        /// <summary>
+        /// Bu sürecin kimliği. Aynı bilgisayarda birden fazla örnek çalıştığında
+        /// (taşınabilir kopyalar, test) kendi yayınını IP'den değil bundan tanır;
+        /// böylece iki örnek birbirini gerçek bir cihaz gibi görür.
+        /// </summary>
+        public string InstanceId { get; } = Guid.NewGuid().ToString("N").Substring(0, 8);
 
         /// <summary>Yayında görünecek cihaz adı (ayarlardan değiştirilebilir).</summary>
         public string DeviceName { get; set; } = Environment.MachineName;
@@ -76,10 +85,12 @@ namespace Dosyaktar.Services
         /// </summary>
         /// <param name="transferPort">Bu cihazın dosya transferi için kullandığı port.</param>
         /// <param name="isReceiving">True ise "Almaya hazır" ikonuyla görünür.</param>
-        public void Start(int transferPort = FileTransferService.DefaultPort, bool isReceiving = false)
+        public void Start(int transferPort = FileTransferService.DefaultPort, bool isReceiving = false,
+                          int pairPort = PairingService.PairingPort)
         {
             Stop();
             _transferPort = transferPort;
+            _pairPort     = pairPort;
             _isReceiving  = isReceiving;
             _cts = new CancellationTokenSource();
 
@@ -135,6 +146,8 @@ namespace Dosyaktar.Services
                                         hostname    = DeviceName,
                                         ip          = addr.Address.ToString(),
                                         port        = _transferPort,
+                                        pairPort    = _pairPort,
+                                        instance    = InstanceId,
                                         version     = UpdateService.GetCurrentVersion().ToString(),
                                         isReceiving = _isReceiving,
                                         isWifi      = isWifi
@@ -201,18 +214,32 @@ namespace Dosyaktar.Services
                             string ip = remoteAddr.ToString();
                             string host = root.TryGetProperty("hostname",    out var hEl)    ? hEl.GetString()    ?? "" : ip;
                             int    port = root.TryGetProperty("port",        out var portEl) ? portEl.GetInt32()       : FileTransferService.DefaultPort;
+                            int    pp   = root.TryGetProperty("pairPort",    out var ppEl)   ? ppEl.GetInt32()         : PairingService.PairingPort;
+                            string inst = root.TryGetProperty("instance",    out var iEl)    ? iEl.GetString()    ?? "" : "";
                             string ver  = root.TryGetProperty("version",     out var verEl)  ? verEl.GetString()  ?? "" : "";
                             bool   recv = root.TryGetProperty("isReceiving", out var recvEl) && recvEl.GetBoolean();
                             bool   wifi = root.TryGetProperty("isWifi",      out var wifiEl) && wifiEl.GetBoolean();
 
-                            // Kendi broadcast paketini yoksay (tüm arayüzler için kontrol et)
-                            bool isLocal = NetworkInterface.GetAllNetworkInterfaces()
-                                .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-                                .Any(a => a.Address.ToString() == ip);
-                            if (isLocal) continue;
+                            // Kendi yayınını yoksay. Yeni sürümler süreç kimliği taşır;
+                            // aynı makinedeki ikinci örnek böylece gerçek bir eş sayılır.
+                            // Kimlik yoksa (eski sürüm) IP karşılaştırmasına düşülür.
+                            if (inst.Length > 0)
+                            {
+                                if (string.Equals(inst, InstanceId, StringComparison.Ordinal)) continue;
+                            }
+                            else
+                            {
+                                bool isLocal = NetworkInterface.GetAllNetworkInterfaces()
+                                    .SelectMany(n => n.GetIPProperties().UnicastAddresses)
+                                    .Any(a => a.Address.ToString() == ip);
+                                if (isLocal) continue;
+                            }
+
+                            // Anahtar IP değil IP:port — aynı makinedeki iki örnek ayrı satır olur.
+                            string key = ip + ":" + port;
 
                             bool changed;
-                            if (_peers.TryGetValue(ip, out var existing))
+                            if (_peers.TryGetValue(key, out var existing))
                             {
                                 bool wasReceiving = existing.IsReceiving;
                                 existing.IsReceiving = recv;
@@ -226,12 +253,13 @@ namespace Dosyaktar.Services
                                     Hostname    = host,
                                     IP          = ip,
                                     Port        = port,
+                                    PairPort    = pp,
                                     Version     = ver,
                                     IsWifi      = wifi,
                                     IsReceiving = recv,
                                     LastSeen    = DateTime.UtcNow
                                 };
-                                _peers[ip] = peer;
+                                _peers[key] = peer;
                                 Log($"Yeni cihaz: {host} ({ip})");
                                 changed = true;
                             }

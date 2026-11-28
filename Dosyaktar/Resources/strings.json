@@ -378,11 +378,11 @@
     "ja": "ペアリング要求"
   },
   "Kod iki cihazda da aynıysa kabul edin.": {
-    "en": "Accept if the code matches on both devices.",
-    "de": "Akzeptiere, wenn der Code auf beiden Geräten gleich ist.",
-    "fr": "Acceptez si le code est identique sur les deux appareils.",
-    "es": "Acepta si el código coincide en ambos dispositivos.",
-    "ja": "両方のデバイスでコードが同じなら承認してください。"
+    "en": "Accept only if the code matches on both devices.",
+    "de": "Nur bestätigen, wenn der Code auf beiden Geräten übereinstimmt.",
+    "fr": "N’acceptez que si le code est identique sur les deux appareils.",
+    "es": "Acepta solo si el código coincide en ambos dispositivos.",
+    "ja": "両方の画面でコードが一致する場合のみ承認してください。"
   },
   "Reddet": {
     "en": "Decline",
@@ -2315,5 +2315,96 @@
     "fr": "Échec de la mise à jour automatique : {0}",
     "es": "Error en la actualización automática: {0}",
     "ja": "自動アップデートに失敗: {0}"
+  },
+  "1 cihaz aynı ağda": {
+    "en": "1 device on the same network",
+    "de": "1 Gerät im selben Netzwerk",
+    "fr": "1 appareil sur le même réseau",
+    "es": "1 dispositivo en la misma red",
+    "ja": "同じネットワークに 1 台"
+  },
+  "{0} cihaz aynı ağda": {
+    "en": "{0} devices on the same network",
+    "de": "{0} Geräte im selben Netzwerk",
+    "fr": "{0} appareils sur le même réseau",
+    "es": "{0} dispositivos en la misma red",
+    "ja": "同じネットワークに {0} 台"
+  },
+  "Çevrimiçi": {
+    "en": "Online",
+    "de": "Online",
+    "fr": "En ligne",
+    "es": "En línea",
+    "ja": "オンライン"
+  },
+  "Almaya hazır": {
+    "en": "Ready to receive",
+    "de": "Bereit zum Empfangen",
+    "fr": "Prêt à recevoir",
+    "es": "Listo para recibir",
+    "ja": "受信準備完了"
+  },
+  "{0} onayı bekleniyor": {
+    "en": "Waiting for {0} to approve",
+    "de": "Warte auf Bestätigung von {0}",
+    "fr": "En attente de l’accord de {0}",
+    "es": "Esperando la confirmación de {0}",
+    "ja": "{0} の承認待ち"
+  },
+  "{0} bağlanmak istiyor": {
+    "en": "{0} wants to connect",
+    "de": "{0} möchte sich verbinden",
+    "fr": "{0} veut se connecter",
+    "es": "{0} quiere conectarse",
+    "ja": "{0} が接続を要求しています"
+  },
+  "Karşı cihazda aynı kod görünüyorsa kabul et.": {
+    "en": "Accept if the same code appears on the other device.",
+    "de": "Bestätigen, wenn derselbe Code auf dem anderen Gerät erscheint.",
+    "fr": "Acceptez si le même code apparaît sur l’autre appareil.",
+    "es": "Acepta si el mismo código aparece en el otro dispositivo.",
+    "ja": "相手の画面に同じコードが出ていれば承認してください。"
+  },
+  "Flash · {0} kanal": {
+    "en": "Flash · {0} channels",
+    "de": "Flash · {0} Kanäle",
+    "fr": "Flash · {0} canaux",
+    "es": "Flash · {0} canales",
+    "ja": "フラッシュ · {0} チャンネル"
+  },
+  "Yeni cihaz: {0} ({1})": {
+    "en": "New device: {0} ({1})",
+    "de": "Neues Gerät: {0} ({1})",
+    "fr": "Nouvel appareil : {0} ({1})",
+    "es": "Nuevo dispositivo: {0} ({1})",
+    "ja": "新しいデバイス: {0} ({1})"
+  },
+  "Oturum açıldı: {0} ({1})": {
+    "en": "Session opened: {0} ({1})",
+    "de": "Sitzung geöffnet: {0} ({1})",
+    "fr": "Session ouverte : {0} ({1})",
+    "es": "Sesión abierta: {0} ({1})",
+    "ja": "セッション開始: {0} ({1})"
+  },
+  "Dinleme başladı · port {0}": {
+    "en": "Listening started · port {0}",
+    "de": "Empfang gestartet · Port {0}",
+    "fr": "Écoute démarrée · port {0}",
+    "es": "Escucha iniciada · puerto {0}",
+    "ja": "受信を開始 · ポート {0}"
+  },
+  "{0} için eşleşme isteği gönderiliyor.": {
+    "en": "Sending a pairing request to {0}.",
+    "de": "Kopplungsanfrage an {0} wird gesendet.",
+    "fr": "Envoi d’une demande d’appairage à {0}.",
+    "es": "Enviando solicitud de emparejamiento a {0}.",
+    "ja": "{0} にペアリング要求を送信中。"
+  },
+  "{0} ile bağlantı kuruldu": {
+    "en": "Connected to {0}",
+    "de": "Verbunden mit {0}",
+    "fr": "Connecté à {0}",
+    "es": "Conectado a {0}",
+    "ja": "{0} に接続しました"
   }
 }

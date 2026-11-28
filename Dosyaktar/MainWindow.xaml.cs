@@ -92,6 +92,7 @@ namespace Dosyaktar
         private string _pendingPairName = "";
         private string _pendingPairPin  = "";
         private int    _pendingPairPort;
+        private int    _pendingPairReplyPort = PairingService.PairingPort;
         private bool   _pairOutgoing;
 
         // mobil köprü
@@ -145,7 +146,7 @@ namespace Dosyaktar
             AttachWindowDragHandlers();
 
             StartDiscovery();
-            try { _pairing.StartListening(); }
+            try { _pairing.StartListening(EffectivePairPort); }
             catch (Exception ex) { AppendLog(Loc.S("Eşleşme servisi başlatılamadı: ") + ex.Message, "err"); }
 
             RestoreLastPage();
@@ -856,6 +857,9 @@ namespace Dosyaktar
         private int EffectivePort =>
             _settings.Port is > 0 and < 65536 ? _settings.Port : FileTransferService.DefaultPort;
 
+        /// <summary>Eşleştirme portu — aynı makinede ikinci örnek için CLI ile değiştirilebilir.</summary>
+        private int EffectivePairPort => App.PairPortOverride ?? PairingService.PairingPort;
+
         /// <summary>Gönderimde kullanılan port: karşı cihazın ilan ettiği port.</summary>
         private int TargetPort =>
             _connectedTargetPort is > 0 and < 65536 ? _connectedTargetPort : EffectivePort;
@@ -868,7 +872,7 @@ namespace Dosyaktar
         private void StartDiscovery()
         {
             _discovery.DeviceName = _settings.Hostname;
-            _discovery.Start(EffectivePort, _isConnectedSession);
+            _discovery.Start(EffectivePort, _isConnectedSession, EffectivePairPort);
             AppendLog(Loc.F("Keşif başladı · port {0}", EffectivePort));
         }
 
@@ -950,7 +954,8 @@ namespace Dosyaktar
             ShowPairingOverlay();
             AppendLog($"{_pendingPairName} için eşleşme isteği gönderiliyor.");
 
-            bool sent = await _pairing.SendRequestAsync(_pendingPairIp, _pendingPairPin, _settings.Hostname);
+            bool sent = await _pairing.SendRequestAsync(_pendingPairIp, _pendingPairPin, _settings.Hostname,
+                                                        peer.PairPort, EffectivePairPort);
 
             if (!sent)
             {
@@ -1000,21 +1005,22 @@ namespace Dosyaktar
             _pendingPairPort = 0;
         }
 
-        private void Pairing_Requested(object? sender, (string IP, string Hostname, string Pin) e)
+        private void Pairing_Requested(object? sender, (string IP, string Hostname, string Pin, int ReplyPort) e)
         {
             Dispatcher.InvokeAsync(() =>
             {
                 if (_isConnectedSession)
                 {
-                    _ = _pairing.SendResponseAsync(e.IP, false);
+                    _ = _pairing.SendResponseAsync(e.IP, false, e.ReplyPort);
                     AppendLog($"{e.Hostname} isteği reddedildi — oturum meşgul.", "warn");
                     return;
                 }
 
-                _pendingPairIp   = e.IP;
-                _pendingPairName = string.IsNullOrEmpty(e.Hostname) ? e.IP : e.Hostname;
-                _pendingPairPin  = e.Pin;
-                _pairOutgoing    = false;
+                _pendingPairIp        = e.IP;
+                _pendingPairName      = string.IsNullOrEmpty(e.Hostname) ? e.IP : e.Hostname;
+                _pendingPairPin       = e.Pin;
+                _pendingPairReplyPort = e.ReplyPort;
+                _pairOutgoing         = false;
 
                 ShowPairingOverlay();
                 SetStatus($"{_pendingPairName} eşleşme isteği gönderdi", "accent");
@@ -1046,18 +1052,20 @@ namespace Dosyaktar
         {
             string ip = _pendingPairIp;
             string name = _pendingPairName;
+            int replyPort = _pendingPairReplyPort;
             HidePairingOverlay();
 
-            await _pairing.SendResponseAsync(ip, true);
+            await _pairing.SendResponseAsync(ip, true, replyPort);
             StartSession(ip, name);
         }
 
         private async void BtnPairingReject_Click(object sender, RoutedEventArgs e)
         {
             string ip = _pendingPairIp;
+            int replyPort = _pendingPairReplyPort;
             HidePairingOverlay();
 
-            await _pairing.SendResponseAsync(ip, false);
+            await _pairing.SendResponseAsync(ip, false, replyPort);
             AppendLog(Loc.S("Eşleşme isteği reddedildi."), "warn");
             SetStatus(Loc.S("İstek reddedildi"), "warn");
         }
@@ -1491,8 +1499,10 @@ namespace Dosyaktar
                 AppendLog($"{_files.Count} dosya kuyrukta — bir cihaza 'Gönder' de.", "warn");
         }
 
-        private void AddToQueue(string path)
-        {
+        /// <summary>--queue= ile verilen dosyayı kuyruğa ekler (CLI / otomasyon).</summary>
+        public void EnqueueFile(string path) => AddToQueue(path);
+
+        private void AddToQueue(string path)        {
             if (_files.Any(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase)))
                 return;
 

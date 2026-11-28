@@ -13,7 +13,7 @@ namespace Dosyaktar.Services
     {
         public const int PairingPort = 5003;
 
-        public event EventHandler<(string IP, string Hostname, string Pin)>? PairingRequested;
+        public event EventHandler<(string IP, string Hostname, string Pin, int ReplyPort)>? PairingRequested;
         public event EventHandler<(string IP, bool Accepted)>? PairingResponseReceived;
         public event EventHandler<string>? LogMessage;
 
@@ -21,13 +21,17 @@ namespace Dosyaktar.Services
         private CancellationTokenSource? _cts;
         private bool _disposed;
 
-        public void StartListening()
+        /// <summary>Bu örneğin dinlediği eşleştirme portu (varsayılan 5003).</summary>
+        public int Port { get; private set; } = PairingPort;
+
+        public void StartListening(int port = PairingPort)
         {
             if (_listener != null) return;
             _cts = new CancellationTokenSource();
             try
             {
-                _listener = new TcpListener(IPAddress.Any, PairingPort);
+                Port = port;
+                _listener = new TcpListener(IPAddress.Any, port);
                 _listener.Server.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
                 _listener.Start();
                 Task.Run(() => ListenLoopAsync(_cts.Token));
@@ -79,9 +83,12 @@ namespace Dosyaktar.Services
                     var parts = line.Split('|');
                     if (parts[0] == "REQUEST" && parts.Length >= 3)
                     {
-                        string pin = parts[1];
+                        string pin  = parts[1];
                         string host = parts[2];
-                        PairingRequested?.Invoke(this, (ip, host, pin));
+                        // Dördüncü alan isteği gönderenin eşleştirme portu; yoksa varsayılan.
+                        int replyPort = parts.Length >= 4 && int.TryParse(parts[3], out var rp) && rp is > 0 and < 65536
+                            ? rp : PairingPort;
+                        PairingRequested?.Invoke(this, (ip, host, pin, replyPort));
                     }
                     else if (parts[0] == "ACCEPT")
                     {
@@ -99,30 +106,31 @@ namespace Dosyaktar.Services
             }
         }
 
-        public async Task<bool> SendRequestAsync(string targetIP, string pin, string hostname)
+        public async Task<bool> SendRequestAsync(string targetIP, string pin, string hostname,
+                                                 int port = PairingPort, int replyPort = PairingPort)
         {
             try
             {
                 using var client = new TcpClient();
-                await client.ConnectAsync(IPAddress.Parse(targetIP), PairingPort);
+                await client.ConnectAsync(IPAddress.Parse(targetIP), port);
                 await using var stream = client.GetStream();
-                byte[] data = Encoding.UTF8.GetBytes($"REQUEST|{pin}|{hostname}\n");
+                byte[] data = Encoding.UTF8.GetBytes($"REQUEST|{pin}|{hostname}|{replyPort}\n");
                 await stream.WriteAsync(data, 0, data.Length);
                 return true;
             }
             catch (Exception ex)
             {
-                Log($"İstek gönderme hatası ({targetIP}): {ex.Message}");
+                Log($"İstek gönderme hatası ({targetIP}:{port}): {ex.Message}");
                 return false;
             }
         }
 
-        public async Task<bool> SendResponseAsync(string targetIP, bool accept)
+        public async Task<bool> SendResponseAsync(string targetIP, bool accept, int port = PairingPort)
         {
             try
             {
                 using var client = new TcpClient();
-                await client.ConnectAsync(IPAddress.Parse(targetIP), PairingPort);
+                await client.ConnectAsync(IPAddress.Parse(targetIP), port);
                 await using var stream = client.GetStream();
                 string msg = accept ? "ACCEPT\n" : "REJECT\n";
                 byte[] data = Encoding.UTF8.GetBytes(msg);
