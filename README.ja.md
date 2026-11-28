@@ -24,7 +24,7 @@
 
 Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファイル・フォルダー・**インストール済みゲーム**を転送します。クラウドを経由しないため、容量制限もアップロード制限もアカウントもありません。2台とも同じ単一の `.exe` を起動するだけで、インストーラーは不要です。
 
-ファイルは 8 MB のブロックに分割され、**32 本の TCP チャネル**で並列に転送されます。大きなファイルでも単一ソケットで止まらず、回線を使い切ります。
+フラッシュモードでは、ファイルを 8 MB のブロックに分割し、**最大 32 本の TCP チャネル**で並列に転送します（既定は 8 本）。大きなファイルでも単一ソケットで止まらず、回線を使い切ります。
 
 ## ダウンロード
 
@@ -56,7 +56,7 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 
 | 機能 | 内容 |
 |---|---|
-| **フラッシュ転送** — 8 MB ブロックを 32 本の TCP チャネルで並列転送 | 大きなファイルでも単一ソケットではなく回線全体を使います |
+| **フラッシュ転送** — 8 MB ブロックを最大 32 本の TCP チャネルで並列転送（既定 8 本） | 大きなファイルでも単一ソケットではなく回線全体を使います |
 | **ゲーム転送** — Steam、Epic、GOG、Battle.net、Ubisoft、EA、Riot | インストール済みライブラリを検出し、転送先 PC に登録します |
 | **PIN ペアリング** — 6桁コード | アカウントもメールも不要、クラウド経由なし |
 | **モバイルブリッジ** — 組み込み HTTP サーバー | スマホのブラウザから送受信、インストール不要 |
@@ -70,7 +70,7 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 |---|---|
 | `Services/NetworkDiscovery.cs` | UDP 5002 デバイス検出 |
 | `Services/PairingService.cs` | TCP 5003 PIN ペアリング |
-| `Services/FileTransferService.cs` | TCP 5001、32 チャネル転送パイプライン |
+| `Services/FileTransferService.cs` | TCP 5001、任意のマルチチャネル転送パイプライン |
 | `Services/GameLibraryService.cs` | ストア別ゲーム検出 |
 | `Services/GameTransferService.cs` | ゲーム転送とメタデータの書き換え |
 | `Services/MobileServer.cs` | 組み込み HTTP サーバー (5050) とスマホ UI |

@@ -24,7 +24,7 @@
 
 Dosyaktar moves files, folders and **installed games** between Windows computers on the same Wi-Fi or Ethernet network. Nothing goes through the cloud, so there is no quota, no upload limit and no account. Both machines run the same single `.exe`; there is no installer.
 
-Files are split into 8 MB chunks and carried over **32 parallel TCP channels**, so large transfers saturate the link instead of a single socket.
+Flash mode splits files into 8 MB chunks and carries them over **up to 32 parallel TCP channels** (8 by default), so large transfers saturate the link instead of a single socket.
 
 ## Download
 
@@ -56,7 +56,7 @@ Files are split into 8 MB chunks and carried over **32 parallel TCP channels**, 
 
 | Feature | What it does |
 |---|---|
-| **Flash transfer** — 8 MB chunks over 32 parallel TCP channels | large files saturate the link instead of one socket |
+| **Flash transfer** — 8 MB chunks over up to 32 parallel TCP channels (8 by default) | large files saturate the link instead of one socket |
 | **Game transfer** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | scans installed libraries and registers the game on the target PC |
 | **PIN pairing** — 6-digit code | no account, no e-mail, no cloud round trip |
 | **Mobile bridge** — embedded HTTP server | send and receive from a phone browser, nothing to install |
@@ -70,7 +70,7 @@ Files are split into 8 MB chunks and carried over **32 parallel TCP channels**, 
 |---|---|
 | `Services/NetworkDiscovery.cs` | UDP 5002 device discovery |
 | `Services/PairingService.cs` | TCP 5003 PIN pairing |
-| `Services/FileTransferService.cs` | TCP 5001, 32-channel transfer pipeline |
+| `Services/FileTransferService.cs` | TCP 5001, chunked transfer with an optional multi-channel pipeline |
 | `Services/GameLibraryService.cs` | provider-based game scan |
 | `Services/GameTransferService.cs` | game transfer and metadata rewrite |
 | `Services/MobileServer.cs` | embedded HTTP server (5050) and phone UI |

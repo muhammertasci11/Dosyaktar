@@ -24,7 +24,7 @@
 
 Dosyaktar mueve archivos, carpetas y **juegos instalados** entre ordenadores Windows de la misma red Wi-Fi o Ethernet. Nada pasa por la nube: sin cuota, sin límite de subida y sin cuenta. Ambas máquinas ejecutan el mismo `.exe` único; no hay instalador.
 
-Los archivos se dividen en bloques de 8 MB y viajan por **32 canales TCP en paralelo**, para saturar el enlace en lugar de un solo socket.
+El modo flash divide los archivos en bloques de 8 MB y los transporta por **hasta 32 canales TCP en paralelo** (8 por defecto), para saturar el enlace en lugar de un solo socket.
 
 ## Descarga
 
@@ -56,7 +56,7 @@ Los archivos se dividen en bloques de 8 MB y viajan por **32 canales TCP en para
 
 | Función | Efecto |
 |---|---|
-| **Transferencia Flash** — bloques de 8 MB por 32 canales TCP en paralelo | los archivos grandes saturan el enlace, no un solo socket |
+| **Transferencia Flash** — bloques de 8 MB por hasta 32 canales TCP en paralelo (8 por defecto) | los archivos grandes saturan el enlace, no un solo socket |
 | **Transferencia de juegos** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | explora las bibliotecas instaladas y registra el juego en el PC de destino |
 | **Emparejamiento por PIN** — código de 6 dígitos | sin cuenta, sin correo, sin pasar por la nube |
 | **Puente móvil** — servidor HTTP embebido | envía y recibe desde el navegador del móvil, nada que instalar |
@@ -70,7 +70,7 @@ Los archivos se dividen en bloques de 8 MB y viajan por **32 canales TCP en para
 |---|---|
 | `Services/NetworkDiscovery.cs` | descubrimiento de equipos por UDP 5002 |
 | `Services/PairingService.cs` | emparejamiento por PIN en TCP 5003 |
-| `Services/FileTransferService.cs` | TCP 5001, canal de transferencia de 32 vías |
+| `Services/FileTransferService.cs` | TCP 5001, transferencia por bloques con canal múltiple opcional |
 | `Services/GameLibraryService.cs` | exploración de juegos por proveedor |
 | `Services/GameTransferService.cs` | transferencia de juegos y reescritura de metadatos |
 | `Services/MobileServer.cs` | servidor HTTP embebido (5050) e interfaz móvil |

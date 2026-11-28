@@ -24,7 +24,7 @@
 
 Dosyaktar, aynı Wi-Fi veya Ethernet ağındaki Windows bilgisayarlar arasında dosya, klasör ve **kurulu oyunları** taşır. Hiçbir şey buluta gitmez; kota, yükleme sınırı ve hesap yoktur. İki makinede de aynı tek `.exe` çalışır, kurulum yoktur.
 
-Dosyalar 8 MB'lik parçalara bölünür ve **32 paralel TCP kanalı** üzerinden taşınır; büyük aktarımlar tek sokete takılmak yerine hattı doyurur.
+Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kanalı** üzerinden taşır (varsayılan 8); büyük aktarımlar tek sokete takılmak yerine hattı doyurur.
 
 ## İndir
 
@@ -56,7 +56,7 @@ Dosyalar 8 MB'lik parçalara bölünür ve **32 paralel TCP kanalı** üzerinden
 
 | Özellik | Ne yapar |
 |---|---|
-| **Flash aktarım** — 32 paralel TCP kanalı üzerinden 8 MB'lik parçalar | büyük dosyalar tek sokete değil hattın tamamına yayılır |
+| **Flash aktarım** — en fazla 32 paralel TCP kanalı üzerinden 8 MB'lik parçalar (varsayılan 8) | büyük dosyalar tek sokete değil hattın tamamına yayılır |
 | **Oyun aktarımı** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | kurulu kitaplıkları tarar ve oyunu hedef bilgisayarda kaydeder |
 | **PIN eşleştirme** — 6 haneli kod | hesap yok, e-posta yok, bulut turu yok |
 | **Mobil köprü** — gömülü HTTP sunucusu | telefon tarayıcısından gönder ve al, kurulum yok |
@@ -70,7 +70,7 @@ Dosyalar 8 MB'lik parçalara bölünür ve **32 paralel TCP kanalı** üzerinden
 |---|---|
 | `Services/NetworkDiscovery.cs` | UDP 5002 cihaz keşfi |
 | `Services/PairingService.cs` | TCP 5003 PIN eşleştirme |
-| `Services/FileTransferService.cs` | TCP 5001, 32 kanallı transfer hattı |
+| `Services/FileTransferService.cs` | TCP 5001, isteğe bağlı çok kanallı aktarım hattı |
 | `Services/GameLibraryService.cs` | sağlayıcı bazlı oyun taraması |
 | `Services/GameTransferService.cs` | oyun aktarımı ve metadata yeniden yazma |
 | `Services/MobileServer.cs` | gömülü HTTP sunucusu (5050) ve telefon arayüzü |

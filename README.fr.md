@@ -24,7 +24,7 @@
 
 Dosyaktar transfère fichiers, dossiers et **jeux installés** entre ordinateurs Windows du même réseau Wi-Fi ou Ethernet. Rien ne passe par le cloud : pas de quota, pas de limite d'envoi, pas de compte. Les deux machines lancent le même `.exe` unique ; aucun installateur.
 
-Les fichiers sont découpés en blocs de 8 Mo et transportés sur **32 canaux TCP parallèles**, pour saturer la liaison au lieu d'un seul socket.
+Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jusqu'à 32 canaux TCP parallèles** (8 par défaut), pour saturer la liaison au lieu d'un seul socket.
 
 ## Téléchargement
 
@@ -56,7 +56,7 @@ Les fichiers sont découpés en blocs de 8 Mo et transportés sur **32 canaux TC
 
 | Fonction | Effet |
 |---|---|
-| **Transfert Flash** — blocs de 8 Mo sur 32 canaux TCP parallèles | les gros fichiers saturent la liaison, pas un socket |
+| **Transfert Flash** — blocs de 8 Mo sur jusqu'à 32 canaux TCP parallèles (8 par défaut) | les gros fichiers saturent la liaison, pas un socket |
 | **Transfert de jeux** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | analyse les bibliothèques installées et enregistre le jeu sur le PC cible |
 | **Appairage par PIN** — code à 6 chiffres | sans compte, sans e-mail, sans détour par le cloud |
 | **Passerelle mobile** — serveur HTTP embarqué | envoyer et recevoir depuis le navigateur du téléphone, rien à installer |
@@ -70,7 +70,7 @@ Les fichiers sont découpés en blocs de 8 Mo et transportés sur **32 canaux TC
 |---|---|
 | `Services/NetworkDiscovery.cs` | découverte des appareils en UDP 5002 |
 | `Services/PairingService.cs` | appairage par PIN en TCP 5003 |
-| `Services/FileTransferService.cs` | TCP 5001, chaîne de transfert à 32 canaux |
+| `Services/FileTransferService.cs` | TCP 5001, transfert par blocs avec pipeline multicanal optionnel |
 | `Services/GameLibraryService.cs` | analyse des jeux par fournisseur |
 | `Services/GameTransferService.cs` | transfert de jeu et réécriture des métadonnées |
 | `Services/MobileServer.cs` | serveur HTTP embarqué (5050) et interface téléphone |

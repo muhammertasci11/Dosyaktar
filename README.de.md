@@ -24,7 +24,7 @@
 
 Dosyaktar überträgt Dateien, Ordner und **installierte Spiele** zwischen Windows-Rechnern im selben WLAN oder Ethernet. Nichts läuft über die Cloud, also gibt es kein Kontingent, kein Upload-Limit und kein Konto. Auf beiden Rechnern läuft dieselbe einzelne `.exe`; ein Installer ist nicht nötig.
 
-Dateien werden in 8-MB-Blöcke geteilt und über **32 parallele TCP-Kanäle** übertragen, damit große Transfers die Leitung auslasten statt an einem Socket zu hängen.
+Der Flash-Modus teilt Dateien in 8-MB-Blöcke und überträgt sie über **bis zu 32 parallele TCP-Kanäle** (standardmäßig 8), damit große Transfers die Leitung auslasten statt an einem Socket zu hängen.
 
 ## Download
 
@@ -56,7 +56,7 @@ Dateien werden in 8-MB-Blöcke geteilt und über **32 parallele TCP-Kanäle** ü
 
 | Funktion | Wirkung |
 |---|---|
-| **Flash-Übertragung** — 8-MB-Blöcke über 32 parallele TCP-Kanäle | große Dateien lasten die Leitung aus, nicht einen Socket |
+| **Flash-Übertragung** — 8-MB-Blöcke über bis zu 32 parallele TCP-Kanäle (standardmäßig 8) | große Dateien lasten die Leitung aus, nicht einen Socket |
 | **Spiele übertragen** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | durchsucht installierte Bibliotheken und trägt das Spiel am Ziel-PC ein |
 | **PIN-Kopplung** — 6-stelliger Code | kein Konto, keine E-Mail, kein Umweg über die Cloud |
 | **Mobil-Brücke** — eingebetteter HTTP-Server | senden und empfangen im Handy-Browser, nichts zu installieren |
@@ -70,7 +70,7 @@ Dateien werden in 8-MB-Blöcke geteilt und über **32 parallele TCP-Kanäle** ü
 |---|---|
 | `Services/NetworkDiscovery.cs` | UDP 5002 Gerätesuche |
 | `Services/PairingService.cs` | TCP 5003 PIN-Kopplung |
-| `Services/FileTransferService.cs` | TCP 5001, 32-Kanal-Transferstrecke |
+| `Services/FileTransferService.cs` | TCP 5001, blockweise Übertragung mit optionaler Mehrkanal-Pipeline |
 | `Services/GameLibraryService.cs` | anbieterbasierte Spielesuche |
 | `Services/GameTransferService.cs` | Spielübertragung und Metadaten-Neuschreibung |
 | `Services/MobileServer.cs` | eingebetteter HTTP-Server (5050) und Handy-Oberfläche |
