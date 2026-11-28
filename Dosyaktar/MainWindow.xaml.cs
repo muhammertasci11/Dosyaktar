@@ -656,6 +656,7 @@ namespace Dosyaktar
             UpdateSharedUi();
             UpdateSessionUi();
             UpdateMobileUi();
+            LoadHistoryIntoView();
         }
 
         private void ShowPage(string key)
@@ -885,8 +886,8 @@ namespace Dosyaktar
             bool has = _peers.Count > 0;
             EmptyPeers.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
             TxtPeerSubtitle.Text  = has
-                ? $"{_peers.Count} cihaz aynı ağda"
-                : "Aynı ağdaki cihazlar aranıyor…";
+                ? (_peers.Count == 1 ? Loc.S("1 cihaz aynı ağda") : Loc.F("{0} cihaz aynı ağda", _peers.Count))
+                : Loc.S("Aynı ağdaki cihazlar aranıyor…");
 
             if (_selectedPeer != null && !_peers.Any(p => p.IP == _selectedPeer.IP))
                 ClearSelectedPeer();
@@ -927,7 +928,7 @@ namespace Dosyaktar
             TxtTargetName.Text = string.IsNullOrEmpty(peer.Hostname) ? peer.IP : peer.Hostname;
             TxtTargetIp.Text   = peer.IP;
             SelectedTargetBar.Visibility = Visibility.Visible;
-            TxtDropHint.Text = $"{TxtTargetName.Text} cihazına gönderilecek — bağlanmak için dosya seç.";
+            TxtDropHint.Text = Loc.F("{0} cihazına gönderilecek — bağlanmak için dosya seç.", TxtTargetName.Text);
         }
 
         private void ClearSelectedPeer()
@@ -952,7 +953,7 @@ namespace Dosyaktar
             _pairOutgoing    = true;
 
             ShowPairingOverlay();
-            AppendLog($"{_pendingPairName} için eşleşme isteği gönderiliyor.");
+            AppendLog(Loc.F("{0} için eşleşme isteği gönderiliyor.", _pendingPairName));
 
             bool sent = await _pairing.SendRequestAsync(_pendingPairIp, _pendingPairPin, _settings.Hostname,
                                                         peer.PairPort, EffectivePairPort);
@@ -963,9 +964,8 @@ namespace Dosyaktar
                 SetStatus(Loc.S("İstek gönderilemedi — güvenlik duvarı engelliyor olabilir"), "err");
 
                 var answer = MessageBox.Show(
-                    "İstek gönderilemedi.\n\nWindows Güvenlik Duvarı bağlantıyı engelliyor olabilir. " +
-                    "Otomatik izin kuralı eklemek ister misiniz? (Yönetici izni gerekir)",
-                    "Bağlantı engellendi",
+                    Loc.S("İstek gönderilemedi.\n\nWindows Güvenlik Duvarı bağlantıyı engelliyor olabilir. Otomatik izin kuralı eklemek ister misiniz? (Yönetici izni gerekir)"),
+                    Loc.S("Bağlantı engellendi"),
                     MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
                 if (answer == MessageBoxResult.Yes)
@@ -973,7 +973,7 @@ namespace Dosyaktar
                     bool ok = NetworkManager.EnsureFirewallRule(out string fwMessage);
                     AppendLog(fwMessage, ok ? "info" : "err");
                     SetStatus(ok
-                        ? "Güvenlik duvarı kuralı eklendi — yeniden deneyin"
+                        ? Loc.S("Güvenlik duvarı kuralı eklendi — yeniden deneyin")
                         : "Kural eklenemedi — " + fwMessage,
                         ok ? "ok" : "err");
                 }
@@ -985,8 +985,8 @@ namespace Dosyaktar
             PairingOverlay.Visibility = Visibility.Visible;
 
             TxtPairingHost.Text = _pairOutgoing
-                ? $"{_pendingPairName} onayı bekleniyor"
-                : $"{_pendingPairName} bağlanmak istiyor";
+                ? Loc.F("{0} onayı bekleniyor", _pendingPairName)
+                : Loc.F("{0} bağlanmak istiyor", _pendingPairName);
             TxtPairingIp.Text   = _pendingPairIp;
             TxtPairingPin.Text  = FormatPin(_pendingPairPin);
 
@@ -994,8 +994,8 @@ namespace Dosyaktar
             BtnPairingCancel.Visibility = _pairOutgoing ? Visibility.Visible : Visibility.Collapsed;
 
             TxtPairingHint.Text = _pairOutgoing
-                ? "Karşı cihazda aynı kod görünüyorsa kabul et."
-                : "Kod iki cihazda da aynıysa kabul edin.";
+                ? Loc.S("Karşı cihazda aynı kod görünüyorsa kabul et.")
+                : Loc.S("Kod iki cihazda da aynıysa kabul edin.");
         }
 
         private void HidePairingOverlay()
@@ -1012,7 +1012,7 @@ namespace Dosyaktar
                 if (_isConnectedSession)
                 {
                     _ = _pairing.SendResponseAsync(e.IP, false, e.ReplyPort);
-                    AppendLog($"{e.Hostname} isteği reddedildi — oturum meşgul.", "warn");
+                    AppendLog(Loc.F("{0} isteği reddedildi — oturum meşgul.", e.Hostname), "warn");
                     return;
                 }
 
@@ -1023,7 +1023,7 @@ namespace Dosyaktar
                 _pairOutgoing         = false;
 
                 ShowPairingOverlay();
-                SetStatus($"{_pendingPairName} eşleşme isteği gönderdi", "accent");
+                SetStatus(Loc.F("{0} eşleşme isteği gönderdi", _pendingPairName), "accent");
             });
         }
 
@@ -1031,14 +1031,17 @@ namespace Dosyaktar
         {
             Dispatcher.InvokeAsync(() =>
             {
+                // HidePairingOverlay bu alanları temizler; ad ve port önce okunmalı.
+                string pendingName = _pendingPairName;
+                int    pendingPort = _pendingPairPort;
                 HidePairingOverlay();
 
                 if (e.Accepted)
                 {
                     AppendLog(Loc.S("Eşleşme kabul edildi."));
                     StartSession(e.IP,
-                        string.IsNullOrEmpty(_pendingPairName) ? e.IP : _pendingPairName,
-                        _pendingPairPort);
+                        string.IsNullOrEmpty(pendingName) ? e.IP : pendingName,
+                        pendingPort);
                 }
                 else
                 {
@@ -1103,16 +1106,16 @@ namespace Dosyaktar
             TxtSessSince.Text = _sessionStarted.ToString("HH:mm");
             TxtSessPort.Text  = TargetPort.ToString();
             TxtSessMode.Text  = _settings.UseFlashMode
-                ? $"Flash · {_settings.FlashConnections} kanal"
-                : "Standart";
+                ? Loc.F("Flash · {0} kanal", _settings.FlashConnections)
+                : Loc.S("Standart");
 
             UpdateSessionUi();
             ShowPage("session");
             RbSession.IsChecked = true;
 
-            SetStatus($"{_connectedTargetName} ile bağlantı kuruldu", "ok");
+            SetStatus(Loc.F("{0} ile bağlantı kuruldu", _connectedTargetName), "ok");
             GamesView.SetSendAvailable(true);
-            AppendLog($"Oturum açıldı: {_connectedTargetName} ({ip})");
+            AppendLog(Loc.F("Oturum açıldı: {0} ({1})", _connectedTargetName, ip));
 
             if (_settings.AutoReceive)
             {
@@ -1134,7 +1137,7 @@ namespace Dosyaktar
             _receiving = true;
             _discovery.SetReceivingMode(true);
             UpdateSessionUi();
-            AppendLog($"Dinleme başladı · port {EffectivePort}");
+            AppendLog(Loc.F("Dinleme başladı · port {0}", EffectivePort));
             _ = Task.Run(ReceiveLoopAsync);
         }
 
@@ -1146,7 +1149,7 @@ namespace Dosyaktar
             _discovery.SetReceivingMode(false);
             try { _receiver.Cancel(); } catch { }
             UpdateSessionUi();
-            AppendLog("Dinleme durduruldu.");
+            AppendLog(Loc.S("Dinleme durduruldu."));
         }
 
         private async Task ReceiveLoopAsync()
@@ -1196,23 +1199,23 @@ namespace Dosyaktar
                         CompleteTransferCard(install.Registered, install.Message);
                         AddHistory(new HistoryEntry
                         {
-                            Title     = install.Registered ? "Oyun alındı" : "Gelen oyun",
+                            Title     = install.Registered ? Loc.S("Oyun alındı") : Loc.S("Gelen oyun"),
                             Detail    = install.TargetPath ?? dir,
                             Path      = install.TargetPath ?? dir,
                             Direction = HistoryDirection.Received,
                             Success   = install.Registered,
                             When      = DateTime.Now
                         });
-                        SetStatus(install.Registered ? "Oyun kütüphaneye eklendi" : "Oyun alındı",
+                        SetStatus(install.Registered ? Loc.S("Oyun kütüphaneye eklendi") : Loc.S("Oyun alındı"),
                                   install.Registered ? "ok" : "warn");
                         AppendLog("[Oyun] " + install.Message, install.Registered ? "ok" : "warn");
                         return;
                     }
 
-                    CompleteTransferCard(true, "Kaydedildi: " + dir);
+                    CompleteTransferCard(true, Loc.S("Kaydedildi: ") + dir);
                     AddHistory(new HistoryEntry
                     {
-                        Title     = "Gelen dosyalar",
+                        Title     = Loc.S("Gelen dosyalar"),
                         Detail    = dir,
                         Path      = saved is { Count: 1 } ? saved[0] : dir,
                         Direction = HistoryDirection.Received,
@@ -1232,7 +1235,7 @@ namespace Dosyaktar
             SessionActive.Visibility = _isConnectedSession ? Visibility.Visible : Visibility.Collapsed;
             SessionEmpty.Visibility  = _isConnectedSession ? Visibility.Collapsed : Visibility.Visible;
 
-            BtnReceiveToggle.Content = _receiving ? "Almayı durdur" : "Almaya başla";
+            BtnReceiveToggle.Content = _receiving ? Loc.S("Almayı durdur") : Loc.S("Almaya başla");
 
             if (!_isConnectedSession) return;
 
@@ -1241,7 +1244,7 @@ namespace Dosyaktar
                 // Dinleme açıkken "Alma kapalı" yazısı ekranda kalmasın.
                 if (PbSession.Value <= 0 && string.IsNullOrEmpty(TxtSessionSpeed.Text))
                 {
-                    TxtSessionPercent.Text = "Dinleniyor";
+                    TxtSessionPercent.Text = Loc.S("Dinleniyor");
                     TxtSessionSpeed.Text   = "port " + EffectivePort;
                     TxtSessionEta.Text     = Loc.S("gönderim bekleniyor");
                 }
@@ -1496,7 +1499,7 @@ namespace Dosyaktar
             if (_peers.Count == 0)
                 AppendLog(Loc.S("Ağda cihaz yok. Karşı tarafta Dosyaktar açık ve aynı ağda olmalı."), "warn");
             else
-                AppendLog($"{_files.Count} dosya kuyrukta — bir cihaza 'Gönder' de.", "warn");
+                AppendLog(Loc.F("{0} dosya kuyrukta — bir cihaza 'Gönder' de.", _files.Count), "warn");
         }
 
         /// <summary>--queue= ile verilen dosyayı kuyruğa ekler (CLI / otomasyon).</summary>
@@ -1560,7 +1563,7 @@ namespace Dosyaktar
             BtnCancelTransfer.IsEnabled = true;
 
             BeginTransferCard(
-                snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : $"{snapshot.Count} dosya",
+                snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : Loc.F("{0} dosya", snapshot.Count),
                 _connectedTargetName);
 
             SetStatus(Loc.S("Gönderiliyor…"), "accent");
@@ -1572,21 +1575,22 @@ namespace Dosyaktar
             }
             catch (Exception ex)
             {
-                result = new TransferResult(false, ex.Message);
+                result = TransferResult.FromException(ex);
             }
 
             _senderBusy = false;
             BtnCancelTransfer.IsEnabled = false;
 
-            bool cancelled = result.Message.Contains("iptal", StringComparison.OrdinalIgnoreCase);
+            bool cancelled = result.Outcome == TransferOutcome.Cancelled;
 
             if (result.Success)
             {
                 long total = _files.Where(f => File.Exists(f.Path)).Sum(f => f.Size);
-                CompleteTransferCard(true, "Tamamlandı · " + FileTransferService.FormatSize(total));
+                CompleteTransferCard(true, Loc.S("Tamamlandı · ") + FileTransferService.FormatSize(total));
                 AddHistory(new HistoryEntry
                 {
-                    Title     = snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : $"{snapshot.Count} dosya",
+                    Title     = snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : "{0} dosya",
+                    TitleCount = snapshot.Count == 1 ? 0 : snapshot.Count,
                     Detail    = $"{_connectedTargetName} · {FileTransferService.FormatSize(total)}",
                     Path      = snapshot.Count == 1 ? snapshot[0] : Path.GetDirectoryName(snapshot[0]) ?? "",
                     Direction = HistoryDirection.Sent,
@@ -1600,16 +1604,17 @@ namespace Dosyaktar
             }
             else if (cancelled)
             {
-                CompleteTransferCard(false, "İptal edildi");
-                SetStatus("Transfer iptal edildi", "warn");
-                AppendLog("Transfer iptal edildi.", "warn");
+                CompleteTransferCard(false, Loc.S("İptal edildi"));
+                SetStatus(Loc.S("Transfer iptal edildi"), "warn");
+                AppendLog(Loc.S("Transfer iptal edildi."), "warn");
             }
             else
             {
-                CompleteTransferCard(false, "Başarısız");
+                CompleteTransferCard(false, Loc.S("Başarısız"));
                 AddHistory(new HistoryEntry
                 {
-                    Title     = snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : $"{snapshot.Count} dosya",
+                    Title     = snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : "{0} dosya",
+                    TitleCount = snapshot.Count == 1 ? 0 : snapshot.Count,
                     Detail    = result.Message,
                     Direction = HistoryDirection.Sent,
                     Success   = false,
@@ -1643,7 +1648,7 @@ namespace Dosyaktar
             BtnCancelTransfer.IsEnabled = true;
 
             string name = new DirectoryInfo(folder).Name;
-            BeginTransferCard(name, _connectedTargetName + " · klasör");
+            BeginTransferCard(name, Loc.F("{0} · klasör", _connectedTargetName));
             SetStatus(Loc.S("Klasör taranıyor…"), "accent");
 
             TransferResult result;
@@ -1653,7 +1658,7 @@ namespace Dosyaktar
             }
             catch (Exception ex)
             {
-                result = new TransferResult(false, ex.Message);
+                result = TransferResult.FromException(ex);
             }
 
             _senderBusy = false;
@@ -1661,11 +1666,11 @@ namespace Dosyaktar
 
             if (result.Success)
             {
-                CompleteTransferCard(true, "Klasör gönderildi");
+                CompleteTransferCard(true, Loc.S("Klasör gönderildi"));
                 AddHistory(new HistoryEntry
                 {
                     Title     = name,
-                    Detail    = $"{_connectedTargetName} · klasör",
+                    Detail    = Loc.F("{0} · klasör", _connectedTargetName),
                     Path      = folder,
                     Direction = HistoryDirection.Sent,
                     Success   = true,
@@ -1675,12 +1680,12 @@ namespace Dosyaktar
             }
             else if (result.Message.Contains("iptal", StringComparison.OrdinalIgnoreCase))
             {
-                CompleteTransferCard(false, "İptal edildi");
+                CompleteTransferCard(false, Loc.S("İptal edildi"));
                 SetStatus(Loc.S("Klasör gönderimi iptal edildi"), "warn");
             }
             else
             {
-                CompleteTransferCard(false, "Başarısız");
+                CompleteTransferCard(false, Loc.S("Başarısız"));
                 SetStatus(Loc.S("Klasör gönderilemedi: ") + result.Message, "err");
             }
         }
@@ -1706,7 +1711,7 @@ namespace Dosyaktar
             ActiveTransferCard.Visibility = Visibility.Visible;
 
             TxtActiveName.Text = string.IsNullOrWhiteSpace(p.FileName)
-                ? (outgoing ? "Gönderiliyor" : "Alınıyor")
+                ? (outgoing ? Loc.S("Gönderiliyor") : Loc.S("Alınıyor"))
                 : p.FileName;
 
             TxtActiveDetail.Text = p.TotalFiles > 1
@@ -1717,13 +1722,13 @@ namespace Dosyaktar
             PbActive.Value = Math.Max(0, Math.Min(100, p.Percentage));
             TxtActivePercent.Text = $"{p.Percentage:0}%";
             TxtActiveSpeed.SetResourceReference(TextBlock.ForegroundProperty, "SuccessBrush");
-            TxtActiveSpeed.Text = p.SpeedMBps > 0.01 ? $"{p.SpeedMBps:0.0} MB/s" : "—";
+            TxtActiveSpeed.Text = p.SpeedMBps > 0.01 ? p.SpeedMBps.ToString("0.0", Loc.Culture) + " MB/s" : "—";
         }
 
         private void ShowFlash(FlashProgressEventArgs p)
         {
             if (ActiveTransferCard.Visibility != Visibility.Visible) return;
-            TxtActiveDetail.Text = $"Flash · {p.ActiveConnections} kanal";
+            TxtActiveDetail.Text = Loc.F("Flash · {0} kanal", p.ActiveConnections);
         }
 
         private void CompleteTransferCard(bool ok, string message, int holdMs = 3200)
@@ -1735,7 +1740,7 @@ namespace Dosyaktar
             if (ok) PbActive.Value = 100;
 
             TxtActiveSpeed.SetResourceReference(TextBlock.ForegroundProperty, ok ? "SuccessBrush" : "DangerBrush");
-            TxtActiveSpeed.Text = ok ? "Tamamlandı" : message;
+            TxtActiveSpeed.Text = ok ? Loc.S("Tamamlandı") : message;
             TxtActiveDetail.Text = message;
 
             _ = HideCardLaterAsync(token, holdMs);
@@ -1794,7 +1799,7 @@ namespace Dosyaktar
 
             BeginTransferCard(game.Name, _connectedTargetName + " · oyun");
             SetStatus(Loc.S("Oyun hazırlanıyor…"), "accent");
-            AppendLog($"{game.Name} gönderiliyor ({game.ProviderName})…");
+            AppendLog(Loc.F("{0} gönderiliyor ({1})…", game.Name, game.ProviderName));
 
             TransferResult result;
             try
@@ -1804,7 +1809,7 @@ namespace Dosyaktar
             }
             catch (Exception ex)
             {
-                result = new TransferResult(false, ex.Message);
+                result = TransferResult.FromException(ex);
             }
             finally
             {
@@ -1815,7 +1820,7 @@ namespace Dosyaktar
 
             if (result.Success)
             {
-                CompleteTransferCard(true, "Oyun gönderildi");
+                CompleteTransferCard(true, Loc.S("Oyun gönderildi"));
                 AddHistory(new HistoryEntry
                 {
                     Title     = game.Name,
@@ -1831,15 +1836,15 @@ namespace Dosyaktar
 
             if (result.Message.Contains("iptal", StringComparison.OrdinalIgnoreCase))
             {
-                CompleteTransferCard(false, "İptal edildi");
+                CompleteTransferCard(false, Loc.S("İptal edildi"));
                 SetStatus(Loc.S("Oyun gönderimi iptal edildi"), "warn");
                 return;
             }
 
-            bool connectionFailure = IsConnectionFailure(result.Message);
+            bool connectionFailure = IsConnectionFailure(result);
 
             // Hata kartı kaybolmadan kalır; kullanıcı ne olduğunu ve ne yapacağını görür.
-            CompleteTransferCard(false, connectionFailure ? "Bağlantı kurulamadı" : "Gönderilemedi", 9000);
+            CompleteTransferCard(false, connectionFailure ? Loc.S("Bağlantı kurulamadı") : Loc.S("Gönderilemedi"), 9000);
 
             AddHistory(new HistoryEntry
             {
@@ -1858,12 +1863,8 @@ namespace Dosyaktar
                 ShowConnectionGuidance(result.Message);
         }
 
-        private static bool IsConnectionFailure(string message) =>
-            message.Contains("yanıt vermedi", StringComparison.OrdinalIgnoreCase) ||
-            message.Contains("reddedildi", StringComparison.OrdinalIgnoreCase) ||
-            message.Contains("ulaşılamadı", StringComparison.OrdinalIgnoreCase) ||
-            message.Contains("bağlantı kurulamadı", StringComparison.OrdinalIgnoreCase) ||
-            message.Contains("Ağ hatası", StringComparison.OrdinalIgnoreCase);
+        private static bool IsConnectionFailure(TransferResult result) =>
+            result.Outcome == TransferOutcome.Connection;
 
         /// <summary>
         /// Bağlantı kurulamadığında "öylece kaldı" hissini bitirir: hangi adresin
@@ -1871,14 +1872,9 @@ namespace Dosyaktar
         /// </summary>
         private void ShowConnectionGuidance(string detail)
         {
-            string text =
-                "Bağlantı kurulamadı.\n\n" +
-                $"{_connectedTargetName} ({_connectedTargetIP}:{TargetPort}) yanıt vermiyor.\n\n" +
-                "Karşı bilgisayarda:\n" +
-                "1. Dosyaktar'ı yönetici olarak aç.\n" +
-                "2. Oturum sekmesinde \"Almaya başla\"ya bas.\n" +
-                "3. Güvenlik duvarı sorduysa \"İzin ver\"i seç.\n\n" +
-                "Ayrıntı: " + detail;
+            string text = Loc.F(
+                "Bağlantı kurulamadı.\n\n{0} ({1}:{2}) yanıt vermiyor.\n\nKarşı bilgisayarda:\n1. Dosyaktar'ı yönetici olarak aç.\n2. Oturum sekmesinde \"Almaya başla\"ya bas.\n3. Güvenlik duvarı sorduysa \"İzin ver\"i seç.\n\nAyrıntı: {3}",
+                _connectedTargetName, _connectedTargetIP, TargetPort, detail);
 
             // Modal kapanırken fare bırakması alttaki oyun kartına "tıklama"
             // olarak geçebiliyor: liste kapalıyken Tamam'a basılır, sonra seçim
@@ -1887,7 +1883,7 @@ namespace Dosyaktar
             GamesView.IsHitTestVisible = false;
             try
             {
-                MessageBox.Show(this, text, "Oyun gönderilemedi",
+                MessageBox.Show(this, text, Loc.S("Oyun gönderilemedi"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally
@@ -1915,7 +1911,7 @@ namespace Dosyaktar
 
                 UpdateMobileUi();
                 SetStatus(Loc.S("Mobil köprü açık"), "ok");
-                AppendLog($"Mobil köprü: {_mobile.BaseUrl}");
+                AppendLog(Loc.F("Mobil köprü: {0}", _mobile.BaseUrl));
             }
             catch (Exception ex)
             {
@@ -1949,13 +1945,13 @@ namespace Dosyaktar
 
             bool on = _mobile.IsRunning;
 
-            TxtStatusMobile.Text = Loc.S(on ? "Mobil köprü: açık" : "Mobil köprü: kapalı");
+            TxtStatusMobile.Text = Loc.S(on ? Loc.S("Mobil köprü: açık") : Loc.S("Mobil köprü: kapalı"));
 
-            TxtBridgeState.Text = Loc.S(on ? "Yayında" : "Kapalı");
+            TxtBridgeState.Text = Loc.S(on ? Loc.S("Yayında") : Loc.S("Kapalı"));
             TxtBridgeState.SetResourceReference(TextBlock.ForegroundProperty, on ? "SuccessBrush" : "TextMutedBrush");
             BridgeDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, on ? "SuccessBrush" : "TextMutedBrush");
 
-            BtnToggleBridge.Content = Loc.S(on ? "Köprüyü kapat" : "Köprüyü aç");
+            BtnToggleBridge.Content = Loc.S(on ? Loc.S("Köprüyü kapat") : Loc.S("Köprüyü aç"));
             BtnToggleBridge.Style = (Style)FindResource(on ? "SecondaryButton" : "PrimaryButton");
 
             TxtMobilePin.Text = on ? FormatPin(_mobile.Pin) : "— — —";
@@ -1963,7 +1959,7 @@ namespace Dosyaktar
             if (on)
             {
                 TxtMobileUrl.Text = _mobile.BaseUrl;
-                TxtMobileIp.Text  = $"{_mobile.IpAddress} · port {_mobile.Port}";
+                TxtMobileIp.Text  = Loc.F("{0} · port {1}", _mobile.IpAddress, _mobile.Port);
                 ImgQr.Source      = MakeQr(_mobile.BaseUrl);
             }
             else
@@ -2015,7 +2011,7 @@ namespace Dosyaktar
             {
                 _mobile.Disconnect(session);
                 RefreshSessions();
-                AppendLog($"Telefon bağlantısı kesildi: {session.Name}");
+                AppendLog(Loc.F("Telefon bağlantısı kesildi: {0}", session.Name));
             }
         }
 
@@ -2037,15 +2033,15 @@ namespace Dosyaktar
             AddHistory(new HistoryEntry
             {
                 Title     = file.Name,
-                Detail    = "Telefondan alındı · " + file.SizeText,
+                Detail    = Loc.F("Telefondan alındı · {0}", file.SizeText),
                 Path      = file.Path,
                 Direction = HistoryDirection.Received,
                 Success   = true,
                 When      = DateTime.Now
             });
 
-            AppendLog($"Telefondan dosya alındı: {file.Name} ({file.SizeText})", "ok");
-            SetStatus($"Telefondan alındı: {file.Name}", "ok");
+            AppendLog(Loc.F("Telefondan dosya alındı: {0} ({1})", file.Name, file.SizeText), "ok");
+            SetStatus(Loc.F("Telefondan alındı: {0}", file.Name), "ok");
         }
 
         private void OnMobileTransfer(MobileTransfer t)
@@ -2061,14 +2057,14 @@ namespace Dosyaktar
                 if (t.Direction == "down")
                 {
                     if (complete)
-                        SetStatus($"Telefona gönderildi: {t.Name} · {FileTransferService.FormatSize(t.Bytes)}", "ok");
+                        SetStatus(Loc.F("Telefona gönderildi: {0} · {1}", t.Name, FileTransferService.FormatSize(t.Bytes)), "ok");
                     else
-                        SetStatus($"Telefona gönderim durdu: {t.Name}", "warn");
+                        SetStatus(Loc.F("Telefona gönderim durdu: {0}", t.Name), "warn");
                 }
                 else if (!complete)
                 {
                     // Tamamlanan alımların durum metnini OnMobileFileReceived yazar.
-                    SetStatus($"Telefondan alım durdu: {t.Name}", "warn");
+                    SetStatus(Loc.F("Telefondan alım durdu: {0}", t.Name), "warn");
                 }
                 return;
             }
@@ -2078,7 +2074,7 @@ namespace Dosyaktar
             if (now - _lastMobileUiTick < TimeSpan.FromMilliseconds(600)) return;
             _lastMobileUiTick = now;
 
-            string dir = t.Direction == "down" ? "Telefona gönderiliyor" : "Telefondan alınıyor";
+            string dir = t.Direction == "down" ? Loc.S("Telefona gönderiliyor") : Loc.S("Telefondan alınıyor");
             SetStatus($"{dir}: {t.Name} · {t.Percent}%", "accent");
         }
 
@@ -2099,7 +2095,7 @@ namespace Dosyaktar
             }
 
             UpdateSharedUi();
-            SetStatus($"{_shared.Count} dosya telefona açık", "ok");
+            SetStatus(Loc.F("{0} dosya telefona açık", _shared.Count), "ok");
         }
 
         private void BtnRemoveShared_Click(object sender, RoutedEventArgs e)
@@ -2116,7 +2112,9 @@ namespace Dosyaktar
         {
             if (SharedFilesList == null) return;
 
-            TxtSharedCount.Text = _shared.Count == 0 ? "0 dosya" : $"{_shared.Count} dosya";
+            TxtSharedCount.Text = _shared.Count == 0
+                ? Loc.S("0 dosya")
+                : Loc.F("{0} dosya", _shared.Count);
             EmptyShared.Visibility = _shared.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -2235,7 +2233,7 @@ namespace Dosyaktar
         {
             if (_history.Count == 0) return;
 
-            if (MessageBox.Show("Transfer geçmişi silinsin mi?", "Geçmişi temizle",
+            if (MessageBox.Show(Loc.S("Transfer geçmişi silinsin mi?"), Loc.S("Geçmişi temizle"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
@@ -2430,7 +2428,7 @@ namespace Dosyaktar
             UpdateMobileUi();
 
             if (hostChanged) StartDiscovery();
-            if (portChanged) { StartDiscovery(); AppendLog($"Port {port} olarak güncellendi."); }
+            if (portChanged) { StartDiscovery(); AppendLog(Loc.F("Port {0} olarak güncellendi.", port)); }
 
             if (_isConnectedSession)
             {
@@ -2439,11 +2437,11 @@ namespace Dosyaktar
 
                 TxtSessPort.Text = EffectivePort.ToString();
                 TxtSessMode.Text = _settings.UseFlashMode
-                    ? $"Flash · {_settings.FlashConnections} kanal"
-                    : "Standart";
+                    ? Loc.F("Flash · {0} kanal", _settings.FlashConnections)
+                    : Loc.S("Standart");
             }
 
-            SetStatus("Ayarlar kaydedildi", "ok");
+            SetStatus(Loc.S("Ayarlar kaydedildi"), "ok");
         }
 
         private void SliFlashConns_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -2492,8 +2490,8 @@ namespace Dosyaktar
         private void BtnResetApp_Click(object sender, RoutedEventArgs e)
         {
             var answer = MessageBox.Show(
-                "Tüm ayarlar, geçmiş ve kayıtlı hedefler silinecek. Uygulama yeniden başlatılacak.\n\nOnaylıyor musunuz?",
-                "Sıfırla",
+                Loc.S("Tüm ayarlar, geçmiş ve kayıtlı hedefler silinecek. Uygulama yeniden başlatılacak.\n\nOnaylıyor musunuz?"),
+                Loc.S("Sıfırla"),
                 MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
             if (answer != MessageBoxResult.Yes) return;
@@ -2598,7 +2596,7 @@ namespace Dosyaktar
             catch
             {
                 TxtTitleNet.Text  = Loc.S("Ağ");
-                TxtStatusNet.Text = "Tespit edilemedi";
+                TxtStatusNet.Text = Loc.S("Tespit edilemedi");
             }
         }
 

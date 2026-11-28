@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using Dosyaktar.Localization;
 
 namespace Dosyaktar.Helpers
 {
@@ -75,8 +76,9 @@ namespace Dosyaktar.Helpers
         /// <summary>
         /// Klasör seçim diyalogunu gösterir. Seçilen yolu döndürür, iptal edilirse null.
         /// </summary>
-        public static string? ShowDialog(Window owner, string title = "Klasör Seç")
+        public static string? ShowDialog(Window owner, string? title = null)
         {
+            title ??= Loc.S("Klasör Seç");
             try
             {
                 var dialog = (IFileOpenDialog)new FileOpenDialogImpl();

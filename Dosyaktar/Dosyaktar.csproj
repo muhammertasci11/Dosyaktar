@@ -12,9 +12,9 @@
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
 
     <!-- Surum: her release'de artirin (2.3.0 -> 2.4.0) -->
-    <Version>2.3.0</Version>
-    <AssemblyVersion>2.3.0.0</AssemblyVersion>
-    <FileVersion>2.3.0.0</FileVersion>
+    <Version>2.4.0</Version>
+    <AssemblyVersion>2.4.0.0</AssemblyVersion>
+    <FileVersion>2.4.0.0</FileVersion>
     <Product>Dosyaktar</Product>
     <Company>muhammertasci11</Company>
 

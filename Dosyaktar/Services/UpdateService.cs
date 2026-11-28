@@ -311,7 +311,7 @@ del "%~f0" 2>nul
 
         private static string FormatBytes(long bytes) =>
             bytes >= 1_048_576
-                ? $"{bytes / 1_048_576.0:F1} MB"
-                : $"{bytes / 1024.0:F0} KB";
+                ? (bytes / 1_048_576.0).ToString("F1", Dosyaktar.Localization.Loc.Culture) + " MB"
+                : (bytes / 1024.0).ToString("F0", Dosyaktar.Localization.Loc.Culture) + " KB";
     }
 }

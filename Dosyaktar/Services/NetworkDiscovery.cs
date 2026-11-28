@@ -17,11 +17,11 @@ namespace Dosyaktar.Services
     public sealed class DiscoveredPeer
     {
         public string Hostname  { get; init; } = string.Empty;
-        public string IP        { get; init; } = string.Empty;
-        public int    Port      { get; init; }
-        public int    PairPort  { get; init; } = PairingService.PairingPort;
+        public string IP        { get; set; } = string.Empty;
+        public int    Port      { get; set; }
+        public int    PairPort  { get; set; } = PairingService.PairingPort;
         public string Version   { get; init; } = string.Empty;
-        public bool   IsWifi    { get; init; }
+        public bool   IsWifi    { get; set; }
         public string ConnectionIcon => IsWifi ? "\uE701" : "\uE839";
         public bool   IsReceiving { get; set; }   // "Almaya Başla" modunda mı?
         public DateTime LastSeen  { get; set; }
@@ -30,7 +30,7 @@ namespace Dosyaktar.Services
             string.IsNullOrEmpty(Hostname) ? IP : Hostname;
 
         public string StatusText =>
-            IsReceiving ? "Almaya hazır" : "Çevrimiçi";
+            IsReceiving ? Loc.S("Almaya hazır") : Loc.S("Çevrimiçi");
     }
 
     // ─── Keşif Servisi ────────────────────────────────────────────────────────
@@ -168,7 +168,7 @@ namespace Dosyaktar.Services
                     }
                     catch (Exception ex) when (!ct.IsCancellationRequested)
                     {
-                        Log($"Broadcast gönderme hatası: {ex.Message}");
+                        Log(Loc.F("Broadcast gönderme hatası: {0}", ex.Message));
                     }
 
                     await Task.Delay(BroadcastMs, ct).ContinueWith(_ => { }); // hata yutma
@@ -176,7 +176,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Log($"Broadcast döngüsü durdu: {ex.Message}");
+                Log(Loc.F("Broadcast döngüsü durdu: {0}", ex.Message));
             }
         }
 
@@ -235,16 +235,34 @@ namespace Dosyaktar.Services
                                 if (isLocal) continue;
                             }
 
-                            // Anahtar IP değil IP:port — aynı makinedeki iki örnek ayrı satır olur.
-                            string key = ip + ":" + port;
+                            // Anahtar süreç kimliğidir: aynı örnek birden çok ağ kartından
+                            // duyuru yapar, listede tek satır kalmalı. Kimlik yoksa (eski
+                            // sürüm) IP:port'a düşülür — aynı makinedeki iki örnek ayrı satır olur.
+                            string key = inst.Length > 0 ? "i:" + inst : ip + ":" + port;
 
                             bool changed;
                             if (_peers.TryGetValue(key, out var existing))
                             {
                                 bool wasReceiving = existing.IsReceiving;
+                                bool moved = false;
+
+                                // Aynı örnek başka bir ağ kartından da duyuruluyorsa, yerel ağda
+                                // erişilebilen adrese geç — ama zaten erişilebilir bir adres varken
+                                // her duyuruda adres değiştirme, yoksa liste sürekli yeniden çizilir.
+                                if (!string.Equals(existing.IP, ip, StringComparison.Ordinal) &&
+                                    NetworkManager.IsInLocalSubnet(ip) &&
+                                    !NetworkManager.IsInLocalSubnet(existing.IP))
+                                {
+                                    existing.IP       = ip;
+                                    existing.Port     = port;
+                                    existing.PairPort = pp;
+                                    existing.IsWifi   = wifi;
+                                    moved = true;
+                                }
+
                                 existing.IsReceiving = recv;
                                 existing.LastSeen    = DateTime.UtcNow;
-                                changed = wasReceiving != recv;
+                                changed = wasReceiving != recv || moved;
                             }
                             else
                             {
@@ -260,7 +278,7 @@ namespace Dosyaktar.Services
                                     LastSeen    = DateTime.UtcNow
                                 };
                                 _peers[key] = peer;
-                                Log($"Yeni cihaz: {host} ({ip})");
+                                Log(Loc.F("Yeni cihaz: {0} ({1})", host, ip));
                                 changed = true;
                             }
 
@@ -268,7 +286,7 @@ namespace Dosyaktar.Services
                         }
                         catch (Exception ex) when (!ct.IsCancellationRequested)
                         {
-                            Log($"Dinleme paket hatası: {ex.Message}");
+                            Log(Loc.F("Dinleme paket hatası: {0}", ex.Message));
                             await Task.Delay(500, ct).ContinueWith(_ => { });
                         }
                     }
@@ -280,7 +298,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Log($"Dinleme döngüsü durdu (Port kullanımda olabilir): {ex.Message}");
+                Log(Loc.F("Dinleme döngüsü durdu (Port kullanımda olabilir): {0}", ex.Message));
             }
         }
 
@@ -304,7 +322,7 @@ namespace Dosyaktar.Services
                         if (kv.Value.LastSeen < cutoff)
                         {
                             _peers.TryRemove(kv.Key, out _);
-                            Log($"Cihaz gitti: {kv.Value.DisplayName}");
+                            Log(Loc.F("Cihaz gitti: {0}", kv.Value.DisplayName));
                             changed = true;
                         }
                     }
@@ -314,7 +332,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Log($"Temizleme döngüsü hatası: {ex.Message}");
+                Log(Loc.F("Temizleme döngüsü hatası: {0}", ex.Message));
             }
         }
 

@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Dosyaktar.Localization;
 
 namespace Dosyaktar.Services
 {
@@ -61,7 +62,7 @@ namespace Dosyaktar.Services
             long sizeHint = 0)
         {
             if (!Directory.Exists(game.InstallPath))
-                return new TransferResult(false, "Oyun klasörü bulunamadı.");
+                return new TransferResult(false, Loc.S("Oyun klasörü bulunamadı."));
 
             var meta = BuildMeta(game, sizeHint);
             string tempDir = Path.Combine(Path.GetTempPath(), "dosyaktar");
@@ -143,7 +144,7 @@ namespace Dosyaktar.Services
             if (meta == null)
             {
                 CleanupMeta(receivedDir);
-                return new GameInstallResult(false, "Oyun bilgisi okunamadı; dosyalar klasörde kaldı.");
+                return new GameInstallResult(false, Loc.S("Oyun bilgisi okunamadı; dosyalar klasörde kaldı."));
             }
 
             string staging = Path.Combine(receivedDir, meta.InstallDir);
@@ -151,7 +152,7 @@ namespace Dosyaktar.Services
             {
                 CleanupMeta(receivedDir);
                 return new GameInstallResult(false,
-                    "Oyun klasörü beklenen yerde değil; dosyalar indirme klasöründe kaldı.");
+                    Loc.S("Oyun klasörü beklenen yerde değil; dosyalar indirme klasöründe kaldı."));
             }
 
             try
@@ -161,13 +162,13 @@ namespace Dosyaktar.Services
                     "steam" => FinalizeSteam(meta, staging, receivedDir),
                     "epic"  => FinalizeEpic(meta, staging),
                     _       => new GameInstallResult(false,
-                        $"{meta.Name} klasör olarak kaydedildi: {staging}")
+                        Loc.F("{0} klasör olarak kaydedildi: {1}", meta.Name, staging))
                 };
             }
             catch (Exception ex)
             {
                 return new GameInstallResult(false,
-                    $"{meta.Name} taşınamadı: {ex.Message}. Dosyalar: {staging}");
+                    Loc.F("{0} taşınamadı: {1}. Dosyalar: {2}", meta.Name, ex.Message, staging));
             }
             finally
             {
@@ -181,12 +182,12 @@ namespace Dosyaktar.Services
         {
             if (meta.Steam == null || string.IsNullOrWhiteSpace(meta.Steam.Acf))
                 return new GameInstallResult(false,
-                    $"{meta.Name} Steam manifesti olmadan geldi; klasör olarak kaldı: {staging}");
+                    Loc.F("{0} Steam manifesti olmadan geldi; klasör olarak kaldı: {1}", meta.Name, staging));
 
             string? steamRoot = PlatformScanner.GetSteamPath();
             if (steamRoot == null || !Directory.Exists(steamRoot))
                 return new GameInstallResult(false,
-                    "Bu bilgisayarda Steam bulunamadı. Oyun klasörü indirme klasöründe: " + staging);
+                    Loc.S("Bu bilgisayarda Steam bulunamadı. Oyun klasörü indirme klasöründe: ") + staging);
 
             var libraries = PlatformScanner.GetSteamLibraryPaths(steamRoot)
                 .Where(Directory.Exists)
@@ -207,7 +208,7 @@ namespace Dosyaktar.Services
             string target = Path.Combine(common, meta.InstallDir);
             if (Directory.Exists(target))
                 return new GameInstallResult(false,
-                    $"{meta.Name} bu kütüphanede zaten kurulu: {target}");
+                    Loc.F("{0} bu kütüphanede zaten kurulu: {1}", meta.Name, target));
 
             MoveDirectory(staging, target);
 
@@ -220,7 +221,7 @@ namespace Dosyaktar.Services
                 new UTF8Encoding(false));
 
             return new GameInstallResult(true,
-                $"{meta.Name} Steam kütüphanesine eklendi: {library}", target);
+                Loc.F("{0} Steam kütüphanesine eklendi: {1}", meta.Name, library), target);
         }
 
         private static long FreeSpace(string path)
@@ -278,7 +279,7 @@ namespace Dosyaktar.Services
         {
             if (meta.Epic == null || string.IsNullOrWhiteSpace(meta.Epic.Json))
                 return new GameInstallResult(false,
-                    $"{meta.Name} Epic manifesti olmadan geldi; klasör olarak kaldı: {staging}");
+                    Loc.F("{0} Epic manifesti olmadan geldi; klasör olarak kaldı: {1}", meta.Name, staging));
 
             string dir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
@@ -286,7 +287,7 @@ namespace Dosyaktar.Services
 
             if (!Directory.Exists(dir))
                 return new GameInstallResult(false,
-                    "Epic Games Launcher bu bilgisayarda yok. Oyun klasörü: " + staging);
+                    Loc.S("Epic Games Launcher bu bilgisayarda yok. Oyun klasörü: ") + staging);
 
             try
             {
@@ -319,13 +320,13 @@ namespace Dosyaktar.Services
                     new UTF8Encoding(false));
 
                 return new GameInstallResult(true,
-                    $"{meta.Name} Epic kütüphanesine kaydedildi. Launcher'da 'Doğrula' demen gerekebilir.",
+                    Loc.F("{0} Epic kütüphanesine kaydedildi. Launcher'da 'Doğrula' demen gerekebilir.", meta.Name),
                     staging);
             }
             catch (Exception ex)
             {
                 return new GameInstallResult(false,
-                    $"{meta.Name} Epic'e kaydedilemedi: {ex.Message}. Klasör: {staging}");
+                    Loc.F("{0} Epic'e kaydedilemedi: {1}. Klasör: {2}", meta.Name, ex.Message, staging));
             }
         }
 

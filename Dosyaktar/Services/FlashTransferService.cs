@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32.SafeHandles;
+using Dosyaktar.Localization;
 
 namespace Dosyaktar.Services
 {
@@ -79,7 +80,7 @@ namespace Dosyaktar.Services
         {
             var token = _cts.Token;
 
-            OnStatus($"Flash Modu: Master bağlantı kuruluyor ({targetIP}:{port})…");
+            OnStatus(Loc.F("Flash Modu: Master bağlantı kuruluyor ({0}:{1})…", targetIP, port));
             TcpClient? masterClient = null;
             try
             {
@@ -108,17 +109,17 @@ namespace Dosyaktar.Services
                 await stream.FlushAsync(token);
 
                 // 2. Alıcıdan yeni port numarasını bekle (ephemeral port)
-                OnStatus("Alıcıdan çoklu bağlantı portu bekleniyor…");
+                OnStatus(Loc.S("Alıcıdan çoklu bağlantı portu bekleniyor…"));
                 var portBuf = new byte[4];
                 int portRead = await NetworkManager.ReadWithTimeoutAsync(
                     stream, portBuf, token, 10_000,
-                    "Alıcı veri portunu bildirmedi. Karşı bilgisayarda aynı Dosyaktar sürümü çalışmalı.");
+                    Loc.S("Alıcı veri portunu bildirmedi. Karşı bilgisayarda aynı Dosyaktar sürümü çalışmalı."));
                 if (portRead != 4)
-                    throw new IOException("Alıcı veri portunu eksik gönderdi.");
+                    throw new IOException(Loc.S("Alıcı veri portunu eksik gönderdi."));
 
                 int dataPort = BitConverter.ToInt32(portBuf, 0);
                 if (dataPort == 0)
-                    throw new IOException("Alıcı Flash modunu desteklemiyor veya port reddedildi.");
+                    throw new IOException(Loc.S("Alıcı Flash modunu desteklemiyor veya port reddedildi."));
 
                 // 3. Dosyaları Chunk'lara böl
                 var chunkQueue = new ConcurrentQueue<FlashChunk>();
@@ -139,7 +140,7 @@ namespace Dosyaktar.Services
                 }
 
                 int totalChunks = chunkQueue.Count;
-                OnStatus($"Flash: {totalChunks} parça {maxConnections} bağlantı üzerinden gönderilecek.");
+                OnStatus(Loc.F("Flash: {0} parça {1} bağlantı üzerinden gönderilecek.", totalChunks, maxConnections));
 
                 var tasks = new List<Task>();
                 int activeConns = 0;
@@ -213,7 +214,7 @@ namespace Dosyaktar.Services
                                     using var handle = File.OpenHandle(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, FileOptions.Asynchronous);
                                     var mem = buffer.AsMemory(0, chunk.Length);
                                     int read = await RandomAccess.ReadAsync(handle, mem, chunk.Offset, token);
-                                    if (read != chunk.Length) throw new IOException("Dosya okunurken boyutta tutarsızlık.");
+                                    if (read != chunk.Length) throw new IOException(Loc.S("Dosya okunurken boyutta tutarsızlık."));
 
                                     await wStream.WriteAsync(mem, token);
                                 }
@@ -242,49 +243,54 @@ namespace Dosyaktar.Services
 
                 if (token.IsCancellationRequested)
                 {
-                    OnStatus("Flash aktarımı iptal edildi.");
-                    return new TransferResult(false, "Kullanıcı tarafından iptal edildi.");
+                    OnStatus(Loc.S("Flash aktarımı iptal edildi."));
+                    return new TransferResult(false, Loc.S("Kullanıcı tarafından iptal edildi."))
+                { Outcome = TransferOutcome.Cancelled };
                 }
 
                 long sentFinal = Interlocked.Read(ref totalSent);
                 if (sentFinal < totalBytes)
                 {
-                    string reason = Volatile.Read(ref firstWorkerError) ?? "veri kanalı kapandı";
-                    OnError($"Flash Gönderim Hatası: {FileTransferService.FormatSize(sentFinal)} / " +
-                            $"{FileTransferService.FormatSize(totalBytes)} gönderildi — {reason}");
+                    string reason = Volatile.Read(ref firstWorkerError) ?? Loc.S("veri kanalı kapandı");
+                    OnError(Loc.F("Flash Gönderim Hatası: {0} / {1} gönderildi — {2}",
+                        FileTransferService.FormatSize(sentFinal),
+                        FileTransferService.FormatSize(totalBytes), reason));
                     return new TransferResult(false,
-                        $"Eksik gönderim: {FileTransferService.FormatSize(sentFinal)} / " +
-                        $"{FileTransferService.FormatSize(totalBytes)}. {reason}");
+                        Loc.F("Eksik gönderim: {0} / {1}. {2}",
+                            FileTransferService.FormatSize(sentFinal),
+                            FileTransferService.FormatSize(totalBytes), reason))
+                    { Outcome = TransferOutcome.Connection };
                 }
 
                 int failed = Volatile.Read(ref failedWorkers);
                 if (failed > 0)
-                    OnStatus($"{failed} veri kanalı kapandı; kalan kanallar tüm dosyaları iletti.");
+                    OnStatus(Loc.F("{0} veri kanalı kapandı; kalan kanallar tüm dosyaları iletti.", failed));
 
                 // Master üzerinden ACK bekle (Alıcı diske yazmayı bitirdi mi?)
-                OnStatus("Alıcının dosyaları birleştirmesi bekleniyor…");
+                OnStatus(Loc.S("Alıcının dosyaları birleştirmesi bekleniyor…"));
                 writer.Write((byte)99); // Gönderim bitti sinyali
                 await stream.FlushAsync(token);
 
                 var ackBuf = new byte[1];
                 int ackRead = await NetworkManager.ReadWithTimeoutAsync(
                     stream, ackBuf, token, AckTimeoutMs,
-                    "Alıcı 120 sn içinde birleştirmeyi onaylamadı. Karşı cihazın diski yavaş veya bağlantı koptu.");
-                if (ackRead == 0) throw new IOException("Alıcı onaylamadan bağlantıyı kesti.");
-                if (ackBuf[0] != 1) throw new IOException("Alıcıdan geçersiz ACK.");
+                    Loc.S("Alıcı 120 sn içinde birleştirmeyi onaylamadı. Karşı cihazın diski yavaş veya bağlantı koptu."));
+                if (ackRead == 0) throw new IOException(Loc.S("Alıcı onaylamadan bağlantıyı kesti."));
+                if (ackBuf[0] != 1) throw new IOException(Loc.S("Alıcıdan geçersiz ACK."));
 
-                OnStatus("✓ Flash Aktarım Başarılı.");
-                return new TransferResult(true, "Flash aktarım başarılı.");
+                OnStatus(Loc.S("✓ Flash Aktarım Başarılı."));
+                return new TransferResult(true, Loc.S("Flash aktarım başarılı."));
             }
             catch (OperationCanceledException)
             {
-                OnStatus("Flash aktarımı iptal edildi.");
-                return new TransferResult(false, "Kullanıcı tarafından iptal edildi.");
+                OnStatus(Loc.S("Flash aktarımı iptal edildi."));
+                return new TransferResult(false, Loc.S("Kullanıcı tarafından iptal edildi."))
+                { Outcome = TransferOutcome.Cancelled };
             }
             catch (Exception ex)
             {
-                OnError($"Flash Gönderim Hatası: {ex.Message}");
-                return new TransferResult(false, ex.Message);
+                OnError(Loc.F("Flash Gönderim Hatası: {0}", ex.Message));
+                return TransferResult.FromException(ex);
             }
             finally
             {
@@ -323,7 +329,7 @@ namespace Dosyaktar.Services
                 masterWriter.Write(dataPort);
                 await masterClient.GetStream().FlushAsync(token);
 
-                OnStatus($"Flash Modu: Ön tahsis yapılıyor ({fileDict.Count} dosya)…");
+                OnStatus(Loc.F("Flash Modu: Ön tahsis yapılıyor ({0} dosya)…", fileDict.Count));
 
                 // Dosyaları önceden oluştur ve boyutlandır (Pre-allocation)
                 string saveRoot = Path.GetFullPath(saveDirectory);
@@ -337,7 +343,7 @@ namespace Dosyaktar.Services
                 {
                     string safePath = Path.GetFullPath(Path.Combine(saveDirectory, fd.RelativePath));
                     if (!safePath.StartsWith(saveRootWithSep, StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("Geçersiz dosya yolu: " + fd.RelativePath);
+                        throw new IOException(Loc.S("Geçersiz dosya yolu: ") + fd.RelativePath);
 
                     Directory.CreateDirectory(Path.GetDirectoryName(safePath)!);
 
@@ -346,7 +352,7 @@ namespace Dosyaktar.Services
                     fileHandles[fd.Id] = handle;
                 }
 
-                OnStatus($"Flash Modu: Dinleniyor (Port {dataPort})…");
+                OnStatus(Loc.F("Flash Modu: Dinleniyor (Port {0})…", dataPort));
 
                 long totalReceived = 0;
                 int activeConns = 0;
@@ -420,7 +426,7 @@ namespace Dosyaktar.Services
                                     {
                                         byte cmd = bReader.ReadByte();
                                         if (cmd == 3) break; // Bitti
-                                        if (cmd != 2) throw new IOException("Bilinmeyen komut.");
+                                        if (cmd != 2) throw new IOException(Loc.S("Bilinmeyen komut."));
 
                                         int fileId = bReader.ReadInt32();
                                         long offset = bReader.ReadInt64();
@@ -434,7 +440,7 @@ namespace Dosyaktar.Services
                                             while (readTotal < length)
                                             {
                                                 int r = await wStream.ReadAsync(buffer.AsMemory(readTotal, length - readTotal), token);
-                                                if (r == 0) throw new IOException("Bağlantı koptu.");
+                                                if (r == 0) throw new IOException(Loc.S("Bağlantı koptu."));
                                                 readTotal += r;
 
                                                 // UI Anlık ilerleme (ör. 8MB'ın yüzdesi)
@@ -459,7 +465,7 @@ namespace Dosyaktar.Services
 
                 // Master'dan bitiş sinyali bekle
                 byte masterSig = masterReader.ReadByte();
-                if (masterSig != 99) throw new IOException("Master bağlantı beklenmedik bir şekilde koptu.");
+                if (masterSig != 99) throw new IOException(Loc.S("Master bağlantı beklenmedik bir şekilde koptu."));
 
                 // Tüm worker görevleri bitti mi bekle
                 await Task.WhenAll(workerTasks.ToArray());
@@ -468,7 +474,7 @@ namespace Dosyaktar.Services
                 if (received != totalBytes)
                     throw new IOException(
                         $"Eksik veri: {FileTransferService.FormatSize(received)} / " +
-                        $"{FileTransferService.FormatSize(totalBytes)}. Dosyalar eksik, yeniden gönderin.");
+                        Loc.F("{0}. Dosyalar eksik, yeniden gönderin.", FileTransferService.FormatSize(totalBytes)));
 
                 // Dosyaları kapat (ACK'ten önce: alıcı "hazır" dediğinde diskte tam olsun)
                 foreach (var h in fileHandles.Values) h.Dispose();
@@ -479,13 +485,13 @@ namespace Dosyaktar.Services
                 await masterClient.GetStream().FlushAsync(token);
 
                 ProgressChanged?.Invoke(this, new FlashProgressEventArgs(100.0, totalBytes, totalBytes, 0, TimeSpan.Zero, 0, new Dictionary<int, double>()));
-                OnStatus("✓ Dosyalar başarıyla birleştirildi.");
+                OnStatus(Loc.S("✓ Dosyalar başarıyla birleştirildi."));
 
-                return new TransferResult(true, "Flash transfer başarılı.");
+                return new TransferResult(true, Loc.S("Flash transfer başarılı."));
             }
             catch (Exception ex)
             {
-                OnError($"Flash Alım Hatası: {ex.Message}");
+                OnError(Loc.F("Flash Alım Hatası: {0}", ex.Message));
                 return new TransferResult(false, ex.Message);
             }
             finally

@@ -13,6 +13,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using Dosyaktar.Localization;
 
 namespace Dosyaktar.Services
 {
@@ -57,10 +58,10 @@ namespace Dosyaktar.Services
             {
                 var local = Since.ToLocalTime();
                 var span  = DateTime.Now - local;
-                if (span.TotalMinutes < 1)  return "az önce bağlandı";
-                if (span.TotalMinutes < 60) return $"{(int)span.TotalMinutes} dk önce bağlandı";
-                if (span.TotalHours   < 24) return $"{(int)span.TotalHours} sa önce bağlandı";
-                return local.ToString("dd MMM HH:mm");
+                if (span.TotalMinutes < 1)  return Loc.S("az önce bağlandı");
+                if (span.TotalMinutes < 60) return Loc.F("{0} dk önce bağlandı", (int)span.TotalMinutes);
+                if (span.TotalHours   < 24) return Loc.F("{0} sa önce bağlandı", (int)span.TotalHours);
+                return local.ToString("dd MMM HH:mm", Loc.Culture);
             }
         }
     }
@@ -145,7 +146,7 @@ namespace Dosyaktar.Services
                 Port = FindFreePort(Port + 1);
                 _listener = new TcpListener(IPAddress.Any, Port);
                 _listener.Start();
-                Trace($"Port meşguldü, {Port} kullanılıyor. ({ex.Message})");
+                Trace(Loc.F("Port meşguldü, {0} kullanılıyor. ({1})", Port, ex.Message));
             }
 
             _cts = new CancellationTokenSource();
@@ -153,7 +154,7 @@ namespace Dosyaktar.Services
 
             lock (_gate) RotatePinLocked();
 
-            Trace($"Mobil köprü açıldı: {BaseUrl}");
+            Trace(Loc.F("Mobil köprü açıldı: {0}", BaseUrl));
         }
 
         public void Stop()
@@ -372,11 +373,11 @@ namespace Dosyaktar.Services
                 catch (SocketException) { }
                 catch (Exception ex)
                 {
-                    Trace($"İstek hatası: {ex.Message}");
+                    Trace(Loc.F("İstek hatası: {0}", ex.Message));
                     try
                     {
                         if (stream != null)
-                            await WriteJsonAsync(stream, 500, new { ok = false, error = "Sunucu hatası" }, ct)
+                            await WriteJsonAsync(stream, 500, new { ok = false, error = Loc.S("Sunucu hatası") }, ct)
                                 .ConfigureAwait(false);
                     }
                     catch { }
@@ -458,7 +459,7 @@ namespace Dosyaktar.Services
             // Everything below requires a session.
             if (!TryAuthorize(token, out var active))
             {
-                await WriteJsonAsync(stream, 401, new { ok = false, error = "Oturum gerekli", paired = false }, ct)
+                await WriteJsonAsync(stream, 401, new { ok = false, error = Loc.S("Oturum gerekli"), paired = false }, ct)
                     .ConfigureAwait(false);
                 return;
             }
@@ -488,7 +489,7 @@ namespace Dosyaktar.Services
                 string id = Uri.UnescapeDataString(path["/api/download/".Length..]);
                 if (!_outbox.TryGetValue(id, out var file) || !File.Exists(file.Path))
                 {
-                    await WriteJsonAsync(stream, 404, new { ok = false, error = "Dosya bulunamadı" }, ct)
+                    await WriteJsonAsync(stream, 404, new { ok = false, error = Loc.S("Dosya bulunamadı") }, ct)
                         .ConfigureAwait(false);
                     return;
                 }
@@ -520,7 +521,7 @@ namespace Dosyaktar.Services
             {
                 int wait = Math.Max(1, (int)(_lockUntilUtc - now).TotalSeconds);
                 await WriteJsonAsync(stream, 429,
-                    new { ok = false, error = $"Çok fazla deneme. {wait} saniye sonra tekrar deneyin." }, ct)
+                    new { ok = false, error = Loc.F("Çok fazla deneme. {0} saniye sonra tekrar deneyin.", wait) }, ct)
                     .ConfigureAwait(false);
                 return;
             }
@@ -535,7 +536,7 @@ namespace Dosyaktar.Services
                     _lockUntilUtc = now.AddMinutes(1);
                     _failedAttempts.Clear();
                 }
-                await WriteJsonAsync(stream, 401, new { ok = false, error = "PIN hatalı" }, ct).ConfigureAwait(false);
+                await WriteJsonAsync(stream, 401, new { ok = false, error = Loc.S("PIN hatalı") }, ct).ConfigureAwait(false);
                 return;
             }
 
@@ -549,7 +550,7 @@ namespace Dosyaktar.Services
             {
                 Token   = NewToken(),
                 Name    = sessionName,
-                Address = "yerel ağ",
+                Address = Loc.S("yerel ağ"),
                 Since   = now,
                 Seen    = now
             };
@@ -561,7 +562,7 @@ namespace Dosyaktar.Services
             }
 
             SessionsChanged?.Invoke();
-            Trace($"{sessionName} bağlandı.");
+            Trace(Loc.F("{0} bağlandı.", sessionName));
 
             await WriteJsonAsync(stream, 200, new { ok = true, token = session.Token, name = session.Name }, ct,
                 $"{CookieName}={session.Token}; Path=/; HttpOnly; Max-Age={((int)SessionLifetime.TotalSeconds)}; SameSite=Lax")
@@ -591,7 +592,7 @@ namespace Dosyaktar.Services
             {
                 if (contentLength <= 0)
                 {
-                    await WriteJsonAsync(stream, 400, new { ok = false, error = "Boş dosya" }, ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 400, new { ok = false, error = Loc.S("Boş dosya") }, ct).ConfigureAwait(false);
                     return;
                 }
 
@@ -625,7 +626,7 @@ namespace Dosyaktar.Services
                     Size = info.Length
                 };
 
-                Trace($"Telefondan alındı: {shared.Name} ({shared.SizeText})");
+                Trace(Loc.F("Telefondan alındı: {0} ({1})", shared.Name, shared.SizeText));
                 FileReceived?.Invoke(shared);
 
                 await WriteJsonAsync(stream, 200, new
@@ -718,7 +719,7 @@ namespace Dosyaktar.Services
                 }
 
                 EndTransfer();
-                Trace($"Telefona gönderildi: {file.Name} ({FileTransferService.FormatSize(sent)})");
+                Trace(Loc.F("Telefona gönderildi: {0} ({1})", file.Name, FileTransferService.FormatSize(sent)));
             }
         }
 
@@ -1032,7 +1033,7 @@ namespace Dosyaktar.Services
             => WriteBytesAsync(stream, status, "text/html; charset=utf-8", Encoding.UTF8.GetBytes(html), ct, "no-store");
 
         private static Task WriteNotFoundAsync(Stream stream, CancellationToken ct)
-            => WriteJsonAsync(stream, 404, new { ok = false, error = "Bulunamadı" }, ct);
+            => WriteJsonAsync(stream, 404, new { ok = false, error = Loc.S("Bulunamadı") }, ct);
 
         private static string Reason(int status) => status switch
         {
@@ -1133,7 +1134,7 @@ namespace Dosyaktar.Services
             {
                 if (contentLength <= 0) return "";
                 if (contentLength > 256 * 1024)
-                    throw new InvalidOperationException("Gövde çok büyük");
+                    throw new InvalidOperationException(Loc.S("Gövde çok büyük"));
 
                 using var ms = new MemoryStream((int)contentLength);
                 await CopyToAsync(ms, contentLength, ct, null).ConfigureAwait(false);
@@ -1165,7 +1166,7 @@ namespace Dosyaktar.Services
                 {
                     int want = (int)Math.Min(chunk.Length, left);
                     int read = await _stream.ReadAsync(chunk.AsMemory(0, want), ct).ConfigureAwait(false);
-                    if (read <= 0) throw new IOException("Bağlantı beklenmedik şekilde kapandı.");
+                    if (read <= 0) throw new IOException(Loc.S("Bağlantı beklenmedik şekilde kapandı."));
 
                     await destination.WriteAsync(chunk.AsMemory(0, read), ct).ConfigureAwait(false);
                     left -= read;

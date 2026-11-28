@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 
@@ -27,6 +28,23 @@ namespace Dosyaktar.Localization
         private static readonly Dictionary<string, LocalizedEntry> Entries = new(StringComparer.Ordinal);
 
         public static string Current { get; private set; } = "tr";
+
+        /// <summary>
+        /// Culture used for user-facing numbers and dates. It follows the interface
+        /// language, not the operating system, so an English interface never prints
+        /// "794,89 GB" or a Turkish month name on a Turkish machine.
+        /// </summary>
+        public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("tr-TR");
+
+        private static CultureInfo CultureFor(string code) => code switch
+        {
+            "en" => CultureInfo.GetCultureInfo("en-US"),
+            "de" => CultureInfo.GetCultureInfo("de-DE"),
+            "fr" => CultureInfo.GetCultureInfo("fr-FR"),
+            "es" => CultureInfo.GetCultureInfo("es-ES"),
+            "ja" => CultureInfo.GetCultureInfo("ja-JP"),
+            _    => CultureInfo.GetCultureInfo("tr-TR"),
+        };
 
         public static event EventHandler? LanguageChanged;
 
@@ -70,7 +88,7 @@ namespace Dosyaktar.Localization
         /// <summary>Translates a Turkish format string, then fills its arguments.</summary>
         public static string F(string turkishFormat, params object?[] args)
         {
-            try { return string.Format(S(turkishFormat), args); }
+            try { return string.Format(Culture, S(turkishFormat), args); }
             catch (FormatException) { return S(turkishFormat); }
         }
 
@@ -93,6 +111,7 @@ namespace Dosyaktar.Localization
             if (next == Current) return;
 
             Current = next;
+            Culture = CultureFor(next);
             foreach (var entry in Entries.Values) entry.Refresh();
             LanguageChanged?.Invoke(null, EventArgs.Empty);
         }

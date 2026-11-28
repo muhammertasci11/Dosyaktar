@@ -400,10 +400,10 @@ namespace Dosyaktar.Views
 
             TxtDetailNote.Text = game.Provider switch
             {
-                GameProvider.Steam => "Gönderilen oyun, alıcıda steamapps/common içine yerleştirilir ve manifesti Steam kütüphanesine yazılır.",
-                GameProvider.Epic => "Oyun klasörü kopyalanır; Epic Launcher'da 'Doğrula' ile kayıt tamamlanabilir.",
-                GameProvider.Folder => "Klasör olduğu gibi gönderilir; alıcı taraf onu indirme klasöründe bulur.",
-                _ => "Oyun klasörü olduğu gibi gönderilir; alıcıda başlatıcıya manuel eklenmesi gerekebilir."
+                GameProvider.Steam => Loc.S("Gönderilen oyun, alıcıda steamapps/common içine yerleştirilir ve manifesti Steam kütüphanesine yazılır."),
+                GameProvider.Epic => Loc.S("Oyun klasörü kopyalanır; Epic Launcher'da 'Doğrula' ile kayıt tamamlanabilir."),
+                GameProvider.Folder => Loc.S("Klasör olduğu gibi gönderilir; alıcı taraf onu indirme klasöründe bulur."),
+                _ => Loc.S("Oyun klasörü olduğu gibi gönderilir; alıcıda başlatıcıya manuel eklenmesi gerekebilir.")
             };
             TxtDetailNote.Visibility = Visibility.Visible;
 
@@ -416,7 +416,7 @@ namespace Dosyaktar.Views
         private void UpdateSendEnabled()
         {
             BtnSendGame.IsEnabled = _ready && _canSend && !_sending && GameList.SelectedItem is GameEntry;
-            BtnSendGame.Content = Loc.S(_sending ? "Gönderiliyor…" : "Gönder");
+            BtnSendGame.Content = _sending ? Loc.S("Gönderiliyor…") : Loc.S("Gönder");
         }
 
         private void ShowWarn(string message)
@@ -440,7 +440,7 @@ namespace Dosyaktar.Views
             try
             {
                 var owner = Window.GetWindow(this);
-                string? path = FolderPicker.ShowDialog(owner!, "Oyun klasörü seç");
+                string? path = FolderPicker.ShowDialog(owner!, Loc.S("Oyun klasörü seç"));
                 if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
 
                 var rows = CustomGameStore.Load();

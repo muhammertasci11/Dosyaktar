@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
+using Dosyaktar.Localization;
 
 namespace Dosyaktar.Services
 {
@@ -54,7 +55,7 @@ namespace Dosyaktar.Services
             GameProvider.Ubisoft   => "Ubisoft",
             GameProvider.Ea        => "EA",
             GameProvider.Riot      => "Riot",
-            _                      => "Klasör"
+            _                      => Loc.S("Klasör")
         };
 
         public static string TintKey(GameProvider p) => p switch
@@ -145,10 +146,10 @@ namespace Dosyaktar.Services
             : "—";
 
         public string LastPlayedText => LastPlayed.HasValue
-            ? $"Son oynama: {LastPlayed.Value:dd MMM yyyy}"
-            : "Hiç oynanmadı";
+            ? Loc.F("Son oynama: {0}", LastPlayed.Value.ToString("dd MMM yyyy", Loc.Culture))
+            : Loc.S("Hiç oynanmadı");
 
-        public string StatusText => SizeFromManifest ? "Dosya boyutu manifestten" : "";
+        public string StatusText => SizeFromManifest ? Loc.S("Dosya boyutu manifestten") : "";
 
         private ImageSource? _cover;
         public ImageSource? Cover
@@ -345,7 +346,7 @@ namespace Dosyaktar.Services
         public async Task<List<GameEntry>> ScanAsync(CancellationToken ct = default)
         {
             IsScanning = true;
-            Status?.Invoke(this, "Kütüphaneler taranıyor…");
+            Status?.Invoke(this, Loc.S("Kütüphaneler taranıyor…"));
 
             var tasks = new (string label, Func<CancellationToken, Task<List<GameEntry>>> run)[]
             {
@@ -367,14 +368,14 @@ namespace Dosyaktar.Services
                     var part = await run(ct);
                     if (part.Count > 0)
                     {
-                        Status?.Invoke(this, $"{label}: {part.Count} oyun");
+                        Status?.Invoke(this, Loc.F("{0}: {1} oyun", label, part.Count));
                         found.AddRange(part);
                     }
                 }
                 catch (OperationCanceledException) { throw; }
                 catch (Exception ex)
                 {
-                    Status?.Invoke(this, $"{label} taranamadı: {ex.Message}");
+                    Status?.Invoke(this, Loc.F("{0} taranamadı: {1}", label, ex.Message));
                 }
             }
 
@@ -435,7 +436,7 @@ namespace Dosyaktar.Services
             });
 
             IsScanning = false;
-            Status?.Invoke(this, $"{unique.Count} oyun bulundu");
+            Status?.Invoke(this, Loc.F("{0} oyun bulundu", unique.Count));
             return unique;
         }
 
@@ -1018,7 +1019,7 @@ namespace Dosyaktar.Services
 
                 if (exe == null)
                 {
-                    error = "Başlatılabilir bir .exe bulunamadı. Klasörden açabilirsin.";
+                    error = Loc.S("Başlatılabilir bir .exe bulunamadı. Klasörden açabilirsin.");
                     return false;
                 }
 

@@ -39,7 +39,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Log($"Eşleştirme servisi başlatılamadı: {ex.Message}");
+                Log(Loc.F("Eşleştirme servisi başlatılamadı: {0}", ex.Message));
             }
         }
 
@@ -62,7 +62,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex) when (!(ex is ObjectDisposedException || ex is OperationCanceledException))
             {
-                Log($"Dinleme hatası: {ex.Message}");
+                Log(Loc.F("Dinleme hatası: {0}", ex.Message));
             }
         }
 
@@ -102,7 +102,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Log($"İstemci işlenirken hata: {ex.Message}");
+                Log(Loc.F("İstemci işlenirken hata: {0}", ex.Message));
             }
         }
 
@@ -120,7 +120,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Log($"İstek gönderme hatası ({targetIP}:{port}): {ex.Message}");
+                Log(Loc.F("İstek gönderme hatası ({0}:{1}): {2}", targetIP, port, ex.Message));
                 return false;
             }
         }
@@ -139,7 +139,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Log($"Yanıt gönderme hatası ({targetIP}): {ex.Message}");
+                Log(Loc.F("Yanıt gönderme hatası ({0}): {1}", targetIP, ex.Message));
                 return false;
             }
         }

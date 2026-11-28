@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using Dosyaktar.Localization;
 
 namespace Dosyaktar.Services
 {
@@ -17,10 +18,25 @@ namespace Dosyaktar.Services
         public DateTime        When      { get; set; } = DateTime.Now;
         public bool            Success   { get; set; } = true;
 
+        /// <summary>Number of files when <see cref="Title"/> is the "{0} dosya" key; 0 otherwise.</summary>
+        public int TitleCount { get; set; }
+
         public string Icon => Direction == HistoryDirection.Sent ? "\uE898" : "\uE896";
+
+        /// <summary>
+        /// The title is stored as the Turkish source text, so a record written in one
+        /// language reads correctly in every other. Names of files and games pass
+        /// through unchanged because they have no translation entry.
+        /// </summary>
+        public string TitleText => TitleCount > 0 ? Loc.F(Title, TitleCount) : Loc.S(Title);
+
+        /// <summary>Detail is usually a path, which passes through untouched; legacy
+        /// error strings written before localization still get translated.</summary>
+        public string DetailText => Loc.S(Detail);
+
         public string WhenText => When.Date == DateTime.Today
-            ? When.ToString("HH:mm")
-            : When.ToString("dd MMM · HH:mm");
+            ? When.ToString("HH:mm", Loc.Culture)
+            : When.ToString("dd MMM · HH:mm", Loc.Culture);
     }
 
     public static class HistoryService

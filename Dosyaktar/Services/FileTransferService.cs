@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Dosyaktar.Localization;
 
 namespace Dosyaktar.Services
 {
@@ -28,7 +29,25 @@ namespace Dosyaktar.Services
     {
         /// <summary>Alıcı tarafta diske yazılan dosyaların tam yolları.</summary>
         public List<string> SavedPaths { get; init; } = new();
+
+        /// <summary>
+        /// Sonucun nedeni. Arayüz "iptal mi, bağlantı mı" sorusunu çevrilmiş
+        /// metni tarayarak değil, bu alandan okur.
+        /// </summary>
+        public TransferOutcome Outcome { get; init; }
+
+        public static TransferResult FromException(Exception ex) =>
+            new(false, ex.Message)
+            {
+                Outcome = ex is SocketException or TimeoutException
+                          || ex.InnerException is SocketException
+                    ? TransferOutcome.Connection
+                    : TransferOutcome.None
+            };
     }
+
+    /// <summary>Başarısız bir aktarımın nedeni.</summary>
+    public enum TransferOutcome { None, Cancelled, Connection }
 
     // ─── Protokol Modları ─────────────────────────────────────────────────────
     internal enum TransferMode { Files = 0, Folder = 1, Flash = 2 }
@@ -80,7 +99,7 @@ namespace Dosyaktar.Services
             int port = DefaultPort)
         {
             if (filePaths.Count == 0)
-                return new TransferResult(false, "Gönderilecek dosya seçilmedi.");
+                return new TransferResult(false, Loc.S("Gönderilecek dosya seçilmedi."));
 
             // Tüm dosyaları ve boyutlarını topla
             var entries = new List<(string path, string relName, long size)>();
@@ -91,7 +110,7 @@ namespace Dosyaktar.Services
                 entries.Add((p, fi.Name, fi.Length));
             }
             if (entries.Count == 0)
-                return new TransferResult(false, "Seçilen dosyalar bulunamadı.");
+                return new TransferResult(false, Loc.S("Seçilen dosyalar bulunamadı."));
 
             long totalBytes = 0;
             foreach (var e in entries) totalBytes += e.size;
@@ -113,9 +132,9 @@ namespace Dosyaktar.Services
             int port = DefaultPort)
         {
             if (!Directory.Exists(folderPath))
-                return new TransferResult(false, "Klasör bulunamadı.");
+                return new TransferResult(false, Loc.S("Klasör bulunamadı."));
 
-            OnStatus($"Klasör taranıyor: {Path.GetFileName(folderPath)}...");
+            OnStatus(Loc.F("Klasör taranıyor: {0}...", Path.GetFileName(folderPath)));
 
             // Klasörün kendisini kök olarak baz alarak içeriğin dağılmasını engelle (Steam common/OyunAdı vb.)
             string baseDir = Path.GetDirectoryName(folderPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) ?? folderPath;
@@ -123,12 +142,12 @@ namespace Dosyaktar.Services
             var entries = await Task.Run(() => EnumerateFolder(folderPath, baseDir));
 
             if (entries.Count == 0)
-                return new TransferResult(false, "Klasör boş.");
+                return new TransferResult(false, Loc.S("Klasör boş."));
 
             long totalBytes = 0;
             foreach (var e in entries) totalBytes += e.size;
 
-            OnStatus($"{entries.Count} dosya bulundu ({FormatSize(totalBytes)}), gönderiliyor...");
+            OnStatus(Loc.F("{0} dosya bulundu ({1}), gönderiliyor...", entries.Count, FormatSize(totalBytes)));
             return await SendEntriesAsync(entries, TransferMode.Folder, receiverIP, port, totalBytes);
         }
 
@@ -148,7 +167,7 @@ namespace Dosyaktar.Services
             int port = DefaultPort)
         {
             if (!Directory.Exists(folderPath))
-                return new TransferResult(false, "Klasör bulunamadı.");
+                return new TransferResult(false, Loc.S("Klasör bulunamadı."));
 
             var entries = new List<(string path, string relName, long size)>(extraEntries);
 
@@ -162,12 +181,12 @@ namespace Dosyaktar.Services
             entries.AddRange(folderEntries);
 
             if (entries.Count == 0)
-                return new TransferResult(false, "Klasör boş.");
+                return new TransferResult(false, Loc.S("Klasör boş."));
 
             long totalBytes = 0;
             foreach (var e in entries) totalBytes += e.size;
 
-            OnStatus($"{entries.Count} dosya · {FormatSize(totalBytes)} hazırlanıyor…");
+            OnStatus(Loc.F("{0} dosya · {1} hazırlanıyor…", entries.Count, FormatSize(totalBytes)));
             return await SendEntriesAsync(entries, TransferMode.Folder, receiverIP, port, totalBytes);
         }
 
@@ -186,7 +205,7 @@ namespace Dosyaktar.Services
                 scanned++;
 
                 if ((scanned & 2047) == 0)
-                    OnStatus($"{scanned:N0} dosya tarandı…");
+                    OnStatus(Loc.F("{0:N0} dosya tarandı…", scanned));
 
                 try
                 {
@@ -225,20 +244,20 @@ namespace Dosyaktar.Services
                 {
                     OnProgress(new TransferProgress(
                         p.TotalBytesReceived, totalBytes, p.SpeedMBps, p.RemainingTime, 
-                        "Flash Modu Çoklu Aktarım", 1, entries.Count));
+                        Loc.S("Flash Modu Çoklu Aktarım"), 1, entries.Count));
                     FlashProgressChanged?.Invoke(this, p);
                 };
                 
                 return await flash.SendFlashAsync(entries, receiverIP, port, settings.FlashConnections);
             }
 
-            OnStatus($"Bağlanılıyor: {receiverIP}:{port}…");
+            OnStatus(Loc.F("Bağlanılıyor: {0}:{1}…", receiverIP, port));
             TcpClient? client = null;
             try
             {
                 client = new TcpClient { SendBufferSize = BufferSize * 4, NoDelay = true };
                 await NetworkManager.ConnectTcpAsync(client, receiverIP, port, token);
-                OnStatus("Bağlantı kuruldu, transfer başlıyor...");
+                OnStatus(Loc.S("Bağlantı kuruldu, transfer başlıyor..."));
 
                 await using var stream = client.GetStream();
                 using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
@@ -257,7 +276,7 @@ namespace Dosyaktar.Services
                     token.ThrowIfCancellationRequested();
                     var (path, relName, fileSize) = entries[i];
 
-                    OnStatus($"Gönderiliyor ({i + 1}/{entries.Count}): {Path.GetFileName(relName)}");
+                    OnStatus(Loc.F("Gönderiliyor ({0}/{1}): {2}", i + 1, entries.Count, Path.GetFileName(relName)));
 
                     // Dosya başlığı
                     byte[] relBytes = Encoding.UTF8.GetBytes(relName);
@@ -311,41 +330,45 @@ namespace Dosyaktar.Services
 
                 await stream.FlushAsync(token);
                 
-                OnStatus("Alıcının onay (ACK) göndermesi bekleniyor...");
+                OnStatus(Loc.S("Alıcının onay (ACK) göndermesi bekleniyor..."));
                 var ackBuf = new byte[1];
                 int ackRead = await NetworkManager.ReadWithTimeoutAsync(
                     stream, ackBuf, token, 120_000,
-                    $"{receiverIP} aktarımı 120 sn içinde onaylamadı. Karşı cihaz yanıt vermiyor.");
-                if (ackRead == 0) throw new IOException("Alıcı aktarımı tamamlamadan bağlantıyı kesti.");
+                    Loc.F("{0} aktarımı 120 sn içinde onaylamadı. Karşı cihaz yanıt vermiyor.", receiverIP));
+                if (ackRead == 0) throw new IOException(Loc.S("Alıcı aktarımı tamamlamadan bağlantıyı kesti."));
 
-                OnStatus($"✓ Transfer tamamlandı: {entries.Count} dosya, {FormatSize(totalBytes)}");
-                return new TransferResult(true, "Transfer başarılı.");
+                OnStatus(Loc.F("✓ Transfer tamamlandı: {0} dosya, {1}", entries.Count, FormatSize(totalBytes)));
+                return new TransferResult(true, Loc.S("Transfer başarılı."));
             }
             catch (OperationCanceledException)
             {
-                OnStatus("Transfer iptal edildi.");
-                return new TransferResult(false, "Kullanıcı tarafından iptal edildi.");
+                OnStatus(Loc.S("Transfer iptal edildi."));
+                return new TransferResult(false, Loc.S("Kullanıcı tarafından iptal edildi."))
+                { Outcome = TransferOutcome.Cancelled };
             }
             catch (TimeoutException ex)
             {
                 OnError(ex.Message);
-                return new TransferResult(false, ex.Message);
+                return TransferResult.FromException(ex);
             }
             catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionRefused)
             {
-                OnError($"{receiverIP}:{port} bağlantıyı reddetti. Alıcıda Dosyaktar'ı açıp \"Almaya başla\"ya basın.");
+                OnError(Loc.F("{0}:{1} bağlantıyı reddetti. Alıcıda Dosyaktar'ı açıp \"Almaya başla\"ya basın.", receiverIP, port));
                 return new TransferResult(false,
-                    $"Bağlantı reddedildi — {receiverIP} dinlemiyor. Alıcıda \"Almaya başla\"ya bas.");
+                    Loc.F("Bağlantı reddedildi — {0} dinlemiyor. Alıcıda \"Almaya başla\"ya bas.", receiverIP))
+                { Outcome = TransferOutcome.Connection };
             }
             catch (SocketException ex)
             {
-                OnError($"Ağ hatası ({receiverIP}): {ex.Message}");
-                return new TransferResult(false, $"Ağ hatası: {ex.Message}");
+                OnError(Loc.F("Ağ hatası ({0}): {1}", receiverIP, ex.Message));
+                return new TransferResult(false, Loc.F("Ağ hatası: {0}", ex.Message))
+                { Outcome = TransferOutcome.Connection };
             }
             catch (IOException ex)
             {
-                OnError($"Bağlantı kesildi: {ex.Message}");
-                return new TransferResult(false, "Bağlantı kesildi.");
+                OnError(Loc.F("Bağlantı kesildi: {0}", ex.Message));
+                return new TransferResult(false, Loc.S("Bağlantı kesildi."))
+                { Outcome = TransferOutcome.Connection };
             }
             finally { client?.Close(); }
         }
@@ -363,7 +386,7 @@ namespace Dosyaktar.Services
             var token = _cts.Token;
 
             Directory.CreateDirectory(saveDirectory);
-            OnStatus($"Dinleniyor: {listenIP}:{port}...");
+            OnStatus(Loc.F("Dinleniyor: {0}:{1}...", listenIP, port));
 
             TcpListener? listener = null;
             TcpClient?   client   = null;
@@ -373,11 +396,11 @@ namespace Dosyaktar.Services
                 listener.Server.SetSocketOption(SocketOptionLevel.Socket,
                                                 SocketOptionName.ReuseAddress, true);
                 listener.Start();
-                OnStatus("Bağlantı bekleniyor...");
+                OnStatus(Loc.S("Bağlantı bekleniyor..."));
 
                 client = await AcceptWithCancellationAsync(listener, token);
                 string senderIP = ((IPEndPoint)client.Client.RemoteEndPoint!).Address.ToString();
-                OnStatus($"Bağlantı alındı: {senderIP}");
+                OnStatus(Loc.F("Bağlantı alındı: {0}", senderIP));
 
                 client.ReceiveBufferSize = BufferSize * 4;
                 client.NoDelay           = true;
@@ -397,7 +420,7 @@ namespace Dosyaktar.Services
                     {
                         OnProgress(new TransferProgress(
                             p.TotalBytesReceived, p.TotalBytes, p.SpeedMBps, p.RemainingTime, 
-                            "Flash Modu Çoklu Aktarım", 1, 1));
+                            Loc.S("Flash Modu Çoklu Aktarım"), 1, 1));
                         FlashProgressChanged?.Invoke(this, p);
                     };
                     return await flash.ReceiveFlashAsync(client, reader, writer, saveDirectory);
@@ -405,7 +428,7 @@ namespace Dosyaktar.Services
 
                 int fileCount = reader.ReadInt32();
 
-                OnStatus($"{fileCount} dosya alınacak (mod: {mode})...");
+                OnStatus(Loc.F("{0} dosya alınacak (mod: {1})...", fileCount, mode));
 
                 long totalBytes = 0; // Bilinmiyor — toplam sonradan hesaplanır
                 long totalRecv  = 0;
@@ -442,7 +465,7 @@ namespace Dosyaktar.Services
 
                     Directory.CreateDirectory(Path.GetDirectoryName(savePath)!);
 
-                    OnStatus($"Alınıyor ({i + 1}/{fileCount}): {Path.GetFileName(savePath)} ({FormatSize(fileSize)})");
+                    OnStatus(Loc.F("Alınıyor ({0}/{1}): {2} ({3})", i + 1, fileCount, Path.GetFileName(savePath), FormatSize(fileSize)));
 
                     await using var fs = new FileStream(savePath, FileMode.Create, FileAccess.Write,
                                                         FileShare.None, BufferSize, useAsync: true);
@@ -454,7 +477,7 @@ namespace Dosyaktar.Services
                         token.ThrowIfCancellationRequested();
                         int toRead  = (int)Math.Min(BufferSize, fileSize - received);
                         int rd      = await stream.ReadAsync(buf.AsMemory(0, toRead), token);
-                        if (rd == 0) throw new IOException("Gönderici bağlantıyı kapattı.");
+                        if (rd == 0) throw new IOException(Loc.S("Gönderici bağlantıyı kapattı."));
 
                         await fs.WriteAsync(buf.AsMemory(0, rd), token);
                         received   += rd;
@@ -494,30 +517,32 @@ namespace Dosyaktar.Services
                     savedPaths.Add(savePath);
                 }
 
-                OnStatus("Veriler alındı, onay (ACK) gönderiliyor...");
+                OnStatus(Loc.S("Veriler alındı, onay (ACK) gönderiliyor..."));
                 await stream.WriteAsync(new byte[] { 1 }, token);
                 await stream.FlushAsync(token);
 
-                OnStatus($"✓ {fileCount} dosya alındı → {saveDirectory}");
-                return new TransferResult(true, $"{fileCount} dosya kaydedildi: {saveDirectory}")
+                OnStatus(Loc.F("✓ {0} dosya alındı → {1}", fileCount, saveDirectory));
+                return new TransferResult(true, Loc.F("{0} dosya kaydedildi: {1}", fileCount, saveDirectory))
                 {
                     SavedPaths = savedPaths
                 };
             }
             catch (OperationCanceledException)
             {
-                OnStatus("Dinleme iptal edildi.");
-                return new TransferResult(false, "İptal edildi.");
+                OnStatus(Loc.S("Dinleme iptal edildi."));
+                return new TransferResult(false, Loc.S("İptal edildi."))
+                { Outcome = TransferOutcome.Cancelled };
             }
             catch (IOException ex)
             {
-                OnError($"Bağlantı kesildi: {ex.Message}");
-                return new TransferResult(false, "Bağlantı kesildi.");
+                OnError(Loc.F("Bağlantı kesildi: {0}", ex.Message));
+                return new TransferResult(false, Loc.S("Bağlantı kesildi."))
+                { Outcome = TransferOutcome.Connection };
             }
             catch (Exception ex)
             {
-                OnError($"Hata: {ex.Message}");
-                return new TransferResult(false, ex.Message);
+                OnError(Loc.F("Hata: {0}", ex.Message));
+                return TransferResult.FromException(ex);
             }
             finally
             {
@@ -545,10 +570,11 @@ namespace Dosyaktar.Services
 
         public static string FormatSize(long bytes)
         {
-            if (bytes >= 1_073_741_824) return $"{bytes / 1_073_741_824.0:F2} GB";
-            if (bytes >= 1_048_576)     return $"{bytes / 1_048_576.0:F2} MB";
-            if (bytes >= 1024)          return $"{bytes / 1024.0:F2} KB";
-            return $"{bytes} B";
+            var c = Loc.Culture;
+            if (bytes >= 1_073_741_824) return (bytes / 1_073_741_824.0).ToString("F2", c) + " GB";
+            if (bytes >= 1_048_576)     return (bytes / 1_048_576.0).ToString("F2", c) + " MB";
+            if (bytes >= 1024)          return (bytes / 1024.0).ToString("F2", c) + " KB";
+            return bytes.ToString(c) + " B";
         }
     }
 }

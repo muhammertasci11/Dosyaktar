@@ -2316,13 +2316,6 @@
     "es": "Error en la actualización automática: {0}",
     "ja": "自動アップデートに失敗: {0}"
   },
-  "1 cihaz aynı ağda": {
-    "en": "1 device on the same network",
-    "de": "1 Gerät im selben Netzwerk",
-    "fr": "1 appareil sur le même réseau",
-    "es": "1 dispositivo en la misma red",
-    "ja": "同じネットワークに 1 台"
-  },
   "{0} cihaz aynı ağda": {
     "en": "{0} devices on the same network",
     "de": "{0} Geräte im selben Netzwerk",
@@ -2406,5 +2399,1181 @@
     "fr": "Connecté à {0}",
     "es": "Conectado a {0}",
     "ja": "{0} に接続しました"
+  },
+  "Beklenmeyen bir arayüz hatası oluştu.\n\n{0}\n\nTür: {1}": {
+    "en": "An unexpected interface error occurred.\n\n{0}\n\nType: {1}",
+    "de": "Ein unerwarteter Oberflächenfehler ist aufgetreten.\n\n{0}\n\nTyp: {1}",
+    "fr": "Une erreur d'interface inattendue s'est produite.\n\n{0}\n\nType : {1}",
+    "es": "Se produjo un error de interfaz inesperado.\n\n{0}\n\nTipo: {1}",
+    "ja": "予期しない画面エラーが発生しました。\n\n{0}\n\n種類: {1}"
+  },
+  "Dosyaktar beklenmedik bir hata nedeniyle kapanıyor.\n\n{0}\n\n": {
+    "en": "Dosyaktar is closing because of an unexpected error.\n\n{0}\n\n",
+    "de": "Dosyaktar wird wegen eines unerwarteten Fehlers beendet.\n\n{0}\n\n",
+    "fr": "Dosyaktar se ferme à cause d'une erreur inattendue.\n\n{0}\n\n",
+    "es": "Dosyaktar se cierra por un error inesperado.\n\n{0}\n\n",
+    "ja": "予期しないエラーのため Dosyaktar を終了します。\n\n{0}\n\n"
+  },
+  "Klasör Seç": {
+    "en": "Select folder",
+    "de": "Ordner wählen",
+    "fr": "Choisir un dossier",
+    "es": "Elegir carpeta",
+    "ja": "フォルダーを選択"
+  },
+  "İstek gönderilemedi.\n\nWindows Güvenlik Duvarı bağlantıyı engelliyor olabilir. Otomatik izin kuralı eklemek ister misiniz? (Yönetici izni gerekir)": {
+    "en": "The request could not be sent.\n\nWindows Firewall may be blocking the connection. Add an automatic allow rule? (Administrator permission required)",
+    "de": "Die Anfrage konnte nicht gesendet werden.\n\nDie Windows-Firewall blockiert die Verbindung möglicherweise. Automatische Freigaberegel hinzufügen? (Administratorrechte erforderlich)",
+    "fr": "La demande n'a pas pu être envoyée.\n\nLe pare-feu Windows bloque peut-être la connexion. Ajouter une règle d'autorisation automatique ? (Droits administrateur requis)",
+    "es": "No se pudo enviar la solicitud.\n\nEs posible que el Firewall de Windows esté bloqueando la conexión. ¿Añadir una regla de permiso automática? (Se requieren permisos de administrador)",
+    "ja": "要求を送信できませんでした。\n\nWindows ファイアウォールが接続をブロックしている可能性があります。許可ルールを自動で追加しますか？ (管理者権限が必要です)"
+  },
+  "Güvenlik duvarı kuralı eklendi — yeniden deneyin": {
+    "en": "Firewall rule added — try again",
+    "de": "Firewall-Regel hinzugefügt — erneut versuchen",
+    "fr": "Règle de pare-feu ajoutée — réessayez",
+    "es": "Regla de firewall añadida: inténtalo de nuevo",
+    "ja": "ファイアウォール規則を追加しました — もう一度お試しください"
+  },
+  "Gönderiliyor": {
+    "en": "Sending",
+    "de": "Wird gesendet",
+    "fr": "Envoi",
+    "es": "Enviando",
+    "ja": "送信中"
+  },
+  "Oyun gönderilemedi": {
+    "en": "Game could not be sent",
+    "de": "Spiel konnte nicht gesendet werden",
+    "fr": "Jeu non envoyé",
+    "es": "No se pudo enviar el juego",
+    "ja": "ゲームを送信できませんでした"
+  },
+  "Telefona gönderiliyor": {
+    "en": "Sending to phone",
+    "de": "Wird ans Handy gesendet",
+    "fr": "Envoi vers le téléphone",
+    "es": "Enviando al teléfono",
+    "ja": "スマホへ送信中"
+  },
+  "Telefondan alınıyor": {
+    "en": "Receiving from phone",
+    "de": "Wird vom Handy empfangen",
+    "fr": "Réception depuis le téléphone",
+    "es": "Recibiendo del teléfono",
+    "ja": "スマホから受信中"
+  },
+  "{0} cihazına gönderilecek — bağlanmak için dosya seç.": {
+    "en": "Will send to {0} — choose a file to connect.",
+    "de": "Wird an {0} gesendet — Datei wählen, um zu verbinden.",
+    "fr": "Envoi vers {0} — choisissez un fichier pour vous connecter.",
+    "es": "Se enviará a {0}: elige un archivo para conectar.",
+    "ja": "{0} へ送信します — 接続するにはファイルを選んでください。"
+  },
+  "{0} isteği reddedildi — oturum meşgul.": {
+    "en": "{0} declined the request — session busy.",
+    "de": "{0} hat die Anfrage abgelehnt — Sitzung belegt.",
+    "fr": "{0} a refusé la demande — session occupée.",
+    "es": "{0} rechazó la solicitud: sesión ocupada.",
+    "ja": "{0} が要求を断りました — セッションは使用中です。"
+  },
+  "{0} eşleşme isteği gönderdi": {
+    "en": "{0} sent a pairing request",
+    "de": "{0} hat eine Kopplungsanfrage gesendet",
+    "fr": "{0} a envoyé une demande d'appairage",
+    "es": "{0} envió una solicitud de emparejamiento",
+    "ja": "{0} からペアリング要求が届きました"
+  },
+  "{0} dosya kuyrukta — bir cihaza 'Gönder' de.": {
+    "en": "{0} files queued — press 'Send' on a device.",
+    "de": "{0} Dateien in der Warteschlange — bei einem Gerät auf „Senden“ tippen.",
+    "fr": "{0} fichiers en file d'attente — appuyez sur « Envoyer » sur un appareil.",
+    "es": "{0} archivos en cola: pulsa «Enviar» en un dispositivo.",
+    "ja": "{0} 件のファイルをキューに追加 — 端末で「送信」を押してください。"
+  },
+  "{0} · klasör": {
+    "en": "{0} · folder",
+    "de": "{0} · Ordner",
+    "fr": "{0} · dossier",
+    "es": "{0} · carpeta",
+    "ja": "{0} · フォルダー"
+  },
+  "{0} gönderiliyor ({1})…": {
+    "en": "Sending {0} ({1})…",
+    "de": "{0} wird gesendet ({1})…",
+    "fr": "Envoi de {0} ({1})…",
+    "es": "Enviando {0} ({1})…",
+    "ja": "{0} を送信中 ({1})…"
+  },
+  "Bağlantı kurulamadı.\n\n{0} ({1}:{2}) yanıt vermiyor.\n\nKarşı bilgisayarda:\n1. Dosyaktar'ı yönetici olarak aç.\n2. Oturum sekmesinde \"Almaya başla\"ya bas.\n3. Güvenlik duvarı sorduysa \"İzin ver\"i seç.\n\nAyrıntı: {3}": {
+    "en": "Could not connect.\n\n{0} ({1}:{2}) is not responding.\n\nOn the other computer:\n1. Open Dosyaktar as administrator.\n2. On the Session tab, press \"Start receiving\".\n3. If the firewall asks, choose \"Allow\".\n\nDetails: {3}",
+    "de": "Verbindung fehlgeschlagen.\n\n{0} ({1}:{2}) antwortet nicht.\n\nAuf dem anderen Computer:\n1. Dosyaktar als Administrator öffnen.\n2. Im Tab „Sitzung“ auf „Empfang starten“ tippen.\n3. Wenn die Firewall fragt, „Zulassen“ wählen.\n\nDetails: {3}",
+    "fr": "Connexion impossible.\n\n{0} ({1}:{2}) ne répond pas.\n\nSur l'autre ordinateur :\n1. Ouvrez Dosyaktar en tant qu'administrateur.\n2. Dans l'onglet Session, appuyez sur « Démarrer la réception ».\n3. Si le pare-feu demande, choisissez « Autoriser ».\n\nDétails : {3}",
+    "es": "No se pudo conectar.\n\n{0} ({1}:{2}) no responde.\n\nEn el otro equipo:\n1. Abre Dosyaktar como administrador.\n2. En la pestaña Sesión, pulsa «Empezar a recibir».\n3. Si el firewall pregunta, elige «Permitir».\n\nDetalles: {3}",
+    "ja": "接続できませんでした。\n\n{0} ({1}:{2}) が応答していません。\n\n相手のパソコンで:\n1. Dosyaktar を管理者として開く。\n2. 「セッション」タブで「受信を開始」を押す。\n3. ファイアウォールの確認が出たら「許可」を選ぶ。\n\n詳細: {3}"
+  },
+  "Mobil köprü: {0}": {
+    "en": "Mobile bridge: {0}",
+    "de": "Mobil-Brücke: {0}",
+    "fr": "Pont mobile : {0}",
+    "es": "Puente móvil: {0}",
+    "ja": "スマホブリッジ: {0}"
+  },
+  "Telefon bağlantısı kesildi: {0}": {
+    "en": "Phone disconnected: {0}",
+    "de": "Handy getrennt: {0}",
+    "fr": "Téléphone déconnecté : {0}",
+    "es": "Teléfono desconectado: {0}",
+    "ja": "スマホとの接続が切れました: {0}"
+  },
+  "Telefondan alındı · {0}": {
+    "en": "Received from phone · {0}",
+    "de": "Vom Handy empfangen · {0}",
+    "fr": "Reçu du téléphone · {0}",
+    "es": "Recibido del teléfono · {0}",
+    "ja": "スマホから受信 · {0}"
+  },
+  "Telefondan dosya alındı: {0} ({1})": {
+    "en": "File received from phone: {0} ({1})",
+    "de": "Datei vom Handy empfangen: {0} ({1})",
+    "fr": "Fichier reçu du téléphone : {0} ({1})",
+    "es": "Archivo recibido del teléfono: {0} ({1})",
+    "ja": "スマホからファイルを受信: {0} ({1})"
+  },
+  "Telefondan alındı: {0}": {
+    "en": "Received from phone: {0}",
+    "de": "Vom Handy empfangen: {0}",
+    "fr": "Reçu du téléphone : {0}",
+    "es": "Recibido del teléfono: {0}",
+    "ja": "スマホから受信: {0}"
+  },
+  "Telefona gönderildi: {0} · {1}": {
+    "en": "Sent to phone: {0} · {1}",
+    "de": "Ans Handy gesendet: {0} · {1}",
+    "fr": "Envoyé au téléphone : {0} · {1}",
+    "es": "Enviado al teléfono: {0} · {1}",
+    "ja": "スマホへ送信: {0} · {1}"
+  },
+  "Telefona gönderim durdu: {0}": {
+    "en": "Sending to phone stopped: {0}",
+    "de": "Senden ans Handy gestoppt: {0}",
+    "fr": "Envoi vers le téléphone arrêté : {0}",
+    "es": "Envío al teléfono detenido: {0}",
+    "ja": "スマホへの送信を停止: {0}"
+  },
+  "Telefondan alım durdu: {0}": {
+    "en": "Receiving from phone stopped: {0}",
+    "de": "Empfang vom Handy gestoppt: {0}",
+    "fr": "Réception depuis le téléphone arrêtée : {0}",
+    "es": "Recepción del teléfono detenida: {0}",
+    "ja": "スマホからの受信を停止: {0}"
+  },
+  "{0} dosya telefona açık": {
+    "en": "{0} files open on the phone",
+    "de": "{0} Dateien auf dem Handy geöffnet",
+    "fr": "{0} fichiers ouverts sur le téléphone",
+    "es": "{0} archivos abiertos en el teléfono",
+    "ja": "スマホで {0} 件のファイルを開いています"
+  },
+  "Port {0} olarak güncellendi.": {
+    "en": "Port updated to {0}.",
+    "de": "Port auf {0} aktualisiert.",
+    "fr": "Port mis à jour vers {0}.",
+    "es": "Puerto actualizado a {0}.",
+    "ja": "ポートを {0} に更新しました。"
+  },
+  "Gönderilecek dosya seçilmedi.": {
+    "en": "No file selected to send.",
+    "de": "Keine Datei zum Senden ausgewählt.",
+    "fr": "Aucun fichier sélectionné pour l'envoi.",
+    "es": "No se seleccionó ningún archivo para enviar.",
+    "ja": "送信するファイルが選ばれていません。"
+  },
+  "Seçilen dosyalar bulunamadı.": {
+    "en": "The selected files were not found.",
+    "de": "Die ausgewählten Dateien wurden nicht gefunden.",
+    "fr": "Les fichiers sélectionnés sont introuvables.",
+    "es": "No se encontraron los archivos seleccionados.",
+    "ja": "選択したファイルが見つかりません。"
+  },
+  "Klasör bulunamadı.": {
+    "en": "Folder not found.",
+    "de": "Ordner nicht gefunden.",
+    "fr": "Dossier introuvable.",
+    "es": "Carpeta no encontrada.",
+    "ja": "フォルダーが見つかりません。"
+  },
+  "Klasör boş.": {
+    "en": "The folder is empty.",
+    "de": "Der Ordner ist leer.",
+    "fr": "Le dossier est vide.",
+    "es": "La carpeta está vacía.",
+    "ja": "フォルダーは空です。"
+  },
+  "Flash Modu Çoklu Aktarım": {
+    "en": "Flash mode multi-transfer",
+    "de": "Flash-Modus Mehrfachübertragung",
+    "fr": "Mode Flash, transfert multiple",
+    "es": "Modo Flash, transferencia múltiple",
+    "ja": "フラッシュモード 複数転送"
+  },
+  "Bağlantı kuruldu, transfer başlıyor...": {
+    "en": "Connected, transfer starting...",
+    "de": "Verbunden, Übertragung startet...",
+    "fr": "Connecté, transfert en cours de démarrage...",
+    "es": "Conectado, iniciando transferencia...",
+    "ja": "接続しました。転送を開始します..."
+  },
+  "Alıcının onay (ACK) göndermesi bekleniyor...": {
+    "en": "Waiting for the receiver's ACK...",
+    "de": "Warte auf die Bestätigung (ACK) des Empfängers...",
+    "fr": "En attente de l'accusé (ACK) du destinataire...",
+    "es": "Esperando el ACK del receptor...",
+    "ja": "受信側の確認 (ACK) を待っています..."
+  },
+  "Alıcı aktarımı tamamlamadan bağlantıyı kesti.": {
+    "en": "The receiver closed the connection before the transfer finished.",
+    "de": "Der Empfänger hat die Verbindung vor Abschluss der Übertragung getrennt.",
+    "fr": "Le destinataire a fermé la connexion avant la fin du transfert.",
+    "es": "El receptor cerró la conexión antes de terminar la transferencia.",
+    "ja": "受信側が転送完了前に接続を切りました。"
+  },
+  "Transfer başarılı.": {
+    "en": "Transfer successful.",
+    "de": "Übertragung erfolgreich.",
+    "fr": "Transfert réussi.",
+    "es": "Transferencia completada.",
+    "ja": "転送に成功しました。"
+  },
+  "Kullanıcı tarafından iptal edildi.": {
+    "en": "Cancelled by the user.",
+    "de": "Vom Benutzer abgebrochen.",
+    "fr": "Annulé par l'utilisateur.",
+    "es": "Cancelado por el usuario.",
+    "ja": "ユーザーが中止しました。"
+  },
+  "Bağlantı kesildi.": {
+    "en": "Connection lost.",
+    "de": "Verbindung getrennt.",
+    "fr": "Connexion perdue.",
+    "es": "Conexión perdida.",
+    "ja": "接続が切れました。"
+  },
+  "Bağlantı bekleniyor...": {
+    "en": "Waiting for connection...",
+    "de": "Warte auf Verbindung...",
+    "fr": "En attente de connexion...",
+    "es": "Esperando conexión...",
+    "ja": "接続を待っています..."
+  },
+  "Gönderici bağlantıyı kapattı.": {
+    "en": "The sender closed the connection.",
+    "de": "Der Sender hat die Verbindung geschlossen.",
+    "fr": "L'expéditeur a fermé la connexion.",
+    "es": "El emisor cerró la conexión.",
+    "ja": "送信側が接続を閉じました。"
+  },
+  "Veriler alındı, onay (ACK) gönderiliyor...": {
+    "en": "Data received, sending ACK...",
+    "de": "Daten empfangen, Bestätigung (ACK) wird gesendet...",
+    "fr": "Données reçues, envoi de l'accusé (ACK)...",
+    "es": "Datos recibidos, enviando ACK...",
+    "ja": "データを受信しました。ACK を送信しています..."
+  },
+  "Klasör taranıyor: {0}...": {
+    "en": "Scanning folder: {0}...",
+    "de": "Ordner wird durchsucht: {0}...",
+    "fr": "Analyse du dossier : {0}...",
+    "es": "Analizando carpeta: {0}...",
+    "ja": "フォルダーを走査中: {0}..."
+  },
+  "{0} dosya bulundu ({1}), gönderiliyor...": {
+    "en": "{0} files found ({1}), sending...",
+    "de": "{0} Dateien gefunden ({1}), wird gesendet...",
+    "fr": "{0} fichiers trouvés ({1}), envoi...",
+    "es": "{0} archivos encontrados ({1}), enviando...",
+    "ja": "{0} 件のファイルを検出 ({1})、送信中..."
+  },
+  "{0} dosya · {1} hazırlanıyor…": {
+    "en": "{0} files · preparing {1}…",
+    "de": "{0} Dateien · {1} wird vorbereitet…",
+    "fr": "{0} fichiers · préparation de {1}…",
+    "es": "{0} archivos · preparando {1}…",
+    "ja": "{0} 件のファイル · {1} を準備中…"
+  },
+  "{0:N0} dosya tarandı…": {
+    "en": "{0:N0} files scanned…",
+    "de": "{0:N0} Dateien durchsucht…",
+    "fr": "{0:N0} fichiers analysés…",
+    "es": "{0:N0} archivos analizados…",
+    "ja": "{0:N0} 件のファイルを走査…"
+  },
+  "Bağlanılıyor: {0}:{1}…": {
+    "en": "Connecting: {0}:{1}…",
+    "de": "Verbinde: {0}:{1}…",
+    "fr": "Connexion à {0}:{1}…",
+    "es": "Conectando a {0}:{1}…",
+    "ja": "接続中: {0}:{1}…"
+  },
+  "Gönderiliyor ({0}/{1}): {2}": {
+    "en": "Sending ({0}/{1}): {2}",
+    "de": "Wird gesendet ({0}/{1}): {2}",
+    "fr": "Envoi ({0}/{1}) : {2}",
+    "es": "Enviando ({0}/{1}): {2}",
+    "ja": "送信中 ({0}/{1}): {2}"
+  },
+  "{0} aktarımı 120 sn içinde onaylamadı. Karşı cihaz yanıt vermiyor.": {
+    "en": "{0} did not confirm the transfer within 120 s. The other device is not responding.",
+    "de": "{0} hat die Übertragung nicht innerhalb von 120 s bestätigt. Das andere Gerät antwortet nicht.",
+    "fr": "{0} n'a pas confirmé le transfert en 120 s. L'autre appareil ne répond pas.",
+    "es": "{0} no confirmó la transferencia en 120 s. El otro dispositivo no responde.",
+    "ja": "{0} が 120 秒以内に転送を確認しませんでした。相手の端末が応答していません。"
+  },
+  "✓ Transfer tamamlandı: {0} dosya, {1}": {
+    "en": "✓ Transfer complete: {0} files, {1}",
+    "de": "✓ Übertragung abgeschlossen: {0} Dateien, {1}",
+    "fr": "✓ Transfert terminé : {0} fichiers, {1}",
+    "es": "✓ Transferencia completada: {0} archivos, {1}",
+    "ja": "✓ 転送完了: {0} 件のファイル、{1}"
+  },
+  "Ağ hatası ({0}): {1}": {
+    "en": "Network error ({0}): {1}",
+    "de": "Netzwerkfehler ({0}): {1}",
+    "fr": "Erreur réseau ({0}) : {1}",
+    "es": "Error de red ({0}): {1}",
+    "ja": "ネットワークエラー ({0}): {1}"
+  },
+  "Ağ hatası: {0}": {
+    "en": "Network error: {0}",
+    "de": "Netzwerkfehler: {0}",
+    "fr": "Erreur réseau : {0}",
+    "es": "Error de red: {0}",
+    "ja": "ネットワークエラー: {0}"
+  },
+  "Bağlantı kesildi: {0}": {
+    "en": "Connection lost: {0}",
+    "de": "Verbindung getrennt: {0}",
+    "fr": "Connexion perdue : {0}",
+    "es": "Conexión perdida: {0}",
+    "ja": "接続が切れました: {0}"
+  },
+  "Bağlantı alındı: {0}": {
+    "en": "Connection accepted: {0}",
+    "de": "Verbindung angenommen: {0}",
+    "fr": "Connexion acceptée : {0}",
+    "es": "Conexión aceptada: {0}",
+    "ja": "接続を受け付けました: {0}"
+  },
+  "{0} dosya alınacak (mod: {1})...": {
+    "en": "{0} files to receive (mode: {1})...",
+    "de": "{0} Dateien zu empfangen (Modus: {1})...",
+    "fr": "{0} fichiers à recevoir (mode : {1})...",
+    "es": "{0} archivos por recibir (modo: {1})...",
+    "ja": "{0} 件のファイルを受信します (モード: {1})..."
+  },
+  "Alınıyor ({0}/{1}): {2} ({3})": {
+    "en": "Receiving ({0}/{1}): {2} ({3})",
+    "de": "Wird empfangen ({0}/{1}): {2} ({3})",
+    "fr": "Réception ({0}/{1}) : {2} ({3})",
+    "es": "Recibiendo ({0}/{1}): {2} ({3})",
+    "ja": "受信中 ({0}/{1}): {2} ({3})"
+  },
+  "✓ {0} dosya alındı → {1}": {
+    "en": "✓ {0} files received → {1}",
+    "de": "✓ {0} Dateien empfangen → {1}",
+    "fr": "✓ {0} fichiers reçus → {1}",
+    "es": "✓ {0} archivos recibidos → {1}",
+    "ja": "✓ {0} 件のファイルを受信 → {1}"
+  },
+  "Hata: {0}": {
+    "en": "Error: {0}",
+    "de": "Fehler: {0}",
+    "fr": "Erreur : {0}",
+    "es": "Error: {0}",
+    "ja": "エラー: {0}"
+  },
+  "Alıcıdan çoklu bağlantı portu bekleniyor…": {
+    "en": "Waiting for the multi-connection port from the receiver…",
+    "de": "Warte auf den Mehrfachverbindungs-Port des Empfängers…",
+    "fr": "En attente du port multi-connexion du destinataire…",
+    "es": "Esperando el puerto multiconexión del receptor…",
+    "ja": "受信側のマルチ接続ポートを待っています…"
+  },
+  "Alıcı veri portunu bildirmedi. Karşı bilgisayarda aynı Dosyaktar sürümü çalışmalı.": {
+    "en": "The receiver did not report its data port. The other computer must run the same Dosyaktar version.",
+    "de": "Der Empfänger hat seinen Datenport nicht gemeldet. Auf dem anderen Computer muss dieselbe Dosyaktar-Version laufen.",
+    "fr": "Le destinataire n'a pas indiqué son port de données. L'autre ordinateur doit exécuter la même version de Dosyaktar.",
+    "es": "El receptor no indicó su puerto de datos. El otro equipo debe tener la misma versión de Dosyaktar.",
+    "ja": "受信側がデータポートを通知しませんでした。相手のパソコンで同じバージョンの Dosyaktar が必要です。"
+  },
+  "Alıcı veri portunu eksik gönderdi.": {
+    "en": "The receiver sent an incomplete data port.",
+    "de": "Der Empfänger hat einen unvollständigen Datenport gesendet.",
+    "fr": "Le destinataire a envoyé un port de données incomplet.",
+    "es": "El receptor envió un puerto de datos incompleto.",
+    "ja": "受信側から不完全なデータポートが送られました。"
+  },
+  "Alıcı Flash modunu desteklemiyor veya port reddedildi.": {
+    "en": "The receiver does not support Flash mode, or the port was refused.",
+    "de": "Der Empfänger unterstützt den Flash-Modus nicht, oder der Port wurde abgelehnt.",
+    "fr": "Le destinataire ne prend pas en charge le mode Flash, ou le port a été refusé.",
+    "es": "El receptor no admite el modo Flash o el puerto fue rechazado.",
+    "ja": "受信側がフラッシュモードに対応していないか、ポートが拒否されました。"
+  },
+  "Dosya okunurken boyutta tutarsızlık.": {
+    "en": "The file size changed while it was being read.",
+    "de": "Die Dateigröße hat sich beim Lesen geändert.",
+    "fr": "La taille du fichier a changé pendant la lecture.",
+    "es": "El tamaño del archivo cambió durante la lectura.",
+    "ja": "読み取り中にファイルサイズが変わりました。"
+  },
+  "Flash aktarımı iptal edildi.": {
+    "en": "Flash transfer cancelled.",
+    "de": "Flash-Übertragung abgebrochen.",
+    "fr": "Transfert Flash annulé.",
+    "es": "Transferencia Flash cancelada.",
+    "ja": "フラッシュ転送を中止しました。"
+  },
+  "veri kanalı kapandı": {
+    "en": "data channel closed",
+    "de": "Datenkanal geschlossen",
+    "fr": "canal de données fermé",
+    "es": "canal de datos cerrado",
+    "ja": "データチャネルが閉じました"
+  },
+  "Alıcının dosyaları birleştirmesi bekleniyor…": {
+    "en": "Waiting for the receiver to merge the files…",
+    "de": "Warte, bis der Empfänger die Dateien zusammensetzt…",
+    "fr": "En attente de l'assemblage des fichiers par le destinataire…",
+    "es": "Esperando a que el receptor combine los archivos…",
+    "ja": "受信側がファイルを結合するのを待っています…"
+  },
+  "Alıcı 120 sn içinde birleştirmeyi onaylamadı. Karşı cihazın diski yavaş veya bağlantı koptu.": {
+    "en": "The receiver did not confirm the merge within 120 s. The other device's disk is slow, or the connection dropped.",
+    "de": "Der Empfänger hat das Zusammensetzen nicht innerhalb von 120 s bestätigt. Die Festplatte des anderen Geräts ist langsam, oder die Verbindung ist abgebrochen.",
+    "fr": "Le destinataire n'a pas confirmé l'assemblage en 120 s. Le disque de l'autre appareil est lent, ou la connexion a été coupée.",
+    "es": "El receptor no confirmó la combinación en 120 s. El disco del otro dispositivo es lento o la conexión se cortó.",
+    "ja": "受信側が 120 秒以内に結合を確認しませんでした。相手のディスクが遅いか、接続が切れています。"
+  },
+  "Alıcı onaylamadan bağlantıyı kesti.": {
+    "en": "The receiver closed the connection without confirming.",
+    "de": "Der Empfänger hat die Verbindung ohne Bestätigung getrennt.",
+    "fr": "Le destinataire a fermé la connexion sans confirmer.",
+    "es": "El receptor cerró la conexión sin confirmar.",
+    "ja": "受信側が確認せずに接続を切りました。"
+  },
+  "Alıcıdan geçersiz ACK.": {
+    "en": "Invalid ACK from the receiver.",
+    "de": "Ungültige Bestätigung (ACK) vom Empfänger.",
+    "fr": "Accusé (ACK) invalide du destinataire.",
+    "es": "ACK no válido del receptor.",
+    "ja": "受信側から不正な ACK が届きました。"
+  },
+  "✓ Flash Aktarım Başarılı.": {
+    "en": "✓ Flash transfer successful.",
+    "de": "✓ Flash-Übertragung erfolgreich.",
+    "fr": "✓ Transfert Flash réussi.",
+    "es": "✓ Transferencia Flash completada.",
+    "ja": "✓ フラッシュ転送に成功しました。"
+  },
+  "Flash aktarım başarılı.": {
+    "en": "Flash transfer successful.",
+    "de": "Flash-Übertragung erfolgreich.",
+    "fr": "Transfert Flash réussi.",
+    "es": "Transferencia Flash completada.",
+    "ja": "フラッシュ転送に成功しました。"
+  },
+  "Geçersiz dosya yolu: ": {
+    "en": "Invalid file path: ",
+    "de": "Ungültiger Dateipfad: ",
+    "fr": "Chemin de fichier invalide : ",
+    "es": "Ruta de archivo no válida: ",
+    "ja": "無効なファイルパス: "
+  },
+  "Bağlantı koptu.": {
+    "en": "The connection dropped.",
+    "de": "Die Verbindung ist abgebrochen.",
+    "fr": "La connexion a été coupée.",
+    "es": "La conexión se cortó.",
+    "ja": "接続が切れました。"
+  },
+  "Master bağlantı beklenmedik bir şekilde koptu.": {
+    "en": "The master connection dropped unexpectedly.",
+    "de": "Die Master-Verbindung ist unerwartet abgebrochen.",
+    "fr": "La connexion principale a été coupée de façon inattendue.",
+    "es": "La conexión maestra se cortó de forma inesperada.",
+    "ja": "マスター接続が予期せず切れました。"
+  },
+  "✓ Dosyalar başarıyla birleştirildi.": {
+    "en": "✓ Files merged successfully.",
+    "de": "✓ Dateien erfolgreich zusammengesetzt.",
+    "fr": "✓ Fichiers assemblés avec succès.",
+    "es": "✓ Archivos combinados correctamente.",
+    "ja": "✓ ファイルを正常に結合しました。"
+  },
+  "Flash transfer başarılı.": {
+    "en": "Flash transfer successful.",
+    "de": "Flash-Übertragung erfolgreich.",
+    "fr": "Transfert Flash réussi.",
+    "es": "Transferencia Flash completada.",
+    "ja": "フラッシュ転送に成功しました。"
+  },
+  "Flash Modu: Master bağlantı kuruluyor ({0}:{1})…": {
+    "en": "Flash mode: connecting to master ({0}:{1})…",
+    "de": "Flash-Modus: Verbinde mit Master ({0}:{1})…",
+    "fr": "Mode Flash : connexion au maître ({0}:{1})…",
+    "es": "Modo Flash: conectando con el maestro ({0}:{1})…",
+    "ja": "フラッシュモード: マスターに接続中 ({0}:{1})…"
+  },
+  "Flash: {0} parça {1} bağlantı üzerinden gönderilecek.": {
+    "en": "Flash: {0} chunks over {1} connections.",
+    "de": "Flash: {0} Teile über {1} Verbindungen.",
+    "fr": "Flash : {0} segments sur {1} connexions.",
+    "es": "Flash: {0} fragmentos por {1} conexiones.",
+    "ja": "フラッシュ: {0} 個の分割を {1} 本の接続で送信します。"
+  },
+  "Flash Gönderim Hatası: {0} / {1} gönderildi — {2}": {
+    "en": "Flash send error: {0} / {1} sent — {2}",
+    "de": "Flash-Sendefehler: {0} / {1} gesendet — {2}",
+    "fr": "Erreur d'envoi Flash : {0} / {1} envoyés — {2}",
+    "es": "Error de envío Flash: {0} / {1} enviados: {2}",
+    "ja": "フラッシュ送信エラー: {0} / {1} 送信済み — {2}"
+  },
+  "Eksik gönderim: {0} / {1}. {2}": {
+    "en": "Incomplete transfer: {0} / {1}. {2}",
+    "de": "Unvollständige Übertragung: {0} / {1}. {2}",
+    "fr": "Transfert incomplet : {0} / {1}. {2}",
+    "es": "Transferencia incompleta: {0} / {1}. {2}",
+    "ja": "転送が不完全です: {0} / {1}。{2}"
+  },
+  "{0} veri kanalı kapandı; kalan kanallar tüm dosyaları iletti.": {
+    "en": "{0} data channels closed; the remaining channels delivered all files.",
+    "de": "{0} Datenkanäle geschlossen; die übrigen Kanäle haben alle Dateien übertragen.",
+    "fr": "{0} canaux de données fermés ; les canaux restants ont transmis tous les fichiers.",
+    "es": "Se cerraron {0} canales de datos; los canales restantes entregaron todos los archivos.",
+    "ja": "データチャネル {0} 本が閉じました。残りのチャネルがすべてのファイルを送信しました。"
+  },
+  "Flash Gönderim Hatası: {0}": {
+    "en": "Flash send error: {0}",
+    "de": "Flash-Sendefehler: {0}",
+    "fr": "Erreur d'envoi Flash : {0}",
+    "es": "Error de envío Flash: {0}",
+    "ja": "フラッシュ送信エラー: {0}"
+  },
+  "Flash Modu: Ön tahsis yapılıyor ({0} dosya)…": {
+    "en": "Flash mode: preallocating ({0} files)…",
+    "de": "Flash-Modus: Vorabzuweisung ({0} Dateien)…",
+    "fr": "Mode Flash : préallocation ({0} fichiers)…",
+    "es": "Modo Flash: preasignando ({0} archivos)…",
+    "ja": "フラッシュモード: 領域を確保中 ({0} 件)…"
+  },
+  "{0}. Dosyalar eksik, yeniden gönderin.": {
+    "en": "{0}. Files are incomplete; send them again.",
+    "de": "{0}. Dateien sind unvollständig; erneut senden.",
+    "fr": "{0}. Des fichiers sont incomplets ; renvoyez-les.",
+    "es": "{0}. Faltan archivos; vuelve a enviarlos.",
+    "ja": "{0}。ファイルが不足しています。もう一度送信してください。"
+  },
+  "Flash Alım Hatası: {0}": {
+    "en": "Flash receive error: {0}",
+    "de": "Flash-Empfangsfehler: {0}",
+    "fr": "Erreur de réception Flash : {0}",
+    "es": "Error de recepción Flash: {0}",
+    "ja": "フラッシュ受信エラー: {0}"
+  },
+  "Hiç oynanmadı": {
+    "en": "Never played",
+    "de": "Nie gespielt",
+    "fr": "Jamais joué",
+    "es": "Nunca jugado",
+    "ja": "未プレイ"
+  },
+  "Kütüphaneler taranıyor…": {
+    "en": "Scanning libraries…",
+    "de": "Bibliotheken werden durchsucht…",
+    "fr": "Analyse des bibliothèques…",
+    "es": "Analizando bibliotecas…",
+    "ja": "ライブラリを走査中…"
+  },
+  "Başlatılabilir bir .exe bulunamadı. Klasörden açabilirsin.": {
+    "en": "No launchable .exe found. You can open it from the folder.",
+    "de": "Keine startbare .exe gefunden. Du kannst sie aus dem Ordner öffnen.",
+    "fr": "Aucun .exe exécutable trouvé. Vous pouvez l'ouvrir depuis le dossier.",
+    "es": "No se encontró ningún .exe ejecutable. Puedes abrirlo desde la carpeta.",
+    "ja": "起動できる .exe が見つかりません。フォルダーから開けます。"
+  },
+  "{0} taranamadı: {1}": {
+    "en": "Could not scan {0}: {1}",
+    "de": "{0} konnte nicht durchsucht werden: {1}",
+    "fr": "Impossible d'analyser {0} : {1}",
+    "es": "No se pudo analizar {0}: {1}",
+    "ja": "{0} を走査できませんでした: {1}"
+  },
+  "Oyun klasörü bulunamadı.": {
+    "en": "Game folder not found.",
+    "de": "Spielordner nicht gefunden.",
+    "fr": "Dossier de jeu introuvable.",
+    "es": "Carpeta del juego no encontrada.",
+    "ja": "ゲームのフォルダーが見つかりません。"
+  },
+  "Oyun bilgisi okunamadı; dosyalar klasörde kaldı.": {
+    "en": "Game info could not be read; the files stayed in the folder.",
+    "de": "Spielinformationen konnten nicht gelesen werden; die Dateien blieben im Ordner.",
+    "fr": "Les informations du jeu n'ont pas pu être lues ; les fichiers sont restés dans le dossier.",
+    "es": "No se pudo leer la información del juego; los archivos quedaron en la carpeta.",
+    "ja": "ゲーム情報を読み取れませんでした。ファイルはフォルダーに残っています。"
+  },
+  "Oyun klasörü beklenen yerde değil; dosyalar indirme klasöründe kaldı.": {
+    "en": "The game folder is not where expected; the files stayed in the downloads folder.",
+    "de": "Der Spielordner ist nicht am erwarteten Ort; die Dateien blieben im Download-Ordner.",
+    "fr": "Le dossier du jeu n'est pas à l'emplacement attendu ; les fichiers sont restés dans le dossier de téléchargements.",
+    "es": "La carpeta del juego no está donde se esperaba; los archivos quedaron en la carpeta de descargas.",
+    "ja": "ゲームのフォルダーが想定の場所にありません。ファイルはダウンロードフォルダーに残っています。"
+  },
+  "Bu bilgisayarda Steam bulunamadı. Oyun klasörü indirme klasöründe: ": {
+    "en": "Steam was not found on this computer. The game folder is in the downloads folder: ",
+    "de": "Steam wurde auf diesem Computer nicht gefunden. Der Spielordner liegt im Download-Ordner: ",
+    "fr": "Steam est introuvable sur cet ordinateur. Le dossier du jeu est dans le dossier de téléchargements : ",
+    "es": "No se encontró Steam en este equipo. La carpeta del juego está en la carpeta de descargas: ",
+    "ja": "このパソコンに Steam が見つかりません。ゲームのフォルダーはダウンロードフォルダーにあります: "
+  },
+  "Epic Games Launcher bu bilgisayarda yok. Oyun klasörü: ": {
+    "en": "Epic Games Launcher is not on this computer. Game folder: ",
+    "de": "Epic Games Launcher ist auf diesem Computer nicht vorhanden. Spielordner: ",
+    "fr": "Epic Games Launcher n'est pas sur cet ordinateur. Dossier du jeu : ",
+    "es": "Epic Games Launcher no está en este equipo. Carpeta del juego: ",
+    "ja": "このパソコンに Epic Games Launcher がありません。ゲームのフォルダー: "
+  },
+  "{0} klasör olarak kaydedildi: {1}": {
+    "en": "{0} was saved as a folder: {1}",
+    "de": "{0} wurde als Ordner gespeichert: {1}",
+    "fr": "{0} a été enregistré comme dossier : {1}",
+    "es": "{0} se guardó como carpeta: {1}",
+    "ja": "{0} をフォルダーとして保存しました: {1}"
+  },
+  "{0} taşınamadı: {1}. Dosyalar: {2}": {
+    "en": "{0} could not be moved: {1}. Files: {2}",
+    "de": "{0} konnte nicht verschoben werden: {1}. Dateien: {2}",
+    "fr": "{0} n'a pas pu être déplacé : {1}. Fichiers : {2}",
+    "es": "{0} no se pudo mover: {1}. Archivos: {2}",
+    "ja": "{0} を移動できませんでした: {1}。ファイル: {2}"
+  },
+  "{0} Steam manifesti olmadan geldi; klasör olarak kaldı: {1}": {
+    "en": "{0} arrived without a Steam manifest; it stayed as a folder: {1}",
+    "de": "{0} kam ohne Steam-Manifest an; es blieb als Ordner: {1}",
+    "fr": "{0} est arrivé sans manifeste Steam ; il est resté sous forme de dossier : {1}",
+    "es": "{0} llegó sin manifiesto de Steam; quedó como carpeta: {1}",
+    "ja": "{0} は Steam マニフェストなしで届いたため、フォルダーのままです: {1}"
+  },
+  "{0} bu kütüphanede zaten kurulu: {1}": {
+    "en": "{0} is already installed in this library: {1}",
+    "de": "{0} ist in dieser Bibliothek bereits installiert: {1}",
+    "fr": "{0} est déjà installé dans cette bibliothèque : {1}",
+    "es": "{0} ya está instalado en esta biblioteca: {1}",
+    "ja": "{0} はこのライブラリにすでにインストールされています: {1}"
+  },
+  "{0} Steam kütüphanesine eklendi: {1}": {
+    "en": "{0} was added to the Steam library: {1}",
+    "de": "{0} wurde zur Steam-Bibliothek hinzugefügt: {1}",
+    "fr": "{0} a été ajouté à la bibliothèque Steam : {1}",
+    "es": "{0} se añadió a la biblioteca de Steam: {1}",
+    "ja": "{0} を Steam ライブラリに追加しました: {1}"
+  },
+  "{0} Epic manifesti olmadan geldi; klasör olarak kaldı: {1}": {
+    "en": "{0} arrived without an Epic manifest; it stayed as a folder: {1}",
+    "de": "{0} kam ohne Epic-Manifest an; es blieb als Ordner: {1}",
+    "fr": "{0} est arrivé sans manifeste Epic ; il est resté sous forme de dossier : {1}",
+    "es": "{0} llegó sin manifiesto de Epic; quedó como carpeta: {1}",
+    "ja": "{0} は Epic マニフェストなしで届いたため、フォルダーのままです: {1}"
+  },
+  "{0} Epic kütüphanesine kaydedildi. Launcher'da 'Doğrula' demen gerekebilir.": {
+    "en": "{0} was registered in the Epic library. You may need to choose 'Verify' in the launcher.",
+    "de": "{0} wurde in der Epic-Bibliothek registriert. Möglicherweise musst du im Launcher auf „Überprüfen“ klicken.",
+    "fr": "{0} a été enregistré dans la bibliothèque Epic. Vous devrez peut-être choisir « Vérifier » dans le launcher.",
+    "es": "{0} se registró en la biblioteca de Epic. Puede que tengas que pulsar «Verificar» en el launcher.",
+    "ja": "{0} を Epic ライブラリに登録しました。ランチャーで「検証」が必要になる場合があります。"
+  },
+  "{0} Epic'e kaydedilemedi: {1}. Klasör: {2}": {
+    "en": "{0} could not be registered with Epic: {1}. Folder: {2}",
+    "de": "{0} konnte nicht bei Epic registriert werden: {1}. Ordner: {2}",
+    "fr": "{0} n'a pas pu être enregistré dans Epic : {1}. Dossier : {2}",
+    "es": "{0} no se pudo registrar en Epic: {1}. Carpeta: {2}",
+    "ja": "{0} を Epic に登録できませんでした: {1}。フォルダー: {2}"
+  },
+  "az önce bağlandı": {
+    "en": "connected just now",
+    "de": "gerade verbunden",
+    "fr": "connecté à l'instant",
+    "es": "conectado ahora mismo",
+    "ja": "たった今接続"
+  },
+  "Sunucu hatası": {
+    "en": "Server error",
+    "de": "Serverfehler",
+    "fr": "Erreur du serveur",
+    "es": "Error del servidor",
+    "ja": "サーバーエラー"
+  },
+  "Dosya bulunamadı": {
+    "en": "File not found",
+    "de": "Datei nicht gefunden",
+    "fr": "Fichier introuvable",
+    "es": "Archivo no encontrado",
+    "ja": "ファイルが見つかりません"
+  },
+  "PIN hatalı": {
+    "en": "Wrong PIN",
+    "de": "Falsche PIN",
+    "fr": "PIN incorrect",
+    "es": "PIN incorrecto",
+    "ja": "PIN が違います"
+  },
+  "yerel ağ": {
+    "en": "local network",
+    "de": "lokales Netzwerk",
+    "fr": "réseau local",
+    "es": "red local",
+    "ja": "ローカルネットワーク"
+  },
+  "Boş dosya": {
+    "en": "Empty file",
+    "de": "Leere Datei",
+    "fr": "Fichier vide",
+    "es": "Archivo vacío",
+    "ja": "空のファイル"
+  },
+  "Bulunamadı": {
+    "en": "Not found",
+    "de": "Nicht gefunden",
+    "fr": "Introuvable",
+    "es": "No encontrado",
+    "ja": "見つかりません"
+  },
+  "Gövde çok büyük": {
+    "en": "Body too large",
+    "de": "Anfrage zu groß",
+    "fr": "Corps trop volumineux",
+    "es": "Cuerpo demasiado grande",
+    "ja": "本文が大きすぎます"
+  },
+  "Bağlantı beklenmedik şekilde kapandı.": {
+    "en": "The connection closed unexpectedly.",
+    "de": "Die Verbindung wurde unerwartet geschlossen.",
+    "fr": "La connexion s'est fermée de façon inattendue.",
+    "es": "La conexión se cerró de forma inesperada.",
+    "ja": "接続が予期せず閉じました。"
+  },
+  "{0} dk önce bağlandı": {
+    "en": "connected {0} min ago",
+    "de": "vor {0} Min. verbunden",
+    "fr": "connecté il y a {0} min",
+    "es": "conectado hace {0} min",
+    "ja": "{0} 分前に接続"
+  },
+  "{0} sa önce bağlandı": {
+    "en": "connected {0} h ago",
+    "de": "vor {0} Std. verbunden",
+    "fr": "connecté il y a {0} h",
+    "es": "conectado hace {0} h",
+    "ja": "{0} 時間前に接続"
+  },
+  "Port meşguldü, {0} kullanılıyor. ({1})": {
+    "en": "Port was busy; using {0}. ({1})",
+    "de": "Port war belegt; {0} wird verwendet. ({1})",
+    "fr": "Le port était occupé ; utilisation de {0}. ({1})",
+    "es": "El puerto estaba ocupado; se usa {0}. ({1})",
+    "ja": "ポートが使用中だったため {0} を使用します。({1})"
+  },
+  "Mobil köprü açıldı: {0}": {
+    "en": "Mobile bridge started: {0}",
+    "de": "Mobil-Brücke gestartet: {0}",
+    "fr": "Pont mobile démarré : {0}",
+    "es": "Puente móvil iniciado: {0}",
+    "ja": "スマホブリッジを開始: {0}"
+  },
+  "İstek hatası: {0}": {
+    "en": "Request error: {0}",
+    "de": "Anfragefehler: {0}",
+    "fr": "Erreur de requête : {0}",
+    "es": "Error de solicitud: {0}",
+    "ja": "リクエストエラー: {0}"
+  },
+  "Çok fazla deneme. {0} saniye sonra tekrar deneyin.": {
+    "en": "Too many attempts. Try again in {0} seconds.",
+    "de": "Zu viele Versuche. In {0} Sekunden erneut versuchen.",
+    "fr": "Trop de tentatives. Réessayez dans {0} secondes.",
+    "es": "Demasiados intentos. Inténtalo de nuevo en {0} segundos.",
+    "ja": "試行回数が多すぎます。{0} 秒後にもう一度お試しください。"
+  },
+  "{0} bağlandı.": {
+    "en": "{0} connected.",
+    "de": "{0} ist verbunden.",
+    "fr": "{0} est connecté.",
+    "es": "{0} se ha conectado.",
+    "ja": "{0} が接続しました。"
+  },
+  "Telefondan alındı: {0} ({1})": {
+    "en": "Received from phone: {0} ({1})",
+    "de": "Vom Handy empfangen: {0} ({1})",
+    "fr": "Reçu du téléphone : {0} ({1})",
+    "es": "Recibido del teléfono: {0} ({1})",
+    "ja": "スマホから受信: {0} ({1})"
+  },
+  "Telefona gönderildi: {0} ({1})": {
+    "en": "Sent to phone: {0} ({1})",
+    "de": "Ans Handy gesendet: {0} ({1})",
+    "fr": "Envoyé au téléphone : {0} ({1})",
+    "es": "Enviado al teléfono: {0} ({1})",
+    "ja": "スマホへ送信: {0} ({1})"
+  },
+  "Broadcast gönderme hatası: {0}": {
+    "en": "Broadcast send error: {0}",
+    "de": "Fehler beim Senden des Broadcasts: {0}",
+    "fr": "Erreur d'envoi du broadcast : {0}",
+    "es": "Error al enviar el broadcast: {0}",
+    "ja": "ブロードキャスト送信エラー: {0}"
+  },
+  "Broadcast döngüsü durdu: {0}": {
+    "en": "Broadcast loop stopped: {0}",
+    "de": "Broadcast-Schleife beendet: {0}",
+    "fr": "Boucle de broadcast arrêtée : {0}",
+    "es": "Bucle de broadcast detenido: {0}",
+    "ja": "ブロードキャストループを停止: {0}"
+  },
+  "Dinleme paket hatası: {0}": {
+    "en": "Listen packet error: {0}",
+    "de": "Fehler beim Empfangspaket: {0}",
+    "fr": "Erreur de paquet en écoute : {0}",
+    "es": "Error de paquete de escucha: {0}",
+    "ja": "受信パケットエラー: {0}"
+  },
+  "Dinleme döngüsü durdu (Port kullanımda olabilir): {0}": {
+    "en": "Listen loop stopped (port may be in use): {0}",
+    "de": "Empfangsschleife beendet (Port möglicherweise belegt): {0}",
+    "fr": "Boucle d'écoute arrêtée (le port est peut-être utilisé) : {0}",
+    "es": "Bucle de escucha detenido (el puerto puede estar en uso): {0}",
+    "ja": "受信ループを停止 (ポートが使用中の可能性): {0}"
+  },
+  "Temizleme döngüsü hatası: {0}": {
+    "en": "Cleanup loop error: {0}",
+    "de": "Fehler in der Bereinigungsschleife: {0}",
+    "fr": "Erreur de la boucle de nettoyage : {0}",
+    "es": "Error del bucle de limpieza: {0}",
+    "ja": "クリーンアップループのエラー: {0}"
+  },
+  "netsh başlatılamadı": {
+    "en": "netsh could not be started",
+    "de": "netsh konnte nicht gestartet werden",
+    "fr": "netsh n'a pas pu être démarré",
+    "es": "no se pudo iniciar netsh",
+    "ja": "netsh を起動できませんでした"
+  },
+  " (zaman aşımı)": {
+    "en": " (timeout)",
+    "de": " (Zeitüberschreitung)",
+    "fr": " (délai dépassé)",
+    "es": " (tiempo agotado)",
+    "ja": " (タイムアウト)"
+  },
+  "Ping hatası ({0}): {1}": {
+    "en": "Ping error ({0}): {1}",
+    "de": "Ping-Fehler ({0}): {1}",
+    "fr": "Erreur de ping ({0}) : {1}",
+    "es": "Error de ping ({0}): {1}",
+    "ja": "Ping エラー ({0}): {1}"
+  },
+  "TCP {0}:{1} → açık": {
+    "en": "TCP {0}:{1} → open",
+    "de": "TCP {0}:{1} → offen",
+    "fr": "TCP {0}:{1} → ouvert",
+    "es": "TCP {0}:{1} → abierto",
+    "ja": "TCP {0}:{1} → 開いています"
+  },
+  "TCP {0}:{1} → zaman aşımı": {
+    "en": "TCP {0}:{1} → timeout",
+    "de": "TCP {0}:{1} → Zeitüberschreitung",
+    "fr": "TCP {0}:{1} → délai dépassé",
+    "es": "TCP {0}:{1} → tiempo agotado",
+    "ja": "TCP {0}:{1} → タイムアウト"
+  },
+  "TCP {0}:{1} → kapalı/erişilemiyor": {
+    "en": "TCP {0}:{1} → closed/unreachable",
+    "de": "TCP {0}:{1} → geschlossen/nicht erreichbar",
+    "fr": "TCP {0}:{1} → fermé/inaccessible",
+    "es": "TCP {0}:{1} → cerrado/inaccesible",
+    "ja": "TCP {0}:{1} → 閉鎖/到達不可"
+  },
+  "{0}:{1} yanıt vermedi ({2} sn). Karşı bilgisayarda Dosyaktar açık ve \"Almaya başla\" seçili olmalı; güvenlik duvarı iznini kontrol et.": {
+    "en": "{0}:{1} did not respond ({2} s). Dosyaktar must be open on the other computer with \"Start receiving\" selected; check the firewall permission.",
+    "de": "{0}:{1} hat nicht geantwortet ({2} s). Auf dem anderen Computer muss Dosyaktar geöffnet und „Empfang starten“ gewählt sein; prüfe die Firewall-Freigabe.",
+    "fr": "{0}:{1} n'a pas répondu ({2} s). Dosyaktar doit être ouvert sur l'autre ordinateur avec « Démarrer la réception » sélectionné ; vérifiez l'autorisation du pare-feu.",
+    "es": "{0}:{1} no respondió ({2} s). Dosyaktar debe estar abierto en el otro equipo con «Empezar a recibir» seleccionado; comprueba el permiso del firewall.",
+    "ja": "{0}:{1} が応答しません ({2} 秒)。相手のパソコンで Dosyaktar を開き、「受信を開始」を選んでおく必要があります。ファイアウォールの許可も確認してください。"
+  },
+  "Eşleştirme servisi başlatılamadı: {0}": {
+    "en": "Pairing service could not start: {0}",
+    "de": "Kopplungsdienst konnte nicht gestartet werden: {0}",
+    "fr": "Le service d'appairage n'a pas pu démarrer : {0}",
+    "es": "No se pudo iniciar el servicio de emparejamiento: {0}",
+    "ja": "ペアリングサービスを開始できませんでした: {0}"
+  },
+  "Dinleme hatası: {0}": {
+    "en": "Listen error: {0}",
+    "de": "Empfangsfehler: {0}",
+    "fr": "Erreur d'écoute : {0}",
+    "es": "Error de escucha: {0}",
+    "ja": "受信エラー: {0}"
+  },
+  "İstemci işlenirken hata: {0}": {
+    "en": "Error while handling the client: {0}",
+    "de": "Fehler bei der Client-Verarbeitung: {0}",
+    "fr": "Erreur lors du traitement du client : {0}",
+    "es": "Error al procesar el cliente: {0}",
+    "ja": "クライアント処理中のエラー: {0}"
+  },
+  "İstek gönderme hatası ({0}:{1}): {2}": {
+    "en": "Request send error ({0}:{1}): {2}",
+    "de": "Fehler beim Senden der Anfrage ({0}:{1}): {2}",
+    "fr": "Erreur d'envoi de la demande ({0}:{1}) : {2}",
+    "es": "Error al enviar la solicitud ({0}:{1}): {2}",
+    "ja": "要求送信エラー ({0}:{1}): {2}"
+  },
+  "Yanıt gönderme hatası ({0}): {1}": {
+    "en": "Response send error ({0}): {1}",
+    "de": "Fehler beim Senden der Antwort ({0}): {1}",
+    "fr": "Erreur d'envoi de la réponse ({0}) : {1}",
+    "es": "Error al enviar la respuesta ({0}): {1}",
+    "ja": "応答送信エラー ({0}): {1}"
+  },
+  "İndirme başarısız:\n{0}": {
+    "en": "Download failed:\n{0}",
+    "de": "Download fehlgeschlagen:\n{0}",
+    "fr": "Téléchargement échoué :\n{0}",
+    "es": "Error de descarga:\n{0}",
+    "ja": "ダウンロードに失敗しました:\n{0}"
+  },
+  "Gönderilen oyun, alıcıda steamapps/common içine yerleştirilir ve manifesti Steam kütüphanesine yazılır.": {
+    "en": "The sent game is placed in steamapps/common on the receiver and its manifest is written to the Steam library.",
+    "de": "Das gesendete Spiel wird beim Empfänger in steamapps/common abgelegt und sein Manifest in die Steam-Bibliothek geschrieben.",
+    "fr": "Le jeu envoyé est placé dans steamapps/common chez le destinataire et son manifeste est écrit dans la bibliothèque Steam.",
+    "es": "El juego enviado se coloca en steamapps/common en el receptor y su manifiesto se escribe en la biblioteca de Steam.",
+    "ja": "送信したゲームは受信側の steamapps/common に配置され、マニフェストが Steam ライブラリに書き込まれます。"
+  },
+  "Oyun klasörü kopyalanır; Epic Launcher'da 'Doğrula' ile kayıt tamamlanabilir.": {
+    "en": "The game folder is copied; registration can be completed with 'Verify' in Epic Launcher.",
+    "de": "Der Spielordner wird kopiert; die Registrierung kann im Epic Launcher mit „Überprüfen“ abgeschlossen werden.",
+    "fr": "Le dossier du jeu est copié ; l'enregistrement peut être terminé avec « Vérifier » dans Epic Launcher.",
+    "es": "Se copia la carpeta del juego; el registro puede completarse con «Verificar» en Epic Launcher.",
+    "ja": "ゲームのフォルダーがコピーされます。Epic Launcher の「検証」で登録を完了できます。"
+  },
+  "Klasör olduğu gibi gönderilir; alıcı taraf onu indirme klasöründe bulur.": {
+    "en": "The folder is sent as is; the receiving side finds it in the downloads folder.",
+    "de": "Der Ordner wird unverändert gesendet; der Empfänger findet ihn im Download-Ordner.",
+    "fr": "Le dossier est envoyé tel quel ; le destinataire le trouve dans le dossier de téléchargements.",
+    "es": "La carpeta se envía tal cual; el receptor la encuentra en la carpeta de descargas.",
+    "ja": "フォルダーはそのまま送信され、受信側のダウンロードフォルダーに入ります。"
+  },
+  "Oyun klasörü olduğu gibi gönderilir; alıcıda başlatıcıya manuel eklenmesi gerekebilir.": {
+    "en": "The game folder is sent as is; it may need to be added to the launcher manually on the receiver.",
+    "de": "Der Spielordner wird unverändert gesendet; er muss beim Empfänger eventuell manuell zum Launcher hinzugefügt werden.",
+    "fr": "Le dossier du jeu est envoyé tel quel ; il devra peut-être être ajouté manuellement au launcher chez le destinataire.",
+    "es": "La carpeta del juego se envía tal cual; puede que haya que añadirla manualmente al launcher en el receptor.",
+    "ja": "ゲームのフォルダーはそのまま送信されます。受信側でランチャーに手動で追加が必要な場合があります。"
+  },
+  "Oyun klasörü seç": {
+    "en": "Select game folder",
+    "de": "Spielordner wählen",
+    "fr": "Choisir le dossier du jeu",
+    "es": "Elegir carpeta del juego",
+    "ja": "ゲームのフォルダーを選択"
+  },
+  "Ayrıntılar %APPDATA%\\Dosyaktar\\crash.log dosyasına yazıldı.": {
+    "en": "Details were written to %APPDATA%\\Dosyaktar\\crash.log.",
+    "de": "Details wurden in %APPDATA%\\Dosyaktar\\crash.log geschrieben.",
+    "fr": "Les détails ont été écrits dans %APPDATA%\\Dosyaktar\\crash.log.",
+    "es": "Los detalles se escribieron en %APPDATA%\\Dosyaktar\\crash.log.",
+    "ja": "詳細は %APPDATA%\\Dosyaktar\\crash.log に書き出しました。"
+  },
+  "{0}:{1} bağlantıyı reddetti. Alıcıda Dosyaktar'ı açıp \"Almaya başla\"ya basın.": {
+    "en": "{0}:{1} refused the connection. Open Dosyaktar on the receiving side and press \"Start receiving\".",
+    "de": "{0}:{1} hat die Verbindung abgelehnt. Öffne Dosyaktar beim Empfänger und tippe auf „Empfang starten“.",
+    "fr": "{0}:{1} a refusé la connexion. Ouvrez Dosyaktar chez le destinataire et appuyez sur « Démarrer la réception ».",
+    "es": "{0}:{1} rechazó la conexión. Abre Dosyaktar en el receptor y pulsa «Empezar a recibir».",
+    "ja": "{0}:{1} が接続を拒否しました。受信側で Dosyaktar を開き、「受信を開始」を押してください。"
+  },
+  "Bağlantı reddedildi — {0} dinlemiyor. Alıcıda \"Almaya başla\"ya bas.": {
+    "en": "Connection refused — {0} is not listening. Press \"Start receiving\" on the receiving side.",
+    "de": "Verbindung abgelehnt — {0} lauscht nicht. Tippe beim Empfänger auf „Empfang starten“.",
+    "fr": "Connexion refusée — {0} n'écoute pas. Appuyez sur « Démarrer la réception » chez le destinataire.",
+    "es": "Conexión rechazada: {0} no está escuchando. Pulsa «Empezar a recibir» en el receptor.",
+    "ja": "接続が拒否されました — {0} は待ち受けていません。受信側で「受信を開始」を押してください。"
+  },
+  "Dinleme durduruldu.": {
+    "en": "Listening stopped.",
+    "de": "Empfang beendet.",
+    "fr": "Écoute arrêtée.",
+    "es": "Escucha detenida.",
+    "ja": "受信を停止しました。"
+  },
+  "Gelen dosyalar": {
+    "en": "Received files",
+    "de": "Empfangene Dateien",
+    "fr": "Fichiers reçus",
+    "es": "Archivos recibidos",
+    "ja": "受信したファイル"
+  },
+  "Kaydedildi: ": {
+    "en": "Saved: ",
+    "de": "Gespeichert: ",
+    "fr": "Enregistré : ",
+    "es": "Guardado: ",
+    "ja": "保存しました: "
+  },
+  "Transfer iptal edildi": {
+    "en": "Transfer cancelled",
+    "de": "Übertragung abgebrochen",
+    "fr": "Transfert annulé",
+    "es": "Transferencia cancelada",
+    "ja": "転送を中止しました"
+  },
+  "Transfer iptal edildi.": {
+    "en": "Transfer cancelled.",
+    "de": "Übertragung abgebrochen.",
+    "fr": "Transfert annulé.",
+    "es": "Transferencia cancelada.",
+    "ja": "転送を中止しました。"
+  },
+  "Dinleme iptal edildi.": {
+    "en": "Listening cancelled.",
+    "de": "Empfang abgebrochen.",
+    "fr": "Écoute annulée.",
+    "es": "Escucha cancelada.",
+    "ja": "受信を中止しました。"
+  },
+  "Bilinmeyen komut.": {
+    "en": "Unknown command.",
+    "de": "Unbekannter Befehl.",
+    "fr": "Commande inconnue.",
+    "es": "Comando desconocido.",
+    "ja": "不明なコマンド。"
+  },
+  "Ayarlar kaydedildi": {
+    "en": "Settings saved",
+    "de": "Einstellungen gespeichert",
+    "fr": "Paramètres enregistrés",
+    "es": "Ajustes guardados",
+    "ja": "設定を保存しました"
+  },
+  "Tespit edilemedi": {
+    "en": "Could not detect",
+    "de": "Konnte nicht ermittelt werden",
+    "fr": "Détection impossible",
+    "es": "No se pudo detectar",
+    "ja": "検出できませんでした"
+  },
+  "{0} dosya": {
+    "en": "{0} files",
+    "de": "{0} Dateien",
+    "fr": "{0} fichiers",
+    "es": "{0} archivos",
+    "ja": "{0} 件"
+  },
+  "Oturum gerekli": {
+    "en": "Session required",
+    "de": "Sitzung erforderlich",
+    "fr": "Session requise",
+    "es": "Sesión requerida",
+    "ja": "セッションが必要です"
+  },
+  "Dinleniyor: {0}:{1}...": {
+    "en": "Listening on {0}:{1}...",
+    "de": "Empfange auf {0}:{1}...",
+    "fr": "Écoute sur {0}:{1}...",
+    "es": "Escuchando en {0}:{1}...",
+    "ja": "待ち受け中: {0}:{1}..."
+  },
+  "{0} dosya kaydedildi: {1}": {
+    "en": "{0} files saved: {1}",
+    "de": "{0} Dateien gespeichert: {1}",
+    "fr": "{0} fichiers enregistrés : {1}",
+    "es": "{0} archivos guardados: {1}",
+    "ja": "{0} 件のファイルを保存しました: {1}"
+  },
+  "Flash Modu: Dinleniyor (Port {0})…": {
+    "en": "Flash mode: listening (port {0})…",
+    "de": "Flash-Modus: Empfang (Port {0})…",
+    "fr": "Mode Flash : écoute (port {0})…",
+    "es": "Modo Flash: escuchando (puerto {0})…",
+    "ja": "フラッシュモード: 待ち受け中 (ポート {0})…"
+  },
+  "Son oynama: {0}": {
+    "en": "Last played: {0}",
+    "de": "Zuletzt gespielt: {0}",
+    "fr": "Dernière partie : {0}",
+    "es": "Última partida: {0}",
+    "ja": "最終プレイ: {0}"
+  },
+  "{0}: {1} oyun": {
+    "en": "{0}: {1} games",
+    "de": "{0}: {1} Spiele",
+    "fr": "{0} : {1} jeux",
+    "es": "{0}: {1} juegos",
+    "ja": "{0}: {1} 本"
+  },
+  "{0} oyun bulundu": {
+    "en": "{0} games found",
+    "de": "{0} Spiele gefunden",
+    "fr": "{0} jeux trouvés",
+    "es": "{0} juegos encontrados",
+    "ja": "{0} 本のゲームが見つかりました"
+  },
+  "Dosya boyutu manifestten": {
+    "en": "Size from manifest",
+    "de": "Größe aus dem Manifest",
+    "fr": "Taille d'après le manifeste",
+    "es": "Tamaño según el manifiesto",
+    "ja": "マニフェストのサイズ"
+  },
+  "Cihaz gitti: {0}": {
+    "en": "Device left: {0}",
+    "de": "Gerät getrennt: {0}",
+    "fr": "Appareil parti : {0}",
+    "es": "Dispositivo desconectado: {0}",
+    "ja": "端末が離れました: {0}"
+  },
+  "Mevcut: v{0}   →   Yeni: {1}": {
+    "en": "Current: v{0}   →   New: {1}",
+    "de": "Aktuell: v{0}   →   Neu: {1}",
+    "fr": "Actuelle : v{0}   →   Nouvelle : {1}",
+    "es": "Actual: v{0}   →   Nueva: {1}",
+    "ja": "現在: v{0}   →   新規: {1}"
+  },
+  "{0} · port {1}": {
+    "en": "{0} · port {1}",
+    "de": "{0} · Port {1}",
+    "fr": "{0} · port {1}",
+    "es": "{0} · puerto {1}",
+    "ja": "{0} · ポート {1}"
+  },
+  "Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı.": {
+    "en": "Could not connect because the target machine actively refused it.",
+    "de": "Keine Verbindung, da der Zielrechner sie aktiv abgelehnt hat.",
+    "fr": "Connexion impossible : la machine cible l'a refusée activement.",
+    "es": "No se pudo conectar porque el equipo de destino rechazó activamente la conexión.",
+    "ja": "接続先のコンピューターが接続を拒否したため、接続できませんでした。"
+  },
+  "Dinleniyor": {
+    "en": "Listening",
+    "de": "Empfang",
+    "fr": "Écoute",
+    "es": "Escuchando",
+    "ja": "待ち受け中"
+  },
+  "1 cihaz aynı ağda": {
+    "en": "1 device on the same network",
+    "de": "1 Gerät im selben Netzwerk",
+    "fr": "1 appareil sur le même réseau",
+    "es": "1 dispositivo en la misma red",
+    "ja": "同じネットワークに 1 台"
   }
 }

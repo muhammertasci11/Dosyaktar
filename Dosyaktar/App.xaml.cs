@@ -39,6 +39,7 @@ namespace Dosyaktar
             string? pairArg = null;
             string? shotDir = null;
             string? queueArg = null;
+            string? shotSize = null;
             int shotCount = 1, shotEvery = 250, shotDelay = 1200;
             bool offscreen = false;
             foreach (var arg in e.Args)
@@ -63,6 +64,8 @@ namespace Dosyaktar
                     int.TryParse(arg.Substring("--shot-every=".Length), out shotEvery);
                 else if (arg.StartsWith("--shot-delay=", StringComparison.OrdinalIgnoreCase))
                     int.TryParse(arg.Substring("--shot-delay=".Length), out shotDelay);
+                else if (arg.StartsWith("--shot-size=", StringComparison.OrdinalIgnoreCase))
+                    shotSize = arg.Substring("--shot-size=".Length);
                 else if (arg.Equals("--offscreen", StringComparison.OrdinalIgnoreCase))
                     offscreen = true;
             }
@@ -76,11 +79,25 @@ namespace Dosyaktar
             // user's saved session state.
             Ephemeral = offscreen || langArg != null || pageArg != null
                         || nameArg != null || portArg != null || pairArg != null
-                        || shotDir != null || queueArg != null;
+                        || shotDir != null || queueArg != null || shotSize != null;
 
             Loc.SetLanguage(langArg ?? settings.Language);
 
             var window = new MainWindow(settings);
+
+            // --shot-size=WxH shrinks the window before the first frame: a smaller
+            // visual tree renders faster, which is what makes a usable demo clip.
+            if (!string.IsNullOrWhiteSpace(shotSize))
+            {
+                var dims = shotSize!.Split('x', 'X');
+                if (dims.Length == 2
+                    && double.TryParse(dims[0], out var sw) && sw >= window.MinWidth
+                    && double.TryParse(dims[1], out var sh) && sh >= window.MinHeight)
+                {
+                    window.Width  = sw;
+                    window.Height = sh;
+                }
+            }
 
             if (offscreen)
             {
@@ -155,7 +172,7 @@ namespace Dosyaktar
                 while (inner.InnerException != null) inner = inner.InnerException;
 
                 MessageBox.Show(
-                    $"Beklenmeyen bir arayüz hatası oluştu.\n\n{inner.Message}\n\nTür: {inner.GetType().Name}",
+                    Loc.F("Beklenmeyen bir arayüz hatası oluştu.\n\n{0}\n\nTür: {1}", inner.Message, inner.GetType().Name),
                     "Dosyaktar",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -187,8 +204,8 @@ namespace Dosyaktar
             catch { }
 
             MessageBox.Show(
-                $"Dosyaktar beklenmedik bir hata nedeniyle kapanıyor.\n\n{ex.Message}\n\n" +
-                "Ayrıntılar %APPDATA%\\Dosyaktar\\crash.log dosyasına yazıldı.",
+                Loc.F("Dosyaktar beklenmedik bir hata nedeniyle kapanıyor.\n\n{0}\n\n", ex.Message) +
+                Loc.S("Ayrıntılar %APPDATA%\\Dosyaktar\\crash.log dosyasına yazıldı."),
                 "Dosyaktar",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

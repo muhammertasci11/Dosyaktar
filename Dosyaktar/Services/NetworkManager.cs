@@ -87,13 +87,13 @@ namespace Dosyaktar.Services
                 };
 
                 using var p = System.Diagnostics.Process.Start(psi);
-                if (p == null) return (-1, "netsh başlatılamadı");
+                if (p == null) return (-1, Loc.S("netsh başlatılamadı"));
 
                 string output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
                 if (!p.WaitForExit(8000))
                 {
                     try { p.Kill(); } catch { }
-                    return (-1, output + " (zaman aşımı)");
+                    return (-1, output + Loc.S(" (zaman aşımı)"));
                 }
                 return (p.ExitCode, output);
             }
@@ -203,6 +203,42 @@ namespace Dosyaktar.Services
             return result;
         }
 
+        /// <summary>
+        /// Verilen IPv4 adresi yerel makinanın arayüzlerinden birinin alt ağında mı?
+        /// Aynı cihaz birden çok ağ kartından duyurulduğunda erişilebilir adresi seçmek için.
+        /// </summary>
+        public static bool IsInLocalSubnet(string ip)
+        {
+            if (!IPAddress.TryParse(ip, out var addr) || addr.AddressFamily != AddressFamily.InterNetwork)
+                return false;
+
+            foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (nic.OperationalStatus != OperationalStatus.Up) continue;
+                if (nic.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+
+                foreach (var ua in nic.GetIPProperties().UnicastAddresses)
+                {
+                    if (ua.Address.AddressFamily != AddressFamily.InterNetwork) continue;
+                    if (ua.PrefixLength is < 1 or > 32) continue;
+                    if (SameSubnet(ua.Address, addr, ua.PrefixLength)) return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool SameSubnet(IPAddress a, IPAddress b, int prefixLength)
+        {
+            uint mask = 0xFFFFFFFFu << (32 - prefixLength);
+            return (ToUInt32(a) & mask) == (ToUInt32(b) & mask);
+        }
+
+        private static uint ToUInt32(IPAddress address)
+        {
+            var bytes = address.GetAddressBytes();
+            return ((uint)bytes[0] << 24) | ((uint)bytes[1] << 16) | ((uint)bytes[2] << 8) | bytes[3];
+        }
+
         // ═════════════════════════════════════════════════════════════════════
         //  Bağlantı Testi
         // ═════════════════════════════════════════════════════════════════════
@@ -224,7 +260,7 @@ namespace Dosyaktar.Services
             }
             catch (Exception ex)
             {
-                Err($"Ping hatası ({host}): {ex.Message}");
+                Err(Loc.F("Ping hatası ({0}): {1}", host, ex.Message));
                 return (false, -1);
             }
         }
@@ -242,17 +278,17 @@ namespace Dosyaktar.Services
                 if (await Task.WhenAny(connectTask, Task.Delay(timeoutMs)) == connectTask)
                 {
                     await connectTask; // exception'ı yüzey çıkar
-                    Log($"TCP {host}:{port} → açık");
+                    Log(Loc.F("TCP {0}:{1} → açık", host, port));
                     return true;
                 }
                 // Zaman aşımı durumunda, arka planda fail olan Task'in Exception'ını yut
                 _ = connectTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
-                Log($"TCP {host}:{port} → zaman aşımı");
+                Log(Loc.F("TCP {0}:{1} → zaman aşımı", host, port));
                 return false;
             }
             catch
             {
-                Log($"TCP {host}:{port} → kapalı/erişilemiyor");
+                Log(Loc.F("TCP {0}:{1} → kapalı/erişilemiyor", host, port));
                 return false;
             }
         }
@@ -278,10 +314,9 @@ namespace Dosyaktar.Services
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
-                throw new TimeoutException(
-                    $"{host}:{port} yanıt vermedi ({timeoutMs / 1000} sn). " +
-                    "Karşı bilgisayarda Dosyaktar açık ve \"Almaya başla\" seçili olmalı; " +
-                    "güvenlik duvarı iznini kontrol et.");
+                throw new TimeoutException(Loc.F(
+                    "{0}:{1} yanıt vermedi ({2} sn). Karşı bilgisayarda Dosyaktar açık ve \"Almaya başla\" seçili olmalı; güvenlik duvarı iznini kontrol et.",
+                    host, port, timeoutMs / 1000));
             }
         }
 

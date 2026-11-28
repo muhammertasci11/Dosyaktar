@@ -220,9 +220,9 @@
                     </Border>
 
                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding TitleText}" FontSize="13" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding Detail}" FontSize="11"
+                        <TextBlock Text="{Binding DetailText}" FontSize="11"
                                    Foreground="{DynamicResource TextMutedBrush}" Margin="0,1,0,0"/>
                     </StackPanel>
 

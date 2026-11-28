@@ -21,10 +21,10 @@ namespace Dosyaktar
             _info = info;
 
             string current = UpdateService.GetCurrentVersion().ToString();
-            TxtVersionInfo.Text = $"Mevcut: v{current}   →   Yeni: {info.TagName}";
+            TxtVersionInfo.Text = Loc.F("Mevcut: v{0}   →   Yeni: {1}", current, info.TagName);
 
             string notes = string.IsNullOrWhiteSpace(info.ReleaseNotes)
-                ? "Bu sürümde çeşitli iyileştirmeler ve hata düzeltmeleri yapıldı."
+                ? Loc.S("Bu sürümde çeşitli iyileştirmeler ve hata düzeltmeleri yapıldı.")
                 : info.ReleaseNotes;
             TxtReleaseNotes.Text = notes;
         }
@@ -55,13 +55,13 @@ namespace Dosyaktar
             }
             catch (OperationCanceledException)
             {
-                ResetButtons("İptal edildi.");
+                ResetButtons(Loc.S("İptal edildi."));
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"İndirme başarısız:\n{ex.Message}",
-                    "Güncelleme Hatası", MessageBoxButton.OK, MessageBoxImage.Warning);
-                ResetButtons("Güncelle");
+                MessageBox.Show(Loc.F("İndirme başarısız:\n{0}", ex.Message),
+                    Loc.S("Güncelleme Hatası"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                ResetButtons(Loc.S("Güncelle"));
             }
         }
 
