@@ -697,6 +697,9 @@ html[lang="de"] .lede,html[lang="de"] .feature p,html[lang="de"] .step p{hyphens
     document.getElementById("shotCaption").textContent = t["shot." + state.shot];
     document.getElementById("heroShot").src = "shots/" + state.lang + "-games.jpg";
 
+    var demoSource = document.querySelector(".demo source");
+    if (demoSource) demoSource.srcset = "shots/" + state.lang + "-games.jpg";
+
     var tabs = document.querySelectorAll(".tab");
     for (var j = 0; j < tabs.length; j++) {
       tabs[j].setAttribute("aria-pressed", tabs[j].getAttribute("data-shot") === state.shot ? "true" : "false");
