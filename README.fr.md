@@ -7,7 +7,7 @@
 **Fichiers, dossiers et jeux installés sur votre réseau local. Sans Internet, sans compte, sans publicité.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.3.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jus
 ## Téléchargement
 
 - **Fichier** — `Dosyaktar.exe`
-- **Version** — 2.3.0
-- **Taille** — 77.3 MB (77,279,587 bytes)
-- **SHA-256** — `30C315EF71A36E540BFF7CA3EA4AC49D77BAD648B6B82613CEA172C3DD211361`
+- **Version** — 2.4.0
+- **Taille** — 77.3 MB (77,299,900 bytes)
+- **SHA-256** — `7F3D7AF3811DDEB7D579FA766728E241D42543A235FEC79F46DECDF16747798C`
 - **Système** — Windows 10 / 11 (x64)
 
-**[Télécharger Dosyaktar v2.3.0](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.3.0/Dosyaktar.exe)**
+**[Télécharger Dosyaktar v2.4.0](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)**
 
 > Les deux ordinateurs doivent utiliser la même version. Au premier lancement, l'application demande une fois les droits administrateur pour ajouter la règle de pare-feu Windows des ports LAN.
 
@@ -45,6 +45,12 @@ Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jus
 3. **Appairer** — cliquez dessus et confirmez le PIN à 6 chiffres affiché sur les deux écrans.
 4. **Transférer** — déposez fichiers ou dossiers, ou choisissez un jeu dans la page Jeux.
 5. **Téléphone** — ouvrez la page Mobile, scannez le QR code et saisissez le PIN — aucune application à installer.
+
+## En action
+
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 4 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
+
+<sub>Enregistré avec deux fenêtres Dosyaktar sur une même machine : choisir l’appareil, envoyer, accepter, terminé.</sub>
 
 ## Aperçus
 

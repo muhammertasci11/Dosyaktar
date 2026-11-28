@@ -7,7 +7,7 @@
 **ローカルネットワークでファイル・フォルダー・インストール済みゲームを転送。インターネット不要、アカウント不要、広告なし。**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.3.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 ## ダウンロード
 
 - **ファイル** — `Dosyaktar.exe`
-- **バージョン** — 2.3.0
-- **サイズ** — 77.3 MB (77,279,587 bytes)
-- **SHA-256** — `30C315EF71A36E540BFF7CA3EA4AC49D77BAD648B6B82613CEA172C3DD211361`
+- **バージョン** — 2.4.0
+- **サイズ** — 77.3 MB (77,299,900 bytes)
+- **SHA-256** — `7F3D7AF3811DDEB7D579FA766728E241D42543A235FEC79F46DECDF16747798C`
 - **対応 OS** — Windows 10 / 11 (x64)
 
-**[Dosyaktar v2.3.0 をダウンロード](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.3.0/Dosyaktar.exe)**
+**[Dosyaktar v2.4.0 をダウンロード](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)**
 
 > 2台とも同じバージョンで動作している必要があります。初回起動時に、LAN ポート用の Windows ファイアウォール規則を追加するため一度だけ管理者権限を求めます。
 
@@ -45,6 +45,12 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 3. **ペアリング** — クリックし、両方の画面に出る6桁の PIN を確認します。
 4. **転送** — ファイルやフォルダーをドロップするか、ゲーム画面でゲームを選びます。
 5. **スマホ** — モバイル画面を開き、QR コードを読み取って PIN を入力 — アプリのインストールは不要です。
+
+## 動作の様子
+
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="1 台の PC で Dosyaktar を 2 つ起動した様子: 近くのデバイスが表示され、4 GB のファイルを送信し、相手側が 6 桁の PIN を承認すると、進行状況バーが伸びてステータスバーに“Transfer complete”と表示されます。" />
+
+<sub>1 台の PC で Dosyaktar を 2 つ起動して録画: デバイスを選び、送信し、相手が承認すれば完了です。</sub>
 
 ## 画面
 

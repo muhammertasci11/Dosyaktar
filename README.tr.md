@@ -7,7 +7,7 @@
 **Yerel ağda dosya, klasör ve kurulu oyun transferi. İnternet yok, hesap yok, reklam yok.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.3.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 ## İndir
 
 - **Dosya** — `Dosyaktar.exe`
-- **Sürüm** — 2.3.0
-- **Boyut** — 77.3 MB (77,279,587 bytes)
-- **SHA-256** — `30C315EF71A36E540BFF7CA3EA4AC49D77BAD648B6B82613CEA172C3DD211361`
+- **Sürüm** — 2.4.0
+- **Boyut** — 77.3 MB (77,299,900 bytes)
+- **SHA-256** — `7F3D7AF3811DDEB7D579FA766728E241D42543A235FEC79F46DECDF16747798C`
 - **Sistem** — Windows 10 / 11 (x64)
 
-**[Dosyaktar v2.3.0 indir](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.3.0/Dosyaktar.exe)**
+**[Dosyaktar v2.4.0 indir](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)**
 
 > İki bilgisayarda da aynı sürüm çalışmalı. İlk açılışta uygulama, LAN portları için Windows Firewall kuralı eklemek üzere bir kez yönetici izni ister.
 
@@ -45,6 +45,12 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 3. **Eşleştir** — cihaza tıklayın ve iki ekranda görünen 6 haneli PIN'i onaylayın.
 4. **Aktar** — dosya veya klasör bırakın ya da Oyunlar sayfasından bir oyun seçin.
 5. **Telefon** — Mobil sayfasını açın, QR kodu okutun ve PIN'i girin — uygulama kurmak gerekmez.
+
+## Çalışırken
+
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 4 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
+
+<sub>Tek makinede iki Dosyaktar penceresinden kaydedildi: cihazı seç, gönder, kabul et, bitti.</sub>
 
 ## Ekran görüntüleri
 
