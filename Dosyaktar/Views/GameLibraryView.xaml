@@ -11,6 +11,8 @@
             <Setter Property="Margin" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <!-- Odak halkası şablonda çizilir; sistemin noktalı çerçevesi üst üste binmesin. -->
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -110,21 +112,25 @@
                                        Foreground="White"/>
                         </Border>
 
-                        <!-- Selection check glyph top-left -->
+                        <!-- Selection ring top-left: boş halka "seçilebilir" der,
+                             seçilince accent dolgu + onay işareti olur. -->
                         <Border x:Name="SelectionGlyph"
                                 Width="20" Height="20"
                                 CornerRadius="10"
-                                Background="{DynamicResource AccentFillBrush}"
+                                Background="#990B0D12"
+                                BorderBrush="#66FFFFFF"
+                                BorderThickness="1"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Top"
-                                Margin="8,8,0,0"
-                                Visibility="Collapsed">
-                            <TextBlock Text="&#xE73E;"
+                                Margin="8,8,0,0">
+                            <TextBlock x:Name="CheckGlyph"
+                                       Text="&#xE73E;"
                                        FontFamily="{StaticResource IconFont}"
                                        FontSize="10"
                                        Foreground="White"
                                        HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"/>
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
                         </Border>
                     </Grid>
 
@@ -171,9 +177,11 @@
                     <Setter TargetName="tint" Property="Background" Value="{DynamicResource FolderTintBrush}"/>
                 </DataTrigger>
 
-                <!-- Selection glyph visibility via RelativeSource to ListBoxItem.IsSelected -->
+                <!-- Seçili kart: halka dolar, onay işareti görünür. -->
                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True">
-                    <Setter TargetName="SelectionGlyph" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="SelectionGlyph" Property="Background" Value="{DynamicResource AccentFillBrush}"/>
+                    <Setter TargetName="SelectionGlyph" Property="BorderBrush" Value="Transparent"/>
+                    <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -594,6 +602,7 @@
                 <ListBox x:Name="GameList"
                          BorderThickness="0"
                          Background="Transparent"
+                         SelectionMode="Multiple"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          ScrollViewer.VerticalScrollBarVisibility="Auto"
                          ItemContainerStyle="{StaticResource GameListItemStyle}"
@@ -760,6 +769,101 @@
                             </Expander>
                         </StackPanel>
 
+                        <!-- Çoklu seçim: seçilen oyunların özeti ve tek gönderim -->
+                        <StackPanel x:Name="DetailMulti" Visibility="Collapsed">
+                            <TextBlock Text="{loc:T 'SEÇİM'}"
+                                       Style="{StaticResource EyebrowText}"
+                                       Foreground="{DynamicResource AccentInkBrush}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="TxtMultiCount" Text="2"
+                                       FontFamily="{StaticResource DisplayFont}"
+                                       FontSize="48" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentInkBrush}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,2,0,0"/>
+                            <TextBlock Text="{loc:T 'oyun seçildi'}"
+                                       Style="{StaticResource SectionText}"
+                                       FontSize="14"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,-4,0,0"/>
+                            <TextBlock x:Name="TxtMultiSummary"
+                                       Style="{StaticResource MutedText}"
+                                       FontSize="11.5"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,6,0,0"/>
+
+                            <Border Style="{StaticResource DividerLine}" Margin="0,16,0,12"/>
+
+                            <ItemsControl x:Name="MultiGameList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,7">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="22" Height="22" CornerRadius="7"
+                                                    Background="{DynamicResource AccentSoftBrush}"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Initial}"
+                                                           FontFamily="{StaticResource DisplayFont}"
+                                                           FontSize="10" FontWeight="Bold"
+                                                           Foreground="{DynamicResource AccentInkBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                       FontSize="12"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       Margin="9,0,8,0"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}"
+                                                       FontSize="10.5"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="TxtMultiMore"
+                                       Style="{StaticResource MutedText}"
+                                       FontSize="11"
+                                       Margin="0,1,0,0"
+                                       Visibility="Collapsed"/>
+
+                            <Border Style="{StaticResource DividerLine}" Margin="0,12,0,14"/>
+
+                            <Button x:Name="BtnSendMulti"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Padding="0,12"
+                                    IsEnabled="False"
+                                    Click="BtnSendMulti_Click">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE724;" FontFamily="{StaticResource IconFont}"
+                                               FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtSendMultiLabel"
+                                               Text="{loc:T 'Seçilenleri gönder'}"
+                                               FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="BtnClearSelection"
+                                    Style="{StaticResource GhostButton}"
+                                    Content="{loc:T 'Seçimi temizle'}"
+                                    Margin="0,6,0,0"
+                                    HorizontalAlignment="Center"
+                                    Click="BtnClearSelection_Click"/>
+
+                            <TextBlock Text="{loc:T 'Her oyuna tıkla — seçim birikir; gönderince hepsi sırayla yola çıkar.'}"
+                                       Style="{StaticResource MutedText}"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Margin="0,12,0,0"/>
+                        </StackPanel>
+
                         </StackPanel>
                     </ScrollViewer>
 
@@ -770,7 +874,7 @@
                                    FontSize="16"
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,8"/>
-                        <TextBlock Text="{loc:T 'Listeden bir oyuna tıklayın. Gönder, başlat veya klasörü aç.'}"
+                        <TextBlock Text="{loc:T 'Bir veya daha fazla oyuna tıkla. Seçim birikir; seçilenleri tek seferde gönder.'}"
                                    Style="{StaticResource MutedText}"
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"

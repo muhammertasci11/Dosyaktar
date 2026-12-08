@@ -7,7 +7,7 @@
 **ローカルネットワークでファイル・フォルダー・インストール済みゲームを転送。インターネット不要、アカウント不要、広告なし。**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.1/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 ## ダウンロード
 
 - **ファイル** — `Dosyaktar.exe`
-- **バージョン** — 2.5.0
+- **バージョン** — 2.5.1
 - **サイズ** — 77.4 MB (77,366,325 bytes)
 - **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **対応 OS** — Windows 10 / 11 (x64)
 
-**[Dosyaktar v2.5.0 をダウンロード](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
+**[Dosyaktar v2.5.1 をダウンロード](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.1/Dosyaktar.exe)**
 
 > 2台とも同じバージョンで動作している必要があります。初回起動時に、LAN ポート用の Windows ファイアウォール規則を追加するため一度だけ管理者権限を求めます。
 
@@ -48,7 +48,7 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 
 ## 動作の様子
 
-<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="1 台の PC で Dosyaktar を 2 つ起動した様子: 近くのデバイスが表示され、6 GB のファイルを送信し、相手側が 6 桁の PIN を承認すると、進行状況バーが伸びてステータスバーに“Transfer complete”と表示されます。" />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.1" width="100%" alt="1 台の PC で Dosyaktar を 2 つ起動した様子: 近くのデバイスが表示され、6 GB のファイルを送信し、相手側が 6 桁の PIN を承認すると、進行状況バーが伸びてステータスバーに“Transfer complete”と表示されます。" />
 
 <sub>1 台の PC で Dosyaktar を 2 つ起動して録画: デバイスを選び、送信し、相手が承認すれば完了です。</sub>
 

@@ -18,6 +18,7 @@ namespace Dosyaktar.Services
         public string?  AppId      { get; set; }
         public string   Dir        { get; set; } = "";   // paketin indirildiği klasör
         public string   InstallDir { get; set; } = "";   // paket içindeki oyun klasörü
+        public string   MetaJson   { get; set; } = "";   // paketin game.json içeriği
         public long     Bytes      { get; set; }
         public string   Peer       { get; set; } = "";
         public DateTime When       { get; set; } = DateTime.Now;
@@ -98,8 +99,10 @@ namespace Dosyaktar.Services
 
         public static PendingGame Add(PendingGame game)
         {
+            string key = game.StagingPath;
+
             var list = Load()
-                .Where(p => !string.Equals(p.Dir, game.Dir, StringComparison.OrdinalIgnoreCase))
+                .Where(p => !string.Equals(p.StagingPath, key, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             list.Insert(0, game);
@@ -108,14 +111,14 @@ namespace Dosyaktar.Services
             return game;
         }
 
-        public static PendingGame? Find(string dir)
+        public static PendingGame? Find(string stagingPath)
             => Load().FirstOrDefault(p =>
-                string.Equals(p.Dir, dir, StringComparison.OrdinalIgnoreCase));
+                string.Equals(p.StagingPath, stagingPath, StringComparison.OrdinalIgnoreCase));
 
-        public static void Remove(string dir)
+        public static void Remove(string stagingPath)
         {
             var list = Load()
-                .Where(p => !string.Equals(p.Dir, dir, StringComparison.OrdinalIgnoreCase))
+                .Where(p => !string.Equals(p.StagingPath, stagingPath, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             if (list.Count == Load().Count) return;

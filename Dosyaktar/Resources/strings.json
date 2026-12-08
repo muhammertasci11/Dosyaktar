@@ -167,6 +167,13 @@
     "es": "NOMBRE VISIBLE",
     "ja": "表示名"
   },
+  "Görünen ad": {
+    "en": "Display name",
+    "de": "Anzeigename",
+    "fr": "Nom affiché",
+    "es": "Nombre para mostrar",
+    "ja": "表示名"
+  },
   "Aynı ağdaki cihazlar ve mobil köprü bu adı görür.": {
     "en": "Devices on the same network and the mobile bridge see this name.",
     "de": "Geräte im selben Netzwerk und die Mobil-Brücke sehen diesen Namen.",
@@ -3743,5 +3750,131 @@
     "fr": "Sur l’ordinateur destinataire, il est placé dans steamapps/common et le manifeste (appmanifest_&lt;appid&gt;.acf) est enregistré ; il apparaît dans la bibliothèque au redémarrage de Steam.",
     "es": "En el equipo receptor se coloca en steamapps/common y se registra el manifiesto (appmanifest_&lt;appid&gt;.acf); aparece en la biblioteca al reiniciar Steam.",
     "ja": "受信側のコンピューターでは steamapps/common に配置され、マニフェスト（appmanifest_&lt;appid&gt;.acf）が登録されます。Steam を再起動するとライブラリに表示されます。"
+  },
+  "SEÇİM": {
+    "en": "SELECTION",
+    "de": "AUSWAHL",
+    "fr": "SÉLECTION",
+    "es": "SELECCIÓN",
+    "ja": "選択"
+  },
+  "oyun seçildi": {
+    "en": "games selected",
+    "de": "Spiele ausgewählt",
+    "fr": "jeux sélectionnés",
+    "es": "juegos seleccionados",
+    "ja": "件のゲームを選択"
+  },
+  "Seçilenleri gönder": {
+    "en": "Send selected",
+    "de": "Ausgewählte senden",
+    "fr": "Envoyer la sélection",
+    "es": "Enviar selección",
+    "ja": "選択したゲームを送信"
+  },
+  "Seçimi temizle": {
+    "en": "Clear selection",
+    "de": "Auswahl aufheben",
+    "fr": "Effacer la sélection",
+    "es": "Borrar selección",
+    "ja": "選択を解除"
+  },
+  "Her oyuna tıkla — seçim birikir; gönderince hepsi sırayla yola çıkar.": {
+    "en": "Click a game to add it — the selection builds up; sending starts them one after another.",
+    "de": "Klicke ein Spiel an — die Auswahl sammelt sich; beim Senden starten alle nacheinander.",
+    "fr": "Cliquez sur un jeu pour l’ajouter — la sélection s’accumule ; l’envoi les expédie l’un après l’autre.",
+    "es": "Haz clic en un juego para añadirlo: la selección se acumula; al enviar salen uno tras otro.",
+    "ja": "ゲームをクリックするたびに選択に追加されます。送信すると順番に転送されます。"
+  },
+  "Bir veya daha fazla oyuna tıkla. Seçim birikir; seçilenleri tek seferde gönder.": {
+    "en": "Click one or more games. The selection builds up; send them all at once.",
+    "de": "Klicke ein oder mehrere Spiele an. Die Auswahl sammelt sich; sende alle auf einmal.",
+    "fr": "Cliquez sur un ou plusieurs jeux. La sélection s’accumule ; envoyez-les tous d’un coup.",
+    "es": "Haz clic en uno o varios juegos. La selección se acumula; envíalos todos de una vez.",
+    "ja": "1つ以上のゲームをクリックしてください。選択が積み重なり、まとめて送信できます。"
+  },
+  "{0} oyunu gönder": {
+    "en": "Send {0} games",
+    "de": "{0} Spiele senden",
+    "fr": "Envoyer {0} jeux",
+    "es": "Enviar {0} juegos",
+    "ja": "{0} 件のゲームを送信"
+  },
+  "… +{0} oyun daha": {
+    "en": "… +{0} more games",
+    "de": "… +{0} weitere Spiele",
+    "fr": "… +{0} jeux de plus",
+    "es": "… +{0} juegos más",
+    "ja": "… 他 {0} 件"
+  },
+  "{0} sağlayıcı · {1}": {
+    "en": "{0} providers · {1}",
+    "de": "{0} Anbieter · {1}",
+    "fr": "{0} fournisseurs · {1}",
+    "es": "{0} proveedores · {1}",
+    "ja": "{0} プロバイダー · {1}"
+  },
+  "{0} sağlayıcı": {
+    "en": "{0} providers",
+    "de": "{0} Anbieter",
+    "fr": "{0} fournisseurs",
+    "es": "{0} proveedores",
+    "ja": "{0} プロバイダー"
+  },
+  "{0}/{1} oyun gönderildi — iptal edildi": {
+    "en": "{0}/{1} games sent — cancelled",
+    "de": "{0}/{1} Spiele gesendet — abgebrochen",
+    "fr": "{0}/{1} jeux envoyés — annulé",
+    "es": "{0}/{1} juegos enviados — cancelado",
+    "ja": "{0}/{1} 件送信済み — キャンセルされました"
+  },
+  "{0}/{1} oyun gönderildi — bağlantı koptu": {
+    "en": "{0}/{1} games sent — connection lost",
+    "de": "{0}/{1} Spiele gesendet — Verbindung verloren",
+    "fr": "{0}/{1} jeux envoyés — connexion perdue",
+    "es": "{0}/{1} juegos enviados — conexión perdida",
+    "ja": "{0}/{1} 件送信済み — 接続が切れました"
+  },
+  "{0} oyun gönderildi": {
+    "en": "{0} games sent",
+    "de": "{0} Spiele gesendet",
+    "fr": "{0} jeux envoyés",
+    "es": "{0} juegos enviados",
+    "ja": "{0} 件のゲームを送信しました"
+  },
+  "{0} oyun gönderildi · {1} gönderilemedi": {
+    "en": "{0} games sent · {1} failed",
+    "de": "{0} Spiele gesendet · {1} fehlgeschlagen",
+    "fr": "{0} jeux envoyés · {1} échoués",
+    "es": "{0} juegos enviados · {1} fallidos",
+    "ja": "{0} 件送信 · {1} 件失敗"
+  },
+  "{0}/{1} · {2} hazırlanıyor…": {
+    "en": "{0}/{1} · preparing {2}…",
+    "de": "{0}/{1} · {2} wird vorbereitet…",
+    "fr": "{0}/{1} · préparation de {2}…",
+    "es": "{0}/{1} · preparando {2}…",
+    "ja": "{0}/{1} · {2} を準備中…"
+  },
+  "{0} · oyun {1}/{2}": {
+    "en": "{0} · game {1}/{2}",
+    "de": "{0} · Spiel {1}/{2}",
+    "fr": "{0} · jeu {1}/{2}",
+    "es": "{0} · juego {1}/{2}",
+    "ja": "{0} · ゲーム {1}/{2}"
+  },
+  "Oyun gönderildi ({0}/{1})": {
+    "en": "Game sent ({0}/{1})",
+    "de": "Spiel gesendet ({0}/{1})",
+    "fr": "Jeu envoyé ({0}/{1})",
+    "es": "Juego enviado ({0}/{1})",
+    "ja": "ゲームを送信しました ({0}/{1})"
+  },
+  "{0}/{1} · {2} gönderildi": {
+    "en": "{0}/{1} · {2} sent",
+    "de": "{0}/{1} · {2} gesendet",
+    "fr": "{0}/{1} · {2} envoyé",
+    "es": "{0}/{1} · {2} enviado",
+    "ja": "{0}/{1} · {2} を送信しました"
   }
 }

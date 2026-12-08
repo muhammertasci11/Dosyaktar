@@ -369,7 +369,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Grid x:Name="root" Width="38" Height="38" RenderTransformOrigin="0.5,0.5">
+                        <!-- Şeffaf zemin, avatarın boş kalan köşelerinin de tıklanmasını sağlar. -->
+                        <Grid x:Name="root" Width="38" Height="38" Background="Transparent" RenderTransformOrigin="0.5,0.5">
                             <Grid.RenderTransform>
                                 <ScaleTransform ScaleX="1" ScaleY="1"/>
                             </Grid.RenderTransform>
@@ -399,33 +400,6 @@
                                         <ScaleTransform ScaleX="0.94" ScaleY="0.94"/>
                                     </Setter.Value>
                                 </Setter>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ── profil: menü satırı ──────────────────────────────────── -->
-        <Style x:Key="ProfileMenuItem" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bg" CornerRadius="10" Padding="10,8"
-                                Background="Transparent" BorderThickness="1"
-                                BorderBrush="Transparent">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource AccentInkBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -693,7 +667,7 @@
                                 <Button Grid.Column="1" Style="{StaticResource SecondaryButton}"
                                         VerticalAlignment="Bottom" Click="BtnProfileBack_Click"
                                         ToolTip="{loc:T 'Önceki sayfaya dön (Esc)'}"
-                                        AutomationProperties.Name="Geri dön">
+                                        AutomationProperties.Name="{loc:T 'Geri'}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE72B;" FontFamily="{StaticResource IconFont}"
                                                    FontSize="11" VerticalAlignment="Center" Margin="0,0,7,0"/>
@@ -741,7 +715,7 @@
                                                  TextChanged="TxtProfileName_TextChanged"
                                                  LostFocus="TxtProfileName_LostFocus"
                                                  KeyDown="TxtProfileName_KeyDown"
-                                                 AutomationProperties.Name="Görünen ad"/>
+                                                 AutomationProperties.Name="{loc:T 'Görünen ad'}"/>
                                         <TextBlock Text="{loc:T 'Aynı ağdaki cihazlar ve mobil köprü bu adı görür.'}"
                                                    Style="{StaticResource MutedText}" Margin="0,7,0,0"
                                                    TextWrapping="Wrap"/>
@@ -865,85 +839,12 @@
                                     HorizontalAlignment="Center"
                                     Click="AvatarTile_Click"
                                     ToolTip="{loc:T 'Profil ve avatarlar'}"
-                                    AutomationProperties.Name="Profil ve avatarlar">
+                                    AutomationProperties.Name="{loc:T 'Profil ve avatarlar'}">
                                 <controls:AnimatedAvatar x:Name="AvatarSmall" Width="30" Height="30"/>
                             </Button>
                         </StackPanel>
                     </Grid>
                 </Border>
-
-                <!-- ─────────── profil menüsü (avatar tıklaması) ─────────── -->
-                <Popup x:Name="ProfileMenu"
-                       PlacementTarget="{Binding ElementName=AvatarTile}"
-                       Placement="Right"
-                       VerticalOffset="-186"
-                       HorizontalOffset="6"
-                       StaysOpen="False"
-                       AllowsTransparency="True"
-                       PopupAnimation="Fade">
-                    <Border CornerRadius="16" Padding="8"
-                            MinWidth="212"
-                            Background="{DynamicResource CardFaceBrush}"
-                            BorderBrush="{DynamicResource GlassBorderBrush}"
-                            BorderThickness="1"
-                            Effect="{DynamicResource CardShadow}">
-                        <StackPanel>
-                            <Grid Margin="6,6,6,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <controls:AnimatedAvatar x:Name="MenuAvatar" Width="34" Height="34"
-                                                         VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="TxtMenuName" FontSize="12.5" FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock x:Name="TxtMenuHost" FontSize="10.5"
-                                               Foreground="{DynamicResource TextMutedBrush}"
-                                               TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="4,0,4,6"/>
-
-                            <Button Style="{StaticResource ProfileMenuItem}" Tag="profile"
-                                    Click="ProfileMenu_Click"
-                                    AutomationProperties.Name="Profil ve avatarlar">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}"
-                                               FontSize="13" Width="20" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource AccentInkBrush}"/>
-                                    <TextBlock Text="{loc:T 'Profil ve avatarlar'}" FontSize="12"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <Button Style="{StaticResource ProfileMenuItem}" Tag="theme"
-                                    Click="ProfileMenu_Click"
-                                    AutomationProperties.Name="Temayı değiştir">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE790;" FontFamily="{StaticResource IconFont}"
-                                               FontSize="13" Width="20" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource AccentInkBrush}"/>
-                                    <TextBlock Text="{loc:T 'Temayı değiştir'}" FontSize="12"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-
-                            <Button Style="{StaticResource ProfileMenuItem}" Tag="settings"
-                                    Click="ProfileMenu_Click"
-                                    AutomationProperties.Name="Ayarlar">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}"
-                                               FontSize="13" Width="20" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource AccentInkBrush}"/>
-                                    <TextBlock Text="{loc:T 'Ayarlar'}" FontSize="12"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Border>
-                </Popup>
 
                 <!-- ─────────── main content ─────────── -->
                 <Grid Grid.Column="1" Margin="14,0,0,10">

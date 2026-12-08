@@ -348,7 +348,7 @@ namespace Dosyaktar
             _mobile.TransferChanged += t => Dispatcher.InvokeAsync(() => OnMobileTransfer(t));
 
             // oyun kütüphanesi
-            GamesView.SendRequested += async (_, game) => await SendGameAsync(game);
+            GamesView.SendRequested += async (_, games) => await SendGamesAsync(games);
             GamesView.InstallRequested += async (_, game) => await InstallPendingGameAsync(game);
         }
 
@@ -523,19 +523,9 @@ namespace Dosyaktar
             {
                 ProfilePreview.AvatarId = spec.Id;
                 AvatarSmall.AvatarId    = spec.Id;
-                if (MenuAvatar != null) MenuAvatar.AvatarId = spec.Id;
 
                 if (TxtProfileAvatarName != null) TxtProfileAvatarName.Text = Loc.S(spec.Name);
                 if (TxtProfilePreviewName != null) TxtProfilePreviewName.Text = name;
-                if (TxtMenuName != null) TxtMenuName.Text = name;
-                if (TxtMenuHost != null)
-                {
-                    string deviceName = _discovery.DeviceName;
-                    string machine    = Environment.MachineName;
-                    TxtMenuHost.Text  = string.Equals(deviceName, machine, StringComparison.OrdinalIgnoreCase)
-                        ? machine
-                        : deviceName + " · " + machine;
-                }
 
                 if (TxtProfileName != null && !TxtProfileName.IsKeyboardFocusWithin
                     && !string.Equals(TxtProfileName.Text, _settings.Hostname, StringComparison.Ordinal))
@@ -560,38 +550,16 @@ namespace Dosyaktar
 
         private void AvatarTile_Click(object sender, RoutedEventArgs e)
         {
-            // Profil sayfası yerine küçük bir menü: düzenleme, tema ve ayarlar
-            // tek tıkla; sayfa değiştirmeden.
-            SyncProfileUi();
+            // Alt köşedeki avatar, kişiselleştirme sayfasının kapısıdır:
+            // tek tıkla avatar galerisi açılır ve odak seçili avatarın üstünde olur.
+            ShowPage("profile");
 
-            if (ProfileMenu != null)
-                ProfileMenu.IsOpen = !ProfileMenu.IsOpen;
-        }
+            var current = _avatarTiles.FirstOrDefault(t =>
+                string.Equals(t.Spec.Id, _settings.AvatarId, StringComparison.Ordinal));
 
-        private void ProfileMenu_Click(object sender, RoutedEventArgs e)
-        {
-            if (ProfileMenu != null) ProfileMenu.IsOpen = false;
-            if ((sender as FrameworkElement)?.Tag is not string action) return;
-
-            switch (action)
-            {
-                case "profile":
-                    ShowPage("profile");
-                    Dispatcher.BeginInvoke(new Action(() => TxtProfileName?.Focus()),
-                        DispatcherPriority.Input);
-                    break;
-
-                case "theme":
-                    BtnThemeCycle_Click(sender, e);
-                    SetStatus(Loc.S("Tema değişti"), "ok");
-                    break;
-
-                case "settings":
-                    ShowPage("settings");
-                    RbSettings.IsChecked = true;
-                    RbSettings.Focus();
-                    break;
-            }
+            if (current.Tile != null)
+                Dispatcher.BeginInvoke(new Action(() => current.Tile.Focus()),
+                    DispatcherPriority.Input);
         }
 
         private void BtnProfileBack_Click(object sender, RoutedEventArgs e) => ReturnFromProfile();
@@ -1229,7 +1197,10 @@ namespace Dosyaktar
 
                     if (result.Success)
                     {
-                        AppendedReceived(dir, result.SavedPaths);
+                        // Meta, dosyalar kapandıktan hemen sonra okunur: bir sonraki
+                        // paket aynı kök game.json'ı ezmeden önce yakalanmalı.
+                        var meta = GameTransferService.ReadMeta(dir);
+                        AppendedReceived(dir, result.SavedPaths, meta);
                     }
                     else if (!_closing && _receiving)
                     {
@@ -1249,7 +1220,8 @@ namespace Dosyaktar
             }
         }
 
-        private void AppendedReceived(string dir, IReadOnlyList<string>? saved = null)
+        private void AppendedReceived(string dir, IReadOnlyList<string>? saved = null,
+                                      GameTransferMeta? meta = null)
         {
             string peer = _connectedTargetName;
 
@@ -1257,8 +1229,7 @@ namespace Dosyaktar
             {
                 // Gelen paket bir oyun mu? Kurma kararı kullanıcıya bırakılır:
                 // dosyalar indirme klasöründe kalır, oyunlar sekmesinde "Kur" bekler.
-                var meta = GameTransferService.ReadMeta(dir);
-
+                // Meta burada yeniden okunmaz: sıradaki paket kök dosyayı ezebilir.
                 if (meta != null)
                 {
                     var pending = new PendingGame
@@ -1268,6 +1239,7 @@ namespace Dosyaktar
                         AppId      = meta.AppId,
                         Dir        = dir,
                         InstallDir = meta.InstallDir,
+                        MetaJson   = GameTransferService.SerializeMeta(meta),
                         Bytes      = meta.TotalBytes,
                         Peer       = peer,
                         When       = DateTime.Now
@@ -1999,6 +1971,7 @@ namespace Dosyaktar
             }
 
             try { _sender.Cancel(); } catch { }
+            _sendQueueCancelRequested = true;
             SetStatus(Loc.S("İptal isteği gönderildi…"), "warn");
         }
 
@@ -2012,8 +1985,19 @@ namespace Dosyaktar
             RbGames.IsChecked = true;
         }
 
-        private async Task SendGameAsync(GameEntry game)
+        private enum SendOutcome { Success, Failed, Cancelled, Connection }
+
+        private bool _sendQueueCancelRequested;
+
+        /// <summary>
+        /// Seçilen oyunları sırayla gönderir. Her oyun kendi bağlantısını kurar;
+        /// alıcı paketi bitirince dinleyicisini yeniden açar. Bağlantı koparsa
+        /// kuyruk durur, tek oyunluk hata ise sonraki oyunla devam eder.
+        /// </summary>
+        private async Task SendGamesAsync(IReadOnlyList<GameEntry> games)
         {
+            if (games.Count == 0) return;
+
             if (!_isConnectedSession)
             {
                 SetStatus(Loc.S("Oyun göndermek için önce bir cihaza bağlan"), "warn");
@@ -2027,12 +2011,89 @@ namespace Dosyaktar
             }
 
             _senderBusy = true;
+            _sendQueueCancelRequested = false;
             BtnCancelTransfer.IsEnabled = true;
             GamesView.SetSending(true);
 
+            int sent = 0;
+            int failed = 0;
+            bool cancelled = false;
+            bool connectionLost = false;
+
+            try
+            {
+                for (int i = 0; i < games.Count; i++)
+                {
+                    if (_sendQueueCancelRequested || _closing)
+                    {
+                        cancelled = true;
+                        break;
+                    }
+
+                    // Alıcı paketi bitirip dinleyicisini yeniden kurar; aradaki
+                    // boşlukta bağlantı reddedilmesin diye kısa bir nefes.
+                    if (i > 0) await Task.Delay(400);
+                    if (_sendQueueCancelRequested)
+                    {
+                        cancelled = true;
+                        break;
+                    }
+
+                    var outcome = await SendOneGameAsync(games[i], i + 1, games.Count);
+
+                    if (outcome == SendOutcome.Success)
+                    {
+                        sent++;
+                        continue;
+                    }
+
+                    if (outcome == SendOutcome.Cancelled)
+                    {
+                        cancelled = true;
+                        break;
+                    }
+
+                    if (outcome == SendOutcome.Connection)
+                    {
+                        connectionLost = true;
+                        break;
+                    }
+
+                    failed++;
+                }
+            }
+            finally
+            {
+                _senderBusy = false;
+                _sendQueueCancelRequested = false;
+                BtnCancelTransfer.IsEnabled = false;
+                GamesView.SetSending(false);
+            }
+
+            if (games.Count <= 1) return;
+
+            if (cancelled)
+                SetStatus(Loc.F("{0}/{1} oyun gönderildi — iptal edildi", sent, games.Count), "warn");
+            else if (connectionLost)
+                SetStatus(Loc.F("{0}/{1} oyun gönderildi — bağlantı koptu", sent, games.Count), "warn");
+            else if (failed == 0)
+                SetStatus(Loc.F("{0} oyun gönderildi", sent), "ok");
+            else
+                SetStatus(Loc.F("{0} oyun gönderildi · {1} gönderilemedi", sent, failed), "warn");
+        }
+
+        private async Task<SendOutcome> SendOneGameAsync(GameEntry game, int index, int total)
+        {
+            bool multi = total > 1;
+
+            if (multi)
+                SetStatus(Loc.F("{0}/{1} · {2} hazırlanıyor…", index, total, game.Name), "accent");
+
             AnnounceSendCeremony(game.Name, "game", game.SizeBytes);
 
-            BeginTransferCard(game.Name, _connectedTargetName + " · oyun");
+            BeginTransferCard(game.Name, multi
+                ? Loc.F("{0} · oyun {1}/{2}", _connectedTargetName, index, total)
+                : _connectedTargetName + " · oyun");
             SetStatus(Loc.S("Oyun hazırlanıyor…"), "accent");
             AppendLog(Loc.F("{0} gönderiliyor ({1})…", game.Name, game.ProviderName));
 
@@ -2046,16 +2107,13 @@ namespace Dosyaktar
             {
                 result = TransferResult.FromException(ex);
             }
-            finally
-            {
-                _senderBusy = false;
-                BtnCancelTransfer.IsEnabled = false;
-                GamesView.SetSending(false);
-            }
 
             if (result.Success)
             {
-                CompleteTransferCard(true, Loc.S("Oyun gönderildi"));
+                CompleteTransferCard(true, multi
+                    ? Loc.F("Oyun gönderildi ({0}/{1})", index, total)
+                    : Loc.S("Oyun gönderildi"));
+
                 AddHistory(new HistoryEntry
                 {
                     Title     = game.Name,
@@ -2068,15 +2126,19 @@ namespace Dosyaktar
                     Success   = true,
                     When      = DateTime.Now
                 });
-                SetStatus(Loc.S("Oyun gönderildi"), "ok");
-                return;
+
+                SetStatus(multi
+                    ? Loc.F("{0}/{1} · {2} gönderildi", index, total, game.Name)
+                    : Loc.S("Oyun gönderildi"), "ok");
+                AppendLog(Loc.F("{0} gönderildi.", game.Name), "ok");
+                return SendOutcome.Success;
             }
 
-            if (result.Message.Contains("iptal", StringComparison.OrdinalIgnoreCase))
+            if (result.Outcome == TransferOutcome.Cancelled)
             {
                 CompleteTransferCard(false, Loc.S("İptal edildi"));
                 SetStatus(Loc.S("Oyun gönderimi iptal edildi"), "warn");
-                return;
+                return SendOutcome.Cancelled;
             }
 
             bool connectionFailure = IsConnectionFailure(result);
@@ -2101,7 +2163,12 @@ namespace Dosyaktar
             AppendLog(result.Message, "err");
 
             if (connectionFailure)
+            {
                 ShowConnectionGuidance(result.Message);
+                return SendOutcome.Connection;
+            }
+
+            return SendOutcome.Failed;
         }
 
         private static bool IsConnectionFailure(TransferResult result) =>
@@ -2120,7 +2187,7 @@ namespace Dosyaktar
             // Modal kapanırken fare bırakması alttaki oyun kartına "tıklama"
             // olarak geçebiliyor: liste kapalıyken Tamam'a basılır, sonra seçim
             // geri yüklenir. Kullanıcı hiçbir şey kaybetmez.
-            var selected = GamesView.SelectedGame;
+            var selected = GamesView.SelectedGames;
             GamesView.IsHitTestVisible = false;
             try
             {
@@ -2132,7 +2199,7 @@ namespace Dosyaktar
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     GamesView.IsHitTestVisible = true;
-                    if (selected != null) GamesView.SelectedGame = selected;
+                    GamesView.SelectGames(selected);
                 }), DispatcherPriority.Background);
             }
         }
@@ -2788,11 +2855,11 @@ namespace Dosyaktar
 
             try
             {
-                var result = await Task.Run(() => GameTransferService.Install(game.Dir, keepMetaOnFailure: true));
+                var result = await Task.Run(() => GameTransferService.Install(game.Dir, game.MetaJson, keepMetaOnFailure: true));
 
                 if (result.Registered)
                 {
-                    ReceivedGameService.Remove(game.Dir);
+                    ReceivedGameService.Remove(game.StagingPath);
                     GamesView.RefreshIncoming();
 
                     AddHistory(new HistoryEntry

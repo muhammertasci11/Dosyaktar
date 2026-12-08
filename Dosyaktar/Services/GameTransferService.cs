@@ -153,14 +153,27 @@ namespace Dosyaktar.Services
             }
         }
 
+        /// <summary>Gelen paketin metasını kalıcı kayda taşımak için metne çevirir.</summary>
+        public static string SerializeMeta(GameTransferMeta meta)
+            => JsonSerializer.Serialize(meta);
+
         /// <summary>
         /// Gelen oyun paketini platforma kurar. <paramref name="keepMetaOnFailure"/>
         /// true iken başarısız kurulum paketi tanınır bırakır: kullanıcı "Kur"a
         /// yeniden basabilir.
         /// </summary>
         public static GameInstallResult Install(string receivedDir, bool keepMetaOnFailure = false)
+            => Install(receivedDir, null, keepMetaOnFailure);
+
+        /// <summary>
+        /// Gelen oyun paketini platforma kurar. <paramref name="metaJson"/>, paket
+        /// alındığı anda yakalanan metadır: aynı indirme klasörüne sırayla gelen
+        /// oyunlarda kök game.json sonraki paketle ezilse bile kurulum doğru
+        /// oyunu tanır.
+        /// </summary>
+        public static GameInstallResult Install(string receivedDir, string? metaJson, bool keepMetaOnFailure = false)
         {
-            var meta = ReadMeta(receivedDir);
+            var meta = ParseMeta(metaJson) ?? ReadMeta(receivedDir);
 
             if (meta == null)
             {
@@ -171,7 +184,7 @@ namespace Dosyaktar.Services
             string staging = Path.Combine(receivedDir, meta.InstallDir);
             if (!Directory.Exists(staging))
             {
-                if (!keepMetaOnFailure) CleanupMeta(receivedDir);
+                if (!keepMetaOnFailure) CleanupMeta(receivedDir, meta);
                 return new GameInstallResult(false,
                     Loc.S("Oyun klasörü beklenen yerde değil; dosyalar indirme klasöründe kaldı."));
             }
@@ -186,16 +199,30 @@ namespace Dosyaktar.Services
                 };
 
                 if (result.Registered || !keepMetaOnFailure)
-                    CleanupMeta(receivedDir);
+                    CleanupMeta(receivedDir, meta);
 
                 return result;
             }
             catch (Exception ex)
             {
-                if (!keepMetaOnFailure) CleanupMeta(receivedDir);
+                if (!keepMetaOnFailure) CleanupMeta(receivedDir, meta);
 
                 return new GameInstallResult(false,
                     Loc.F("{0} taşınamadı: {1}. Dosyalar: {2}", meta.Name, ex.Message, staging));
+            }
+        }
+
+        private static GameTransferMeta? ParseMeta(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return null;
+
+            try
+            {
+                return JsonSerializer.Deserialize<GameTransferMeta>(json);
+            }
+            catch
+            {
+                return null;
             }
         }
 
@@ -382,8 +409,19 @@ namespace Dosyaktar.Services
         }
 
         // ── yardımcılar ───────────────────────────────────────────────────
-        private static void CleanupMeta(string receivedDir)
+        private static void CleanupMeta(string receivedDir, GameTransferMeta? meta = null)
         {
+            // Aynı indirme klasörüne sırayla gelen oyunlarda kök game.json
+            // sonraki pakete ait olabilir; başka oyunun metasını silme.
+            if (meta != null)
+            {
+                var current = ReadMeta(receivedDir);
+                if (current != null
+                    && !(string.Equals(current.Name, meta.Name, StringComparison.Ordinal)
+                         && string.Equals(current.InstallDir, meta.InstallDir, StringComparison.OrdinalIgnoreCase)))
+                    return;
+            }
+
             try
             {
                 string dir = Path.Combine(receivedDir, "__dosyaktar");

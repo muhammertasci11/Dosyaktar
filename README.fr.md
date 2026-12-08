@@ -7,7 +7,7 @@
 **Fichiers, dossiers et jeux installés sur votre réseau local. Sans Internet, sans compte, sans publicité.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.1/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jus
 ## Téléchargement
 
 - **Fichier** — `Dosyaktar.exe`
-- **Version** — 2.5.0
+- **Version** — 2.5.1
 - **Taille** — 77.4 MB (77,366,325 bytes)
 - **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **Système** — Windows 10 / 11 (x64)
 
-**[Télécharger Dosyaktar v2.5.0](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
+**[Télécharger Dosyaktar v2.5.1](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.1/Dosyaktar.exe)**
 
 > Les deux ordinateurs doivent utiliser la même version. Au premier lancement, l'application demande une fois les droits administrateur pour ajouter la règle de pare-feu Windows des ports LAN.
 
@@ -48,7 +48,7 @@ Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jus
 
 ## En action
 
-<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 6 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.1" width="100%" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 6 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
 
 <sub>Enregistré avec deux fenêtres Dosyaktar sur une même machine : choisir l’appareil, envoyer, accepter, terminé.</sub>
 

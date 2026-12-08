@@ -28,8 +28,8 @@ namespace Dosyaktar.Views
         private bool _sending;
         private int _filteredCount;
 
-        /// <summary>Gönder butonuna basıldığında seçili oyunu taşır.</summary>
-        public event EventHandler<GameEntry>? SendRequested;
+        /// <summary>Gönder butonuna basıldığında seçili oyunları taşır.</summary>
+        public event EventHandler<IReadOnlyList<GameEntry>>? SendRequested;
 
         /// <summary>Gelen oyun kartındaki "Kur" düğmesi; kurulumu MainWindow yürütür.</summary>
         public event EventHandler<PendingGame>? InstallRequested;
@@ -43,7 +43,8 @@ namespace Dosyaktar.Views
             Loc.LanguageChanged += (_, _) => Dispatcher.InvokeAsync(() =>
             {
                 UpdateSummary();
-                if (!_sending) BtnSendGame.Content = Loc.S("Gönder");
+                UpdateSendEnabled();
+                UpdateDetailForSelection();
             });
 
             TxtSummary.Text = "—";
@@ -52,7 +53,7 @@ namespace Dosyaktar.Views
             TxtSizeProgress.Visibility = Visibility.Collapsed;
 
             _ready = true;
-            ShowDetail(null);
+            UpdateDetailForSelection();
             RefreshIncoming();
         }
 
@@ -98,18 +99,23 @@ namespace Dosyaktar.Views
         public void ShowSendFailure(string message) => ShowWarn(message);
 
         /// <summary>
-        /// Seçili oyun. Modal kapanırken fare bırakması alttaki karta geçerse
+        /// Seçili oyunlar. Modal kapanırken fare bırakması alttaki karta geçerse
         /// seçim bununla geri yüklenir.
         /// </summary>
-        public GameEntry? SelectedGame
+        public IReadOnlyList<GameEntry> SelectedGames =>
+            GameList.SelectedItems.Cast<GameEntry>().ToList();
+
+        /// <summary>Verilen oyunları seçer; listede olmayanlar sessizce atlanır.</summary>
+        public void SelectGames(IEnumerable<GameEntry> games)
         {
-            get => GameList.SelectedItem as GameEntry;
-            set
-            {
-                if (value == null || ReferenceEquals(GameList.SelectedItem, value)) return;
-                GameList.SelectedItem = value;
-                GameList.ScrollIntoView(value);
-            }
+            var wanted = new HashSet<GameEntry>(games);
+            GameList.SelectedItems.Clear();
+
+            foreach (var game in GameList.Items.Cast<GameEntry>().Where(wanted.Contains))
+                GameList.SelectedItems.Add(game);
+
+            if (GameList.SelectedItems.Count > 0)
+                GameList.ScrollIntoView(GameList.SelectedItems[0]);
         }
 
         /// <summary>Arama kutusuna odaklanır (Ctrl+F).</summary>
@@ -307,14 +313,13 @@ namespace Dosyaktar.Views
             var filtered = queryable.ToList();
             _filteredCount = filtered.Count;
 
-            var previous = keepSelection ? GameList.SelectedItem as GameEntry : null;
+            var previous = keepSelection ? SelectedGames : Array.Empty<GameEntry>();
             GameList.ItemsSource = filtered;
 
-            if (previous != null && filtered.Contains(previous))
-                GameList.SelectedItem = previous;
-            else
-                ShowDetail(null);
+            foreach (var game in filtered.Where(previous.Contains))
+                GameList.SelectedItems.Add(game);
 
+            UpdateDetailForSelection();
             UpdateSummary();
             UpdateViewState();
         }
@@ -391,12 +396,15 @@ namespace Dosyaktar.Views
         //  Detay paneli
         // ═════════════════════════════════════════════════════════════════
 
-        private void ShowDetail(GameEntry? game)
+        private void UpdateDetailForSelection()
         {
             if (!_ready) return;
 
-            if (game == null)
+            var selected = SelectedGames;
+
+            if (selected.Count == 0)
             {
+                DetailMulti.Visibility = Visibility.Collapsed;
                 DetailEmpty.Visibility = Visibility.Visible;
                 DetailFilled.Visibility = Visibility.Collapsed;
                 DetailFilled.DataContext = null;
@@ -405,8 +413,22 @@ namespace Dosyaktar.Views
                 return;
             }
 
+            if (selected.Count > 1)
+            {
+                ShowMultiDetail(selected);
+                UpdateSendEnabled();
+                return;
+            }
+
+            ShowSingleDetail(selected[0]);
+            UpdateSendEnabled();
+        }
+
+        private void ShowSingleDetail(GameEntry game)
+        {
             game.LoadCover();
 
+            DetailMulti.Visibility = Visibility.Collapsed;
             DetailFilled.DataContext = game;
             DetailEmpty.Visibility = Visibility.Collapsed;
             DetailFilled.Visibility = Visibility.Visible;
@@ -430,14 +452,53 @@ namespace Dosyaktar.Views
 
             BtnLaunchGame.IsEnabled = true;
             BtnOpenGameFolder.IsEnabled = Directory.Exists(game.InstallPath);
+        }
 
-            UpdateSendEnabled();
+        private void ShowMultiDetail(IReadOnlyList<GameEntry> games)
+        {
+            DetailEmpty.Visibility = Visibility.Collapsed;
+            DetailFilled.Visibility = Visibility.Collapsed;
+            DetailFilled.DataContext = null;
+            DetailProviderDot.Visibility = Visibility.Collapsed;
+            DetailMulti.Visibility = Visibility.Visible;
+
+            TxtMultiCount.Text = games.Count.ToString(Loc.Culture);
+
+            int providers = games.Select(g => g.ProviderId).Distinct().Count();
+            long total = games.Sum(g => g.SizeBytes);
+            string size = FileTransferService.FormatSize(total);
+
+            // Tek sağlayıcıdaysa sayı yerine adı yazılır: "1 sağlayıcı" değil "Klasör".
+            if (providers == 1)
+                TxtMultiSummary.Text = total > 0
+                    ? $"{games[0].ProviderName} · {size}"
+                    : games[0].ProviderName;
+            else
+                TxtMultiSummary.Text = total > 0
+                    ? Loc.F("{0} sağlayıcı · {1}", providers, size)
+                    : Loc.F("{0} sağlayıcı", providers);
+
+            const int maxRows = 6;
+            MultiGameList.ItemsSource = games.Take(maxRows).ToList();
+
+            int extra = games.Count - maxRows;
+            TxtMultiMore.Visibility = extra > 0 ? Visibility.Visible : Visibility.Collapsed;
+            TxtMultiMore.Text = extra > 0 ? Loc.F("… +{0} oyun daha", extra) : "";
         }
 
         private void UpdateSendEnabled()
         {
-            BtnSendGame.IsEnabled = _ready && _canSend && !_sending && GameList.SelectedItem is GameEntry;
+            int count = GameList.SelectedItems.Count;
+            bool canSend = _ready && _canSend && !_sending && count > 0;
+
+            BtnSendGame.IsEnabled = canSend;
+            BtnSendMulti.IsEnabled = canSend;
+
             BtnSendGame.Content = _sending ? Loc.S("Gönderiliyor…") : Loc.S("Gönder");
+
+            TxtSendMultiLabel.Text = _sending
+                ? Loc.S("Gönderiliyor…")
+                : (count > 0 ? Loc.F("{0} oyunu gönder", count) : Loc.S("Seçilenleri gönder"));
         }
 
         private void ShowWarn(string message)
@@ -512,11 +573,37 @@ namespace Dosyaktar.Views
         }
 
         private void GameList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-            => ShowDetail(GameList.SelectedItem as GameEntry);
+            => UpdateDetailForSelection();
 
-        private void BtnSendGame_Click(object sender, RoutedEventArgs e)
+        private void BtnSendGame_Click(object sender, RoutedEventArgs e) => RequestSend();
+
+        private void BtnSendMulti_Click(object sender, RoutedEventArgs e) => RequestSend();
+
+        private void BtnClearSelection_Click(object sender, RoutedEventArgs e)
         {
-            if (GameList.SelectedItem is not GameEntry game) return;
+            GameList.UnselectAll();
+
+            // Odak listede kalır: ilk kart halkayla işaretlenir, böylece
+            // seçim temizlense de klavye kullanıcısı nerede olduğunu görür.
+            if (GameList.Items.Count == 0)
+            {
+                TxtSearch.Focus();
+                return;
+            }
+
+            GameList.ScrollIntoView(GameList.Items[0]);
+            GameList.UpdateLayout();
+
+            if (GameList.ItemContainerGenerator.ContainerFromIndex(0) is ListBoxItem first)
+                first.Focus();
+            else
+                GameList.Focus();
+        }
+
+        private void RequestSend()
+        {
+            var games = SelectedGames;
+            if (games.Count == 0) return;
 
             if (!_canSend)
             {
@@ -525,7 +612,7 @@ namespace Dosyaktar.Views
             }
 
             TxtWarn.Visibility = Visibility.Collapsed;
-            SendRequested?.Invoke(this, game);
+            SendRequested?.Invoke(this, games);
         }
 
         private void BtnInstallPending_Click(object sender, RoutedEventArgs e)
@@ -536,16 +623,18 @@ namespace Dosyaktar.Views
 
         private void BtnLaunchGame_Click(object sender, RoutedEventArgs e)
         {
-            if (GameList.SelectedItem is not GameEntry game) return;
+            var selected = SelectedGames;
+            if (selected.Count != 1) return;
 
-            if (!GameLauncher.Launch(game, out string? error))
+            if (!GameLauncher.Launch(selected[0], out string? error))
                 ShowWarn(error ?? Loc.S("Oyun başlatılamadı."));
         }
 
         private void BtnOpenGameFolder_Click(object sender, RoutedEventArgs e)
         {
-            if (GameList.SelectedItem is GameEntry game)
-                GameLauncher.OpenFolder(game);
+            var selected = SelectedGames;
+            if (selected.Count == 1)
+                GameLauncher.OpenFolder(selected[0]);
         }
     }
 }
