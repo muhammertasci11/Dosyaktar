@@ -48,7 +48,7 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 
 ## Çalışırken
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 6 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 6 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
 
 <sub>Tek makinede iki Dosyaktar penceresinden kaydedildi: cihazı seç, gönder, kabul et, bitti.</sub>
 

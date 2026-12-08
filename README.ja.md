@@ -48,7 +48,7 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 
 ## 動作の様子
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="1 台の PC で Dosyaktar を 2 つ起動した様子: 近くのデバイスが表示され、6 GB のファイルを送信し、相手側が 6 桁の PIN を承認すると、進行状況バーが伸びてステータスバーに“Transfer complete”と表示されます。" />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="1 台の PC で Dosyaktar を 2 つ起動した様子: 近くのデバイスが表示され、6 GB のファイルを送信し、相手側が 6 桁の PIN を承認すると、進行状況バーが伸びてステータスバーに“Transfer complete”と表示されます。" />
 
 <sub>1 台の PC で Dosyaktar を 2 つ起動して録画: デバイスを選び、送信し、相手が承認すれば完了です。</sub>
 

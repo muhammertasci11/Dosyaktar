@@ -48,7 +48,7 @@ Flash mode splits files into 8 MB chunks and carries them over **up to 32 parall
 
 ## In action
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 6 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 6 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
 
 <sub>Recorded from two Dosyaktar windows on one machine: pick the device, send, accept, done.</sub>
 

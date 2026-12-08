@@ -48,7 +48,7 @@ Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jus
 
 ## En action
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 6 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 6 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
 
 <sub>Enregistré avec deux fenêtres Dosyaktar sur une même machine : choisir l’appareil, envoyer, accepter, terminé.</sub>
 

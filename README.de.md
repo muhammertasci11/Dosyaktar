@@ -48,7 +48,7 @@ Der Flash-Modus teilt Dateien in 8-MB-Blöcke und überträgt sie über **bis zu
 
 ## In Aktion
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Zwei Dosyaktar-Fenster auf einem Rechner: ein Gerät in der Nähe erscheint, eine 6-GB-Datei wird gesendet, die Gegenseite bestätigt die 6-stellige PIN, der Fortschrittsbalken füllt sich und die Statusleiste zeigt „Transfer complete“." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="Zwei Dosyaktar-Fenster auf einem Rechner: ein Gerät in der Nähe erscheint, eine 6-GB-Datei wird gesendet, die Gegenseite bestätigt die 6-stellige PIN, der Fortschrittsbalken füllt sich und die Statusleiste zeigt „Transfer complete“." />
 
 <sub>Aufgenommen mit zwei Dosyaktar-Fenstern auf einem Rechner: Gerät wählen, senden, annehmen, fertig.</sub>
 

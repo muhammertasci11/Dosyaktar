@@ -48,7 +48,7 @@ El modo flash divide los archivos en bloques de 8 MB y los transporta por **hast
 
 ## En acción
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Dos ventanas de Dosyaktar en un equipo: aparece un dispositivo cercano, se envía un archivo de 6 GB, el otro lado acepta el PIN de 6 dígitos, la barra de progreso se llena y la barra de estado muestra «Transfer complete»." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.0" width="100%" alt="Dos ventanas de Dosyaktar en un equipo: aparece un dispositivo cercano, se envía un archivo de 6 GB, el otro lado acepta el PIN de 6 dígitos, la barra de progreso se llena y la barra de estado muestra «Transfer complete»." />
 
 <sub>Grabado con dos ventanas de Dosyaktar en un mismo equipo: elige el dispositivo, envía, acepta, listo.</sub>
 
