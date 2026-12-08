@@ -7,7 +7,7 @@
 **Dateien, Ordner und installierte Spiele im lokalen Netz. Kein Internet, kein Konto, keine Werbung.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Der Flash-Modus teilt Dateien in 8-MB-Blöcke und überträgt sie über **bis zu
 ## Download
 
 - **Datei** — `Dosyaktar.exe`
-- **Version** — 2.4.0
-- **Größe** — 77.3 MB (77,299,900 bytes)
-- **SHA-256** — `7F3D7AF3811DDEB7D579FA766728E241D42543A235FEC79F46DECDF16747798C`
+- **Version** — 2.5.0
+- **Größe** — 77.4 MB (77,365,866 bytes)
+- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
 - **System** — Windows 10 / 11 (x64)
 
-**[Dosyaktar v2.4.0 herunterladen](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)**
+**[Dosyaktar v2.5.0 herunterladen](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
 
 > Auf beiden Rechnern muss dieselbe Version laufen. Beim ersten Start fragt die App einmalig Administratorrechte ab, um die Windows-Firewall-Regel für die LAN-Ports anzulegen.
 
@@ -64,6 +64,9 @@ Der Flash-Modus teilt Dateien in 8-MB-Blöcke und überträgt sie über **bis zu
 |---|---|
 | **Flash-Übertragung** — 8-MB-Blöcke über bis zu 32 parallele TCP-Kanäle (standardmäßig 8) | große Dateien lasten die Leitung aus, nicht einen Socket |
 | **Spiele übertragen** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | durchsucht installierte Bibliotheken und trägt das Spiel am Ziel-PC ein |
+| **Spiele mit einem Klick installieren** — empfangene Spiele warten in der Bibliothek | bei Steam/Epic registrieren oder als Ordner behalten, kein erneuter Download |
+| **Übertragungsverlauf** — nach Gesendet, Empfangen oder Spielen filtern | nach Spiel, Gerät oder Ordner suchen; Cover und Dateityp-Symbole |
+| **Avatare** — jeder PC wählt einen | Peers sehen ihn bei der Erkennung; beim Senden läuft auf beiden Bildschirmen dieselbe Flugzeug-Animation |
 | **PIN-Kopplung** — 6-stelliger Code | kein Konto, keine E-Mail, kein Umweg über die Cloud |
 | **Mobil-Brücke** — eingebetteter HTTP-Server | senden und empfangen im Handy-Browser, nichts zu installieren |
 | **Sechs Sprachen** — TR, EN, DE, FR, ES, JA | wechselt sofort, ohne Neustart |

@@ -7,7 +7,7 @@
 **Files, folders and installed games over your local network. No internet, no account, no ads.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Flash mode splits files into 8 MB chunks and carries them over **up to 32 parall
 ## Download
 
 - **File** — `Dosyaktar.exe`
-- **Version** — 2.4.0
-- **Size** — 77.3 MB (77,299,900 bytes)
-- **SHA-256** — `7F3D7AF3811DDEB7D579FA766728E241D42543A235FEC79F46DECDF16747798C`
+- **Version** — 2.5.0
+- **Size** — 77.4 MB (77,365,866 bytes)
+- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
 - **System** — Windows 10 / 11 (x64)
 
-**[Download Dosyaktar v2.4.0](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)**
+**[Download Dosyaktar v2.5.0](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
 
 > Both computers must run the same version. On first start the app asks for administrator rights once, to add the Windows Firewall rule for the LAN ports.
 
@@ -64,6 +64,9 @@ Flash mode splits files into 8 MB chunks and carries them over **up to 32 parall
 |---|---|
 | **Flash transfer** — 8 MB chunks over up to 32 parallel TCP channels (8 by default) | large files saturate the link instead of one socket |
 | **Game transfer** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | scans installed libraries and registers the game on the target PC |
+| **One-click game install** — received games wait in the library | register to Steam/Epic or keep as a folder, no re-download |
+| **Transfer history** — filter by sent, received or games | search by game, device or folder; covers and file-type icons |
+| **Avatars** — each PC picks one | peers see it in discovery, and a send plays the same plane animation on both screens |
 | **PIN pairing** — 6-digit code | no account, no e-mail, no cloud round trip |
 | **Mobile bridge** — embedded HTTP server | send and receive from a phone browser, nothing to install |
 | **Six languages** — TR, EN, DE, FR, ES, JA | switches instantly, no restart |

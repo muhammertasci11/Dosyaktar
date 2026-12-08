@@ -50,7 +50,16 @@ namespace Dosyaktar.Services
     public enum TransferOutcome { None, Cancelled, Connection }
 
     // ─── Protokol Modları ─────────────────────────────────────────────────────
-    internal enum TransferMode { Files = 0, Folder = 1, Flash = 2 }
+    //  3/4: toplam boyut başlıkta taşınır — alıcı oyunun tamamını yüzde olarak
+    //  gösterir (parça değil). Eski 0/1 modları yalnızca geriye dönük okunur.
+    internal enum TransferMode
+    {
+        Files          = 0,
+        Folder         = 1,
+        Flash          = 2,
+        FilesWithTotal = 3,
+        FolderWithTotal = 4
+    }
 
     /// <summary>
     /// TCP tabanlı çoklu dosya / klasör transferi.
@@ -240,13 +249,7 @@ namespace Dosyaktar.Services
                 var flash = new FlashTransferService(token);
                 flash.StatusChanged += (s, msg) => OnStatus(msg);
                 flash.Error += (s, msg) => OnError(msg);
-                flash.ProgressChanged += (s, p) => 
-                {
-                    OnProgress(new TransferProgress(
-                        p.TotalBytesReceived, totalBytes, p.SpeedMBps, p.RemainingTime, 
-                        Loc.S("Flash Modu Çoklu Aktarım"), 1, entries.Count));
-                    FlashProgressChanged?.Invoke(this, p);
-                };
+                flash.ProgressChanged += (s, p) => FlashProgressChanged?.Invoke(this, p);
                 
                 return await flash.SendFlashAsync(entries, receiverIP, port, settings.FlashConnections);
             }
@@ -263,8 +266,13 @@ namespace Dosyaktar.Services
                 using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
 
                 // ── Protokol başlığı ──
-                writer.Write((int)mode);        // mod
+                //  Toplam boyut en baştan bildirilir: alıcı da gönderen de aynı
+                //  yüzdeyi gösterir, dosya başına yüzde yanılsaması olmaz.
+                writer.Write((int)(mode == TransferMode.Folder
+                    ? TransferMode.FolderWithTotal
+                    : TransferMode.FilesWithTotal));
                 writer.Write(entries.Count);    // dosya sayısı
+                writer.Write(totalBytes);       // toplam bayt
                 writer.Flush();
 
                 long globalSent = 0;
@@ -409,28 +417,26 @@ namespace Dosyaktar.Services
                 using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
                 using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
 
-                var mode      = (TransferMode)reader.ReadInt32();
-                
-                if (mode == TransferMode.Flash)
+                var wireMode = (TransferMode)reader.ReadInt32();
+
+                if (wireMode == TransferMode.Flash)
                 {
                     var flash = new FlashTransferService(token);
                     flash.StatusChanged += (s, msg) => OnStatus(msg);
                     flash.Error += (s, msg) => OnError(msg);
-                    flash.ProgressChanged += (s, p) => 
-                    {
-                        OnProgress(new TransferProgress(
-                            p.TotalBytesReceived, p.TotalBytes, p.SpeedMBps, p.RemainingTime, 
-                            Loc.S("Flash Modu Çoklu Aktarım"), 1, 1));
-                        FlashProgressChanged?.Invoke(this, p);
-                    };
+                    flash.ProgressChanged += (s, p) => FlashProgressChanged?.Invoke(this, p);
                     return await flash.ReceiveFlashAsync(client, reader, writer, saveDirectory);
                 }
 
+                bool hasTotal = wireMode is TransferMode.FilesWithTotal or TransferMode.FolderWithTotal;
+                var mode = wireMode is TransferMode.Folder or TransferMode.FolderWithTotal
+                    ? TransferMode.Folder
+                    : TransferMode.Files;
+
                 int fileCount = reader.ReadInt32();
 
-                OnStatus(Loc.F("{0} dosya alınacak (mod: {1})...", fileCount, mode));
-
-                long totalBytes = 0; // Bilinmiyor — toplam sonradan hesaplanır
+                // Yeni başlıkta toplam bayt hazır; eski gönderende dosya başlarından birikir.
+                long totalBytes = hasTotal ? reader.ReadInt64() : 0;
                 long totalRecv  = 0;
                 var savedPaths  = new List<string>();
                 var speedQueue = new Queue<(long bytes, DateTime time)>();
@@ -445,7 +451,7 @@ namespace Dosyaktar.Services
                     byte[] relBytes   = reader.ReadBytes(relLen);
                     string relPath    = Encoding.UTF8.GetString(relBytes);
                     long   fileSize   = reader.ReadInt64();
-                    totalBytes       += fileSize;
+                    if (!hasTotal) totalBytes += fileSize;
 
                     // Hedef yol belirle
                     string savePath;
@@ -500,7 +506,9 @@ namespace Dosyaktar.Services
                             long dBytes = totalRecv - oldest.bytes;
                             
                             double speedMBps = delta.TotalSeconds > 0 ? (dBytes / delta.TotalSeconds) / 1048576.0 : 0;
-                            long remaining   = fileSize - received;
+                            long remaining   = hasTotal
+                                ? Math.Max(0, totalBytes - totalRecv)
+                                : fileSize - received;
                             double seconds = speedMBps > 0 ? remaining / (speedMBps * 1048576.0) : double.MaxValue;
                             
                             var remTime = seconds > TimeSpan.MaxValue.TotalSeconds 

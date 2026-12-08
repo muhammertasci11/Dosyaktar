@@ -3575,5 +3575,173 @@
     "fr": "1 appareil sur le même réseau",
     "es": "1 dispositivo en la misma red",
     "ja": "同じネットワークに 1 台"
+  },
+  "Gönderilen": {
+    "en": "Sent",
+    "de": "Gesendet",
+    "fr": "Envoyés",
+    "es": "Enviados",
+    "ja": "送信済み"
+  },
+  "Alınan": {
+    "en": "Received",
+    "de": "Empfangen",
+    "fr": "Reçus",
+    "es": "Recibidos",
+    "ja": "受信済み"
+  },
+  "Ara: oyun, cihaz, klasör…": {
+    "en": "Search: game, device, folder…",
+    "de": "Suchen: Spiel, Gerät, Ordner…",
+    "fr": "Rechercher : jeu, appareil, dossier…",
+    "es": "Buscar: juego, dispositivo, carpeta…",
+    "ja": "検索: ゲーム、デバイス、フォルダー…"
+  },
+  "GÖNDERİLİYOR": {
+    "en": "SENDING",
+    "de": "SENDEN",
+    "fr": "ENVOI",
+    "es": "ENVIANDO",
+    "ja": "送信中"
+  },
+  "GELİYOR": {
+    "en": "INCOMING",
+    "de": "EINGEHEND",
+    "fr": "ENTRANT",
+    "es": "ENTRANTE",
+    "ja": "受信中"
+  },
+  "Tema değişti": {
+    "en": "Theme changed",
+    "de": "Design geändert",
+    "fr": "Thème modifié",
+    "es": "Tema cambiado",
+    "ja": "テーマを変更しました"
+  },
+  "Gelen oyun · {0}": {
+    "en": "Incoming game · {0}",
+    "de": "Eingehendes Spiel · {0}",
+    "fr": "Jeu entrant · {0}",
+    "es": "Juego entrante · {0}",
+    "ja": "受信中のゲーム · {0}"
+  },
+  "Oyun alındı — kurmaya hazır": {
+    "en": "Game received — ready to install",
+    "de": "Spiel empfangen — bereit zur Installation",
+    "fr": "Jeu reçu — prêt à installer",
+    "es": "Juego recibido — listo para instalar",
+    "ja": "ゲームを受信しました — インストールできます"
+  },
+  "{0} alındı — kurmaya hazır": {
+    "en": "{0} received — ready to install",
+    "de": "{0} empfangen — bereit zur Installation",
+    "fr": "{0} reçu — prêt à installer",
+    "es": "{0} recibido — listo para instalar",
+    "ja": "{0} を受信しました — インストールできます"
+  },
+  "[Oyun] {0} alındı, kurulum bekliyor.": {
+    "en": "[Game] {0} received, waiting to install.",
+    "de": "[Spiel] {0} empfangen, wartet auf Installation.",
+    "fr": "[Jeu] {0} reçu, en attente d’installation.",
+    "es": "[Juego] {0} recibido, esperando instalación.",
+    "ja": "[ゲーム] {0} を受信しました。インストール待ちです。"
+  },
+  "Flash aktarımı": {
+    "en": "Flash transfer",
+    "de": "Flash-Übertragung",
+    "fr": "Transfert Flash",
+    "es": "Transferencia Flash",
+    "ja": "フラッシュ転送"
+  },
+  "Eşleşen kayıt yok": {
+    "en": "No matching entries",
+    "de": "Keine passenden Einträge",
+    "fr": "Aucune entrée correspondante",
+    "es": "No hay entradas coincidentes",
+    "ja": "一致する履歴はありません"
+  },
+  "Arama veya filtreyi değiştir.": {
+    "en": "Change the search or filter.",
+    "de": "Suche oder Filter ändern.",
+    "fr": "Modifiez la recherche ou le filtre.",
+    "es": "Cambia la búsqueda o el filtro.",
+    "ja": "検索語やフィルターを変更してください。"
+  },
+  "Dosyalar": {
+    "en": "Files",
+    "de": "Dateien",
+    "fr": "Fichiers",
+    "es": "Archivos",
+    "ja": "ファイル"
+  },
+  "{0} · {1} · kurmaya hazır": {
+    "en": "{0} · {1} · ready to install",
+    "de": "{0} · {1} · bereit zur Installation",
+    "fr": "{0} · {1} · prêt à installer",
+    "es": "{0} · {1} · listo para instalar",
+    "ja": "{0} · {1} · インストールできます"
+  },
+  "{0} · kurmaya hazır": {
+    "en": "{0} · ready to install",
+    "de": "{0} · bereit zur Installation",
+    "fr": "{0} · prêt à installer",
+    "es": "{0} · listo para instalar",
+    "ja": "{0} · インストールできます"
+  },
+  "Kur": {
+    "en": "Install",
+    "de": "Installieren",
+    "fr": "Installer",
+    "es": "Instalar",
+    "ja": "インストール"
+  },
+  "{0} kuruluyor…": {
+    "en": "Installing {0}…",
+    "de": "{0} wird installiert…",
+    "fr": "Installation de {0}…",
+    "es": "Instalando {0}…",
+    "ja": "{0} をインストール中…"
+  },
+  "{0} kuruldu": {
+    "en": "{0} installed",
+    "de": "{0} installiert",
+    "fr": "{0} installé",
+    "es": "{0} instalado",
+    "ja": "{0} をインストールしました"
+  },
+  "Kurulum başarısız: ": {
+    "en": "Install failed: ",
+    "de": "Installation fehlgeschlagen: ",
+    "fr": "Échec de l’installation : ",
+    "es": "Error de instalación: ",
+    "ja": "インストールに失敗しました: "
+  },
+  "{0} oyun kütüphanesine eklendi: {1}": {
+    "en": "{0} was added to the game library: {1}",
+    "de": "{0} wurde zur Spielebibliothek hinzugefügt: {1}",
+    "fr": "{0} a été ajouté à la bibliothèque de jeux : {1}",
+    "es": "{0} se añadió a la biblioteca de juegos: {1}",
+    "ja": "{0} をゲームライブラリに追加しました: {1}"
+  },
+  "{0} kütüphaneye eklenemedi: {1}. Klasör: {2}": {
+    "en": "{0} could not be added to the library: {1}. Folder: {2}",
+    "de": "{0} konnte nicht zur Bibliothek hinzugefügt werden: {1}. Ordner: {2}",
+    "fr": "{0} n’a pas pu être ajouté à la bibliothèque : {1}. Dossier : {2}",
+    "es": "{0} no se pudo añadir a la biblioteca: {1}. Carpeta: {2}",
+    "ja": "{0} をライブラリに追加できませんでした: {1}。フォルダー: {2}"
+  },
+  "Gelen oyunlar": {
+    "en": "Incoming games",
+    "de": "Eingehende Spiele",
+    "fr": "Jeux entrants",
+    "es": "Juegos entrantes",
+    "ja": "受信したゲーム"
+  },
+  "Alıcı bilgisayarda steamapps/common içine yerleştirilir ve manifest (appmanifest_&lt;appid&gt;.acf) kayıt altına alınır; Steam yeniden başlatıldığında kütüphanede görünür.": {
+    "en": "On the receiving computer it is placed into steamapps/common and the manifest (appmanifest_&lt;appid&gt;.acf) is registered; it appears in the library when Steam restarts.",
+    "de": "Auf dem Empfänger wird es in steamapps/common abgelegt und das Manifest (appmanifest_&lt;appid&gt;.acf) registriert; nach einem Steam-Neustart erscheint es in der Bibliothek.",
+    "fr": "Sur l’ordinateur destinataire, il est placé dans steamapps/common et le manifeste (appmanifest_&lt;appid&gt;.acf) est enregistré ; il apparaît dans la bibliothèque au redémarrage de Steam.",
+    "es": "En el equipo receptor se coloca en steamapps/common y se registra el manifiesto (appmanifest_&lt;appid&gt;.acf); aparece en la biblioteca al reiniciar Steam.",
+    "ja": "受信側のコンピューターでは steamapps/common に配置され、マニフェスト（appmanifest_&lt;appid&gt;.acf）が登録されます。Steam を再起動するとライブラリに表示されます。"
   }
 }

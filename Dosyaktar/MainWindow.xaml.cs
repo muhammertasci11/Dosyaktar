@@ -6,9 +6,11 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -102,6 +104,21 @@ namespace Dosyaktar
 
         // transfer kartı
         private int _cardToken;
+        private string _flashTitle = "";
+
+        // geçmiş: filtre + arama tek görünüm üzerinden
+        private ICollectionView? _historyView;
+        private string _historyFilter = "all";
+        private string _historyQuery  = "";
+
+        // gelen oyun bildirimi
+        private PendingGame? _toastGame;
+        private int  _toastToken;
+        private bool _installingPending;
+
+        // gönderim töreni
+        private int    _ceremonyToken;
+        private string _lastCeremonyId = "";
 
         // ─────────────────────────────────────────────────────────────────────
 
@@ -116,9 +133,12 @@ namespace Dosyaktar
             PeerList.ItemsSource         = _peers;
             QueueList.ItemsSource        = _files;
             LogList.ItemsSource          = _logs;
-            HistoryList.ItemsSource      = _history;
             SharedFilesList.ItemsSource  = _shared;
             MobileSessionsList.ItemsSource = _sessions;
+
+            _historyView = CollectionViewSource.GetDefaultView(_history);
+            _historyView.Filter = HistoryVisible;
+            HistoryList.ItemsSource = _historyView;
 
             _initialized = true;
 
@@ -284,6 +304,7 @@ namespace Dosyaktar
 
             _settings.Hostname   = name;
             _discovery.DeviceName = name;
+            _discovery.AvatarId   = AvatarCatalog.Find(_settings.AvatarId).Id;
             _mobile.DeviceName    = name;
             _mobile.SaveFolder    = EffectiveDownloadDir;
 
@@ -312,6 +333,8 @@ namespace Dosyaktar
             // keşif
             _discovery.PeersChanged += (_, list) => Dispatcher.InvokeAsync(() => UpdatePeerList(list));
             _discovery.LogMessage   += (_, m) => AppendLog(Loc.S("[Keşif] ") + m);
+            _discovery.SendIntentReceived += (_, intent) =>
+                Dispatcher.InvokeAsync(() => OnRemoteSendIntent(intent));
 
             // eşleşme
             _pairing.PairingRequested        += Pairing_Requested;
@@ -326,6 +349,7 @@ namespace Dosyaktar
 
             // oyun kütüphanesi
             GamesView.SendRequested += async (_, game) => await SendGameAsync(game);
+            GamesView.InstallRequested += async (_, game) => await InstallPendingGameAsync(game);
         }
 
         /// <summary>
@@ -475,6 +499,7 @@ namespace Dosyaktar
             if (!string.Equals(_settings.AvatarId, spec.Id, StringComparison.Ordinal))
             {
                 _settings.AvatarId = spec.Id;
+                _discovery.AvatarId = spec.Id;
                 SettingsService.Save(_settings);
                 SetStatus("Avatar: " + spec.Name, "ok");
             }
@@ -498,9 +523,19 @@ namespace Dosyaktar
             {
                 ProfilePreview.AvatarId = spec.Id;
                 AvatarSmall.AvatarId    = spec.Id;
+                if (MenuAvatar != null) MenuAvatar.AvatarId = spec.Id;
 
                 if (TxtProfileAvatarName != null) TxtProfileAvatarName.Text = Loc.S(spec.Name);
                 if (TxtProfilePreviewName != null) TxtProfilePreviewName.Text = name;
+                if (TxtMenuName != null) TxtMenuName.Text = name;
+                if (TxtMenuHost != null)
+                {
+                    string deviceName = _discovery.DeviceName;
+                    string machine    = Environment.MachineName;
+                    TxtMenuHost.Text  = string.Equals(deviceName, machine, StringComparison.OrdinalIgnoreCase)
+                        ? machine
+                        : deviceName + " · " + machine;
+                }
 
                 if (TxtProfileName != null && !TxtProfileName.IsKeyboardFocusWithin
                     && !string.Equals(TxtProfileName.Text, _settings.Hostname, StringComparison.Ordinal))
@@ -525,9 +560,38 @@ namespace Dosyaktar
 
         private void AvatarTile_Click(object sender, RoutedEventArgs e)
         {
-            ShowPage("profile");
-            Dispatcher.BeginInvoke(new Action(() => TxtProfileName?.Focus()),
-                System.Windows.Threading.DispatcherPriority.Input);
+            // Profil sayfası yerine küçük bir menü: düzenleme, tema ve ayarlar
+            // tek tıkla; sayfa değiştirmeden.
+            SyncProfileUi();
+
+            if (ProfileMenu != null)
+                ProfileMenu.IsOpen = !ProfileMenu.IsOpen;
+        }
+
+        private void ProfileMenu_Click(object sender, RoutedEventArgs e)
+        {
+            if (ProfileMenu != null) ProfileMenu.IsOpen = false;
+            if ((sender as FrameworkElement)?.Tag is not string action) return;
+
+            switch (action)
+            {
+                case "profile":
+                    ShowPage("profile");
+                    Dispatcher.BeginInvoke(new Action(() => TxtProfileName?.Focus()),
+                        DispatcherPriority.Input);
+                    break;
+
+                case "theme":
+                    BtnThemeCycle_Click(sender, e);
+                    SetStatus(Loc.S("Tema değişti"), "ok");
+                    break;
+
+                case "settings":
+                    ShowPage("settings");
+                    RbSettings.IsChecked = true;
+                    RbSettings.Focus();
+                    break;
+            }
         }
 
         private void BtnProfileBack_Click(object sender, RoutedEventArgs e) => ReturnFromProfile();
@@ -873,6 +937,7 @@ namespace Dosyaktar
         private void StartDiscovery()
         {
             _discovery.DeviceName = _settings.Hostname;
+            _discovery.AvatarId   = AvatarCatalog.Find(_settings.AvatarId).Id;
             _discovery.Start(EffectivePort, _isConnectedSession, EffectivePairPort);
             AppendLog(Loc.F("Keşif başladı · port {0}", EffectivePort));
         }
@@ -1186,46 +1251,160 @@ namespace Dosyaktar
 
         private void AppendedReceived(string dir, IReadOnlyList<string>? saved = null)
         {
-            _ = Task.Run(() =>
-            {
-                GameInstallResult? install = null;
-                try { install = GameTransferService.TryFinalize(dir); }
-                catch (Exception ex) { AppendLog("[Oyun] " + ex.Message, "err"); }
+            string peer = _connectedTargetName;
 
-                Dispatcher.InvokeAsync(() =>
+            _ = Task.Run(async () =>
+            {
+                // Gelen paket bir oyun mu? Kurma kararı kullanıcıya bırakılır:
+                // dosyalar indirme klasöründe kalır, oyunlar sekmesinde "Kur" bekler.
+                var meta = GameTransferService.ReadMeta(dir);
+
+                if (meta != null)
                 {
-                    if (install != null)
+                    var pending = new PendingGame
                     {
-                        CompleteTransferCard(install.Registered, install.Message);
+                        Name       = meta.Name,
+                        Provider   = meta.Provider,
+                        AppId      = meta.AppId,
+                        Dir        = dir,
+                        InstallDir = meta.InstallDir,
+                        Bytes      = meta.TotalBytes,
+                        Peer       = peer,
+                        When       = DateTime.Now
+                    };
+
+                    string? cover = await TryFindCoverAsync(meta);
+                    pending.CoverPath = cover ?? "";
+
+                    ReceivedGameService.Add(pending);
+
+                    _ = Dispatcher.InvokeAsync(() =>
+                    {
+                        GamesView.RefreshIncoming();
+                        ShowArrivalToast(pending, cover);
+
                         AddHistory(new HistoryEntry
                         {
-                            Title     = install.Registered ? Loc.S("Oyun alındı") : Loc.S("Gelen oyun"),
-                            Detail    = install.TargetPath ?? dir,
-                            Path      = install.TargetPath ?? dir,
+                            Title     = meta.Name,
+                            Detail    = Loc.F("Gelen oyun · {0}", pending.ProviderName),
+                            Path      = pending.StagingPath,
+                            Peer      = peer,
+                            Kind      = HistoryKind.Game,
+                            CoverPath = cover ?? "",
                             Direction = HistoryDirection.Received,
-                            Success   = install.Registered,
+                            Success   = true,
                             When      = DateTime.Now
                         });
-                        SetStatus(install.Registered ? Loc.S("Oyun kütüphaneye eklendi") : Loc.S("Oyun alındı"),
-                                  install.Registered ? "ok" : "warn");
-                        AppendLog("[Oyun] " + install.Message, install.Registered ? "ok" : "warn");
-                        return;
-                    }
 
+                        CompleteTransferCard(true, Loc.S("Oyun alındı — kurmaya hazır"));
+                        SetStatus(Loc.F("{0} alındı — kurmaya hazır", meta.Name), "ok");
+                        AppendLog(Loc.F("[Oyun] {0} alındı, kurulum bekliyor.", meta.Name), "ok");
+                    });
+
+                    return;
+                }
+
+                _ = Dispatcher.InvokeAsync(() =>
+                {
                     CompleteTransferCard(true, Loc.S("Kaydedildi: ") + dir);
-                    AddHistory(new HistoryEntry
+
+                    var entry = new HistoryEntry
                     {
-                        Title     = Loc.S("Gelen dosyalar"),
-                        Detail    = dir,
-                        Path      = saved is { Count: 1 } ? saved[0] : dir,
                         Direction = HistoryDirection.Received,
+                        Peer      = peer,
                         Success   = true,
                         When      = DateTime.Now
-                    });
+                    };
+
+                    if (saved is { Count: 1 })
+                    {
+                        entry.Title = Path.GetFileName(saved[0]);
+                        entry.Detail = FormatSavedDetail(saved[0]);
+                        entry.Path = saved[0];
+                        entry.Kind = HistoryEntry.Classify(saved[0]);
+                    }
+                    else
+                    {
+                        string root = CommonTopFolder(dir, saved);
+                        bool folder = !string.Equals(root, dir, StringComparison.OrdinalIgnoreCase);
+
+                        entry.Title      = folder ? Path.GetFileName(root) : "{0} dosya";
+                        entry.TitleCount = folder ? 0 : saved?.Count ?? 0;
+                        entry.Detail     = folder
+                            ? Loc.F("{0} · klasör", peer)
+                            : (saved is { Count: > 0 } ? FileTransferService.FormatSize(saved.Sum(SafeSize)) : dir);
+                        entry.Path       = folder ? root : dir;
+                        entry.Kind       = folder ? HistoryKind.Folder : HistoryKind.File;
+                    }
+
+                    AddHistory(entry);
                     SetStatus(Loc.S("Dosyalar alındı"), "ok");
                     AppendLog(Loc.S("[Alındı] ") + dir, "ok");
                 });
             });
+        }
+
+        private static long SafeSize(string path)
+        {
+            try { return new FileInfo(path).Length; }
+            catch { return 0; }
+        }
+
+        private static string FormatSavedDetail(string path)
+        {
+            try { return FileTransferService.FormatSize(new FileInfo(path).Length); }
+            catch { return ""; }
+        }
+
+        /// <summary>
+        /// Alınan dosyaların hepsi tek bir üst klasördeyse o klasörü döndürür;
+        /// değilse indirme kökünü. Geçmişte klasör adı ve yolu doğru görünür.
+        /// </summary>
+        private static string CommonTopFolder(string root, IReadOnlyList<string>? saved)
+        {
+            if (saved == null || saved.Count == 0) return root;
+
+            string? top = null;
+            string rootWithSep = root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+            foreach (string path in saved)
+            {
+                if (!path.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+                    return root;
+
+                string rel = path.Substring(rootWithSep.Length);
+                int sep = rel.IndexOf(Path.DirectorySeparatorChar);
+                if (sep <= 0) return root;
+
+                string first = rel.Substring(0, sep);
+                if (top == null) top = first;
+                else if (!string.Equals(top, first, StringComparison.OrdinalIgnoreCase)) return root;
+            }
+
+            return string.IsNullOrEmpty(top) ? root : Path.Combine(root, top);
+        }
+
+        private static async Task<string?> TryFindCoverAsync(GameTransferMeta meta)
+        {
+            try
+            {
+                var provider = GameProviderInfo.Parse(meta.Provider);
+                if (provider == GameProvider.Folder) return null;
+
+                var entry = new GameEntry
+                {
+                    Name        = meta.Name,
+                    InstallPath = meta.InstallDir,
+                    Provider    = provider,
+                    AppId       = meta.AppId
+                };
+
+                return await GameCoverService.EnsureCoverAsync(entry, CancellationToken.None);
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private void UpdateSessionUi()
@@ -1559,12 +1738,17 @@ namespace Dosyaktar
                 return;
             }
 
+            long totalSize = _files.Where(f => File.Exists(f.Path)).Sum(f => f.Size);
+            string sendTitle = snapshot.Count == 1
+                ? Path.GetFileName(snapshot[0])
+                : Loc.F("{0} dosya", snapshot.Count);
+
             _senderBusy = true;
             BtnCancelTransfer.IsEnabled = true;
 
-            BeginTransferCard(
-                snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : Loc.F("{0} dosya", snapshot.Count),
-                _connectedTargetName);
+            AnnounceSendCeremony(sendTitle, "files", totalSize);
+
+            BeginTransferCard(sendTitle, _connectedTargetName);
 
             SetStatus(Loc.S("Gönderiliyor…"), "accent");
 
@@ -1591,8 +1775,10 @@ namespace Dosyaktar
                 {
                     Title     = snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : "{0} dosya",
                     TitleCount = snapshot.Count == 1 ? 0 : snapshot.Count,
-                    Detail    = $"{_connectedTargetName} · {FileTransferService.FormatSize(total)}",
+                    Detail    = FileTransferService.FormatSize(total),
                     Path      = snapshot.Count == 1 ? snapshot[0] : Path.GetDirectoryName(snapshot[0]) ?? "",
+                    Peer      = _connectedTargetName,
+                    Kind      = snapshot.Count == 1 ? HistoryEntry.Classify(snapshot[0]) : HistoryKind.File,
                     Direction = HistoryDirection.Sent,
                     Success   = true,
                     When      = DateTime.Now
@@ -1616,6 +1802,7 @@ namespace Dosyaktar
                     Title     = snapshot.Count == 1 ? Path.GetFileName(snapshot[0]) : "{0} dosya",
                     TitleCount = snapshot.Count == 1 ? 0 : snapshot.Count,
                     Detail    = result.Message,
+                    Peer      = _connectedTargetName,
                     Direction = HistoryDirection.Sent,
                     Success   = false,
                     When      = DateTime.Now
@@ -1648,6 +1835,9 @@ namespace Dosyaktar
             BtnCancelTransfer.IsEnabled = true;
 
             string name = new DirectoryInfo(folder).Name;
+
+            AnnounceSendCeremony(name, "folder", 0);
+
             BeginTransferCard(name, Loc.F("{0} · klasör", _connectedTargetName));
             SetStatus(Loc.S("Klasör taranıyor…"), "accent");
 
@@ -1670,8 +1860,10 @@ namespace Dosyaktar
                 AddHistory(new HistoryEntry
                 {
                     Title     = name,
-                    Detail    = Loc.F("{0} · klasör", _connectedTargetName),
+                    Detail    = Loc.S("Klasör"),
                     Path      = folder,
+                    Peer      = _connectedTargetName,
+                    Kind      = HistoryKind.Folder,
                     Direction = HistoryDirection.Sent,
                     Success   = true,
                     When      = DateTime.Now
@@ -1693,6 +1885,7 @@ namespace Dosyaktar
         private void BeginTransferCard(string title, string detail)
         {
             _cardToken++;
+            _flashTitle = title;
             ActiveTransferCard.Visibility = Visibility.Visible;
             TxtActiveName.Text  = title;
             TxtActiveDetail.Text = detail;
@@ -1727,8 +1920,45 @@ namespace Dosyaktar
 
         private void ShowFlash(FlashProgressEventArgs p)
         {
-            if (ActiveTransferCard.Visibility != Visibility.Visible) return;
-            TxtActiveDetail.Text = Loc.F("Flash · {0} kanal", p.ActiveConnections);
+            // Flash modunda kartı ilk ilerleme açar: alıcıda BeginTransferCard
+            // çağrılmıyor, gönderen de aynı kartı kullanıyor.
+            ActiveTransferCard.Visibility = Visibility.Visible;
+
+            // Başlık kök klasör adıdır ("QA Test Game"); iç dosya yolu değil.
+            // Böylece 70 dosyalık oyunda başlık her parçada değişmez, alıcıda
+            // da gönderenle aynı ad görünür. __dosyaktar iç klasörü atlanır.
+            string raw = p.FileName ?? "";
+            if (!string.IsNullOrWhiteSpace(raw))
+            {
+                string normalized = raw.Replace('/', '\\').TrimStart('\\');
+                int cut = normalized.IndexOf('\\');
+                string top = cut > 0 ? normalized[..cut] : normalized;
+                if (!string.Equals(top, "__dosyaktar", StringComparison.OrdinalIgnoreCase))
+                    _flashTitle = top;
+            }
+
+            TxtActiveName.Text = string.IsNullOrWhiteSpace(_flashTitle)
+                ? Loc.S("Flash aktarımı")
+                : _flashTitle;
+
+            string parts = p.FileCount > 0
+                ? $"{p.CompletedFiles}/{p.FileCount} · "
+                : "";
+
+            string size = p.TotalBytes > 0
+                ? $"{FileTransferService.FormatSize(p.TotalBytesReceived)} / {FileTransferService.FormatSize(p.TotalBytes)} · "
+                : "";
+
+            TxtActiveDetail.Text = parts + size + Loc.F("Flash · {0} kanal", p.ActiveConnections);
+
+            PbActive.IsIndeterminate = false;
+            PbActive.Value = Math.Max(0, Math.Min(100, p.OverallPercentage));
+            TxtActivePercent.Text = $"{p.OverallPercentage:0}%";
+
+            TxtActiveSpeed.SetResourceReference(TextBlock.ForegroundProperty, "SuccessBrush");
+            TxtActiveSpeed.Text = p.SpeedMBps > 0.01
+                ? p.SpeedMBps.ToString("0.0", Loc.Culture) + " MB/s"
+                : "—";
         }
 
         private void CompleteTransferCard(bool ok, string message, int holdMs = 3200)
@@ -1797,6 +2027,8 @@ namespace Dosyaktar
             BtnCancelTransfer.IsEnabled = true;
             GamesView.SetSending(true);
 
+            AnnounceSendCeremony(game.Name, "game", game.SizeBytes);
+
             BeginTransferCard(game.Name, _connectedTargetName + " · oyun");
             SetStatus(Loc.S("Oyun hazırlanıyor…"), "accent");
             AppendLog(Loc.F("{0} gönderiliyor ({1})…", game.Name, game.ProviderName));
@@ -1824,8 +2056,11 @@ namespace Dosyaktar
                 AddHistory(new HistoryEntry
                 {
                     Title     = game.Name,
-                    Detail    = $"{_connectedTargetName} · {game.ProviderName}",
+                    Detail    = game.ProviderName,
                     Path      = game.InstallPath,
+                    Peer      = _connectedTargetName,
+                    Kind      = HistoryKind.Game,
+                    CoverPath = game.CoverPath ?? "",
                     Direction = HistoryDirection.Sent,
                     Success   = true,
                     When      = DateTime.Now
@@ -1851,6 +2086,9 @@ namespace Dosyaktar
                 Title     = game.Name,
                 Detail    = result.Message,
                 Path      = game.InstallPath,
+                Peer      = _connectedTargetName,
+                Kind      = HistoryKind.Game,
+                CoverPath = game.CoverPath ?? "",
                 Direction = HistoryDirection.Sent,
                 Success   = false,
                 When      = DateTime.Now
@@ -2130,7 +2368,7 @@ namespace Dosyaktar
             foreach (var entry in HistoryService.Load())
                 _history.Add(entry);
 
-            UpdateHistoryUi();
+            RefreshHistoryView();
         }
 
         private void AddHistory(HistoryEntry entry)
@@ -2140,14 +2378,82 @@ namespace Dosyaktar
             _history.Insert(0, entry);
             if (_history.Count > 250) _history.RemoveAt(_history.Count - 1);
 
+            RefreshHistoryView();
+        }
+
+        private void RefreshHistoryView()
+        {
+            _historyView?.Refresh();
             UpdateHistoryUi();
+        }
+
+        private bool HistoryVisible(object item)
+        {
+            if (item is not HistoryEntry entry) return false;
+
+            bool kindOk = _historyFilter switch
+            {
+                "sent"     => entry.Direction == HistoryDirection.Sent,
+                "received" => entry.Direction == HistoryDirection.Received,
+                "games"    => entry.Kind == HistoryKind.Game,
+                _          => true
+            };
+
+            if (!kindOk) return false;
+            if (_historyQuery.Length == 0) return true;
+
+            return Contains(entry.TitleText, _historyQuery)
+                || Contains(entry.DetailText, _historyQuery)
+                || Contains(entry.Peer, _historyQuery)
+                || Contains(entry.Path, _historyQuery);
+        }
+
+        private static bool Contains(string? text, string query) =>
+            !string.IsNullOrEmpty(text) &&
+            text.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0;
+
+        private void HistoryFilter_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!_initialized) return;
+            if ((sender as FrameworkElement)?.Tag is not string filter) return;
+
+            _historyFilter = filter;
+            RefreshHistoryView();
+        }
+
+        private void TxtHistorySearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_initialized) return;
+
+            _historyQuery = (TxtHistorySearch.Text ?? "").Trim();
+            RefreshHistoryView();
         }
 
         private void UpdateHistoryUi()
         {
             if (EmptyHistory == null) return;
-            EmptyHistory.Visibility = _history.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (BtnClearHistory != null) BtnClearHistory.IsEnabled = _history.Count > 0;
+
+            int total   = _history.Count;
+            int visible = 0;
+            if (_historyView != null)
+                foreach (var _ in _historyView) visible++;
+
+            bool filtering = _historyFilter != "all" || _historyQuery.Length > 0;
+            bool empty     = visible == 0;
+
+            EmptyHistory.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+
+            if (TxtEmptyHistoryTitle != null)
+                TxtEmptyHistoryTitle.Text = filtering && total > 0
+                    ? Loc.S("Eşleşen kayıt yok")
+                    : Loc.S("Henüz aktarım yok");
+
+            if (TxtEmptyHistorySub != null)
+                TxtEmptyHistorySub.Text = filtering && total > 0
+                    ? Loc.S("Arama veya filtreyi değiştir.")
+                    : Loc.S("İlk dosyanı gönderdiğinde burada görünecek.");
+
+            if (BtnClearHistory != null) BtnClearHistory.IsEnabled = total > 0;
         }
 
         // ── Geçmiş satırı: konumu aç ───────────────────────────────────────
@@ -2239,8 +2545,285 @@ namespace Dosyaktar
 
             HistoryService.Clear();
             _history.Clear();
-            UpdateHistoryUi();
+            RefreshHistoryView();
             SetStatus(Loc.S("Geçmiş temizlendi"), "info");
+        }
+
+        // ═════════════════════════════════════════════════════════════════════
+        //  GÖNDERİM TÖRENİ — iki bilgisayarda aynı anda
+        // ═════════════════════════════════════════════════════════════════════
+
+        private static TimeSpan Ms(int ms) => TimeSpan.FromMilliseconds(ms);
+
+        /// <summary>
+        /// Aktarım başlamadan önce ağa "şimdi gönderiyorum" sinyali yayınlar ve
+        /// kendi törenini oynatır. Karşı cihaz aynı sinyalle töreni başlatır;
+        /// böylece iki ekranda da aynı an yaşanır.
+        /// </summary>
+        private void AnnounceSendCeremony(string title, string kind, long bytes)
+        {
+            string id = Guid.NewGuid().ToString("N")[..8];
+            _lastCeremonyId = id;
+
+            _discovery.AnnounceSendIntent(new SendIntentEventArgs
+            {
+                SenderName = _settings.Hostname,
+                SenderIP   = NetworkManager.GetLocalIP(),
+                AvatarId   = _settings.AvatarId,
+                Title      = title,
+                Kind       = kind,
+                Bytes      = bytes,
+                TransferId = id
+            });
+
+            PlaySendCeremony(title, _connectedTargetName, _settings.AvatarId, outgoing: true);
+        }
+
+        private void OnRemoteSendIntent(SendIntentEventArgs intent)
+        {
+            if (_closing || !_isConnectedSession) return;
+            if (string.IsNullOrEmpty(intent.TransferId)) return;
+            if (string.Equals(intent.TransferId, _lastCeremonyId, StringComparison.Ordinal)) return;
+
+            // Eşleşilen cihaz mı? Önce süreç kimliği (birden çok ağ kartı olabilir),
+            // kimlik yoksa IP karşılaştırması.
+            var peer = _peers.FirstOrDefault(p => p.IP == _connectedTargetIP);
+
+            bool fromPeer = !string.IsNullOrEmpty(intent.SenderInstance) && peer != null
+                ? string.Equals(intent.SenderInstance, peer.InstanceId, StringComparison.Ordinal)
+                : string.Equals(intent.SenderIP, _connectedTargetIP, StringComparison.Ordinal);
+
+            if (!fromPeer) return;
+
+            _lastCeremonyId = intent.TransferId;
+
+            string title = string.IsNullOrWhiteSpace(intent.Title)
+                ? Loc.S("Dosyalar")
+                : intent.Title;
+
+            string sub = string.IsNullOrWhiteSpace(intent.SenderName)
+                ? _connectedTargetName
+                : intent.SenderName;
+
+            PlaySendCeremony(title, sub, intent.AvatarId, outgoing: false);
+        }
+
+        /// <summary>
+        /// Tören: kart belirir, kâğıt uçak iz bırakarak sağa süzülür, kart
+        /// söner ve her iki taraf Keşif sayfasına döner. Hareket azaltma açıksa
+        /// sade, statik bir kart gösterilir.
+        /// </summary>
+        private async void PlaySendCeremony(string title, string subtitle, string avatarId, bool outgoing)
+        {
+            if (CeremonyOverlay == null || _closing) return;
+
+            int token = ++_ceremonyToken;
+
+            CeremonyOverlay.Visibility   = Visibility.Visible;
+            CeremonyAvatar.AvatarId      = AvatarCatalog.Find(avatarId).Id;
+            TxtCeremonyEyebrow.Text      = Loc.S(outgoing ? "GÖNDERİLİYOR" : "GELİYOR");
+            TxtCeremonyTitle.Text        = title;
+            TxtCeremonySub.Text          = subtitle;
+
+            var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+            if (!SystemParameters.ClientAreaAnimation)
+            {
+                CeremonyDim.Opacity      = 1;
+                CeremonyCard.Opacity     = 1;
+                CeremonyPlane.Opacity    = 1;
+                CeremonyTrail.Opacity    = 0.8;
+                CeremonyGlow.Opacity     = 0.6;
+                CeremonyPlaneMove.X      = 34;
+                CeremonyPlaneRotate.Angle = 0;
+                CeremonyScale.ScaleX     = 1;
+                CeremonyScale.ScaleY     = 1;
+
+                await Task.Delay(1100);
+            }
+            else
+            {
+                CeremonyDim.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Ms(180)));
+                CeremonyCard.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Ms(220)));
+                CeremonyScale.BeginAnimation(ScaleTransform.ScaleXProperty,
+                    new DoubleAnimation(0.94, 1, Ms(280)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 } });
+                CeremonyScale.BeginAnimation(ScaleTransform.ScaleYProperty,
+                    new DoubleAnimation(0.94, 1, Ms(280)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 } });
+
+                CeremonyPlane.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Ms(180)));
+                CeremonyPlaneMove.BeginAnimation(TranslateTransform.XProperty,
+                    new DoubleAnimation(-96, 150, Ms(780)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+                CeremonyPlaneRotate.BeginAnimation(RotateTransform.AngleProperty,
+                    new DoubleAnimation(-8, 14, Ms(780)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+
+                var trail = new DoubleAnimationUsingKeyFrames();
+                trail.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+                trail.KeyFrames.Add(new LinearDoubleKeyFrame(0.9, KeyTime.FromTimeSpan(Ms(240))));
+                trail.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(Ms(900))));
+                CeremonyTrail.BeginAnimation(OpacityProperty, trail);
+
+                var glow = new DoubleAnimationUsingKeyFrames();
+                glow.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+                glow.KeyFrames.Add(new LinearDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(Ms(260))));
+                glow.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(Ms(900))));
+                CeremonyGlow.BeginAnimation(OpacityProperty, glow);
+                CeremonyGlow.BeginAnimation(Canvas.LeftProperty,
+                    new DoubleAnimation(-6, 140, Ms(780)) { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
+
+                await Task.Delay(1050);
+
+                if (token != _ceremonyToken || _closing) return;
+
+                CeremonyCard.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, Ms(200)));
+                CeremonyDim.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, Ms(220)) { EasingFunction = easeOut });
+
+                await Task.Delay(230);
+            }
+
+            if (token != _ceremonyToken || _closing) return;
+
+            CeremonyOverlay.Visibility = Visibility.Collapsed;
+            CeremonyCard.Opacity = 0;
+            CeremonyDim.Opacity  = 0;
+
+            // Tören, kullanıcıyı Keşif sayfasına geri getirir.
+            if (RbSend != null && !_closing)
+            {
+                ShowPage("send");
+                RbSend.IsChecked = true;
+            }
+        }
+
+        // ═════════════════════════════════════════════════════════════════════
+        //  GELEN OYUN — bildirim + tek tıkla kurulum
+        // ═════════════════════════════════════════════════════════════════════
+
+        private void ShowArrivalToast(PendingGame game, string? coverPath)
+        {
+            if (ToastHost == null) return;
+
+            _toastGame = game;
+            int token = ++_toastToken;
+
+            var peer = _peers.FirstOrDefault(p => p.IP == _connectedTargetIP);
+            ToastAvatar.AvatarId = peer?.AvatarId ?? _settings.AvatarId;
+
+            TxtToastTitle.Text  = Loc.S("Oyun alındı");
+            TxtToastDetail.Text = game.Bytes > 0
+                ? Loc.F("{0} · {1} · kurmaya hazır", game.Name, game.SizeText)
+                : Loc.F("{0} · kurmaya hazır", game.Name);
+
+            BtnToastAction.Content = Loc.S("Kur");
+            ToastHost.Visibility   = Visibility.Visible;
+
+            if (SystemParameters.ClientAreaAnimation)
+            {
+                ArrivalToast.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Ms(200)));
+                ToastOffset.BeginAnimation(TranslateTransform.YProperty,
+                    new DoubleAnimation(-14, 0, Ms(260)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            }
+            else
+            {
+                ArrivalToast.Opacity = 1;
+                ToastOffset.Y = 0;
+            }
+
+            _ = HideToastLaterAsync(token, 9000);
+        }
+
+        private async Task HideToastLaterAsync(int token, int holdMs)
+        {
+            await Task.Delay(holdMs);
+            if (token != _toastToken || _closing) return;
+
+            HideArrivalToast();
+        }
+
+        private void HideArrivalToast()
+        {
+            if (ToastHost == null) return;
+
+            _toastToken++;
+
+            if (!SystemParameters.ClientAreaAnimation || ToastHost.Visibility != Visibility.Visible)
+            {
+                ToastHost.Visibility = Visibility.Collapsed;
+                ArrivalToast.Opacity = 0;
+                return;
+            }
+
+            var fade = new DoubleAnimation(ArrivalToast.Opacity, 0, Ms(170));
+            fade.Completed += (_, _) =>
+            {
+                ToastHost.Visibility = Visibility.Collapsed;
+                ArrivalToast.Opacity = 0;
+            };
+            ArrivalToast.BeginAnimation(OpacityProperty, fade);
+        }
+
+        private void BtnToastClose_Click(object sender, RoutedEventArgs e) => HideArrivalToast();
+
+        private async void BtnToastAction_Click(object sender, RoutedEventArgs e)
+        {
+            var game = _toastGame;
+            HideArrivalToast();
+
+            if (game != null)
+                await InstallPendingGameAsync(game);
+        }
+
+        /// <summary>
+        /// Gelen oyun paketini platforma kurar. Paket tanınmazsa kayıt korunur:
+        /// kullanıcı oyunlar sekmesinden "Kur"a yeniden basabilir.
+        /// </summary>
+        private async Task InstallPendingGameAsync(PendingGame game)
+        {
+            if (_installingPending) return;
+
+            _installingPending = true;
+            SetStatus(Loc.F("{0} kuruluyor…", game.Name), "accent");
+
+            try
+            {
+                var result = await Task.Run(() => GameTransferService.Install(game.Dir, keepMetaOnFailure: true));
+
+                if (result.Registered)
+                {
+                    ReceivedGameService.Remove(game.Dir);
+                    GamesView.RefreshIncoming();
+
+                    AddHistory(new HistoryEntry
+                    {
+                        Title     = game.Name,
+                        Detail    = result.Message,
+                        Path      = result.TargetPath ?? game.Dir,
+                        Peer      = game.Peer,
+                        Kind      = HistoryKind.Game,
+                        CoverPath = game.CoverPath ?? "",
+                        Direction = HistoryDirection.Received,
+                        Success   = true,
+                        When      = DateTime.Now
+                    });
+
+                    SetStatus(Loc.F("{0} kuruldu", game.Name), "ok");
+                    AppendLog(result.Message, "ok");
+                    _ = GamesView.RefreshAsync();
+                }
+                else
+                {
+                    SetStatus(result.Message, "warn");
+                    AppendLog(result.Message, "warn");
+                }
+            }
+            catch (Exception ex)
+            {
+                SetStatus(Loc.S("Kurulum başarısız: ") + ex.Message, "err");
+                AppendLog(Loc.S("Kurulum başarısız: ") + ex.Message, "err");
+            }
+            finally
+            {
+                _installingPending = false;
+            }
         }
 
         // ═════════════════════════════════════════════════════════════════════

@@ -7,7 +7,7 @@
 **Yerel ağda dosya, klasör ve kurulu oyun transferi. İnternet yok, hesap yok, reklam yok.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 ## İndir
 
 - **Dosya** — `Dosyaktar.exe`
-- **Sürüm** — 2.4.0
-- **Boyut** — 77.3 MB (77,299,900 bytes)
-- **SHA-256** — `7F3D7AF3811DDEB7D579FA766728E241D42543A235FEC79F46DECDF16747798C`
+- **Sürüm** — 2.5.0
+- **Boyut** — 77.4 MB (77,365,866 bytes)
+- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
 - **Sistem** — Windows 10 / 11 (x64)
 
-**[Dosyaktar v2.4.0 indir](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)**
+**[Dosyaktar v2.5.0 indir](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
 
 > İki bilgisayarda da aynı sürüm çalışmalı. İlk açılışta uygulama, LAN portları için Windows Firewall kuralı eklemek üzere bir kez yönetici izni ister.
 
@@ -64,6 +64,9 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 |---|---|
 | **Flash aktarım** — en fazla 32 paralel TCP kanalı üzerinden 8 MB'lik parçalar (varsayılan 8) | büyük dosyalar tek sokete değil hattın tamamına yayılır |
 | **Oyun aktarımı** — Steam, Epic, GOG, Battle.net, Ubisoft, EA, Riot | kurulu kitaplıkları tarar ve oyunu hedef bilgisayarda kaydeder |
+| **Tek tıkla oyun kurulumu** — gelen oyunlar kitaplıkta bekler | Steam/Epic'e kaydet veya klasör olarak tut, yeniden indirme yok |
+| **Aktarım geçmişi** — gönderilen, alınan veya oyunlara göre filtrele | oyun, cihaz veya klasöre göre ara; kapaklar ve dosya türü simgeleri |
+| **Avatarlar** — her bilgisayar bir tane seçer | eşler bunu keşifte görür; gönderimde iki ekranda aynı uçak animasyonu oynar |
 | **PIN eşleştirme** — 6 haneli kod | hesap yok, e-posta yok, bulut turu yok |
 | **Mobil köprü** — gömülü HTTP sunucusu | telefon tarayıcısından gönder ve al, kurulum yok |
 | **Altı dil** — TR, EN, DE, FR, ES, JA | anında değişir, yeniden başlatma yok |

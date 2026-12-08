@@ -392,6 +392,118 @@
 
             <!-- LEFT: Game grid -->
             <Grid Grid.Column="0" x:Name="GameGridHost">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Gelen oyunlar -->
+                    <RowDefinition Height="*"/>    <!-- Kütüphane -->
+                </Grid.RowDefinitions>
+
+                <!-- ─────────────── Gelen oyunlar: kurulmayı bekleyen paketler ─────────────── -->
+                <Border x:Name="IncomingHost"
+                        Grid.Row="0"
+                        Visibility="Collapsed"
+                        Background="{DynamicResource GlassStrongBrush}"
+                        BorderBrush="{DynamicResource GlassBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="14,12,14,12"
+                        Margin="0,0,0,14"
+                        Effect="{DynamicResource CardShadow}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE896;"
+                                           FontFamily="{StaticResource IconFont}"
+                                           FontSize="13"
+                                           Foreground="{DynamicResource AccentInkBrush}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:T 'Gelen oyunlar'}"
+                                           FontFamily="{StaticResource DisplayFont}"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Margin="8,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtIncomingCount"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource MutedText}"
+                                       FontSize="11.5"/>
+                        </Grid>
+
+                        <ItemsControl x:Name="IncomingList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="272"
+                                            Margin="0,0,10,8"
+                                            Padding="10"
+                                            CornerRadius="12"
+                                            Background="{DynamicResource SurfaceBrush}"
+                                            BorderBrush="{DynamicResource GlassBorderBrush}"
+                                            BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Kapak / baş harf -->
+                                            <Border Width="46" Height="46"
+                                                    CornerRadius="10"
+                                                    ClipToBounds="True"
+                                                    Background="{DynamicResource AccentSoftBrush}"
+                                                    VerticalAlignment="Center">
+                                                <Grid>
+                                                    <TextBlock Text="&#xE7FC;"
+                                                               FontFamily="{StaticResource IconFont}"
+                                                               FontSize="18"
+                                                               Foreground="{DynamicResource AccentInkBrush}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"/>
+                                                    <Image Source="{Binding Cover}"
+                                                           Stretch="UniformToFill"/>
+                                                </Grid>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1"
+                                                        Margin="10,0,8,0"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="12.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding InfoText}"
+                                                           Style="{StaticResource MutedText}"
+                                                           FontSize="11"
+                                                           Margin="0,2,0,0"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+
+                                            <Button Grid.Column="2"
+                                                    Style="{StaticResource PrimaryButton}"
+                                                    Content="{loc:T 'Kur'}"
+                                                    Tag="{Binding}"
+                                                    Padding="12,6"
+                                                    FontSize="11.5"
+                                                    VerticalAlignment="Center"
+                                                    Click="BtnInstallPending_Click"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- ─────────────── Kütüphane ─────────────── -->
+                <Grid Grid.Row="1">
                 <!-- Scan state (skeleton) -->
                 <Border x:Name="ScanState" Visibility="Collapsed">
                     <StackPanel>
@@ -494,6 +606,7 @@
                         </ItemsPanelTemplate>
                     </ListBox.ItemsPanel>
                 </ListBox>
+                </Grid>
             </Grid>
 
             <!-- RIGHT: Detail rail (fixed 300px) -->

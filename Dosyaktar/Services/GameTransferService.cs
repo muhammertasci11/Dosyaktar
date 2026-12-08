@@ -131,48 +131,71 @@ namespace Dosyaktar.Services
         /// </summary>
         public static GameInstallResult? TryFinalize(string receivedDir)
         {
+            var meta = ReadMeta(receivedDir);
+            if (meta == null) return null;
+
+            return Install(receivedDir, keepMetaOnFailure: false);
+        }
+
+        /// <summary>Paketi tanır; kurmaz, meta dosyasını silmez.</summary>
+        public static GameTransferMeta? ReadMeta(string receivedDir)
+        {
             string metaPath = Path.Combine(receivedDir, MetaRelPath.Replace('/', '\\'));
             if (!File.Exists(metaPath)) return null;
 
-            GameTransferMeta? meta;
             try
             {
-                meta = JsonSerializer.Deserialize<GameTransferMeta>(File.ReadAllText(metaPath));
+                return JsonSerializer.Deserialize<GameTransferMeta>(File.ReadAllText(metaPath));
             }
-            catch { meta = null; }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Gelen oyun paketini platforma kurar. <paramref name="keepMetaOnFailure"/>
+        /// true iken başarısız kurulum paketi tanınır bırakır: kullanıcı "Kur"a
+        /// yeniden basabilir.
+        /// </summary>
+        public static GameInstallResult Install(string receivedDir, bool keepMetaOnFailure = false)
+        {
+            var meta = ReadMeta(receivedDir);
 
             if (meta == null)
             {
-                CleanupMeta(receivedDir);
+                if (!keepMetaOnFailure) CleanupMeta(receivedDir);
                 return new GameInstallResult(false, Loc.S("Oyun bilgisi okunamadı; dosyalar klasörde kaldı."));
             }
 
             string staging = Path.Combine(receivedDir, meta.InstallDir);
             if (!Directory.Exists(staging))
             {
-                CleanupMeta(receivedDir);
+                if (!keepMetaOnFailure) CleanupMeta(receivedDir);
                 return new GameInstallResult(false,
                     Loc.S("Oyun klasörü beklenen yerde değil; dosyalar indirme klasöründe kaldı."));
             }
 
             try
             {
-                return meta.Provider switch
+                var result = meta.Provider switch
                 {
                     "steam" => FinalizeSteam(meta, staging, receivedDir),
                     "epic"  => FinalizeEpic(meta, staging),
-                    _       => new GameInstallResult(false,
-                        Loc.F("{0} klasör olarak kaydedildi: {1}", meta.Name, staging))
+                    _       => RegisterFolder(meta, staging)
                 };
+
+                if (result.Registered || !keepMetaOnFailure)
+                    CleanupMeta(receivedDir);
+
+                return result;
             }
             catch (Exception ex)
             {
+                if (!keepMetaOnFailure) CleanupMeta(receivedDir);
+
                 return new GameInstallResult(false,
                     Loc.F("{0} taşınamadı: {1}. Dosyalar: {2}", meta.Name, ex.Message, staging));
-            }
-            finally
-            {
-                CleanupMeta(receivedDir);
             }
         }
 
@@ -272,6 +295,34 @@ namespace Dosyaktar.Services
             string result = string.Join("\n", output);
             if (!result.EndsWith("\n")) result += "\n";
             return result;
+        }
+
+        // ── Steam dışı / Epic dışı ────────────────────────────────────────
+        /// <summary>
+        /// Launcher'ı olmayan oyunları (GOG, Battle.net, özel klasör) kütüphaneye
+        /// kaydeder: oyunlar sekmesinde görünür ve tek tıkla başlatılabilir.
+        /// </summary>
+        private static GameInstallResult RegisterFolder(GameTransferMeta meta, string staging)
+        {
+            try
+            {
+                var rows = CustomGameStore.Load();
+                if (!rows.Any(r => string.Equals(r.Path, staging, StringComparison.OrdinalIgnoreCase)))
+                {
+                    rows.Add((string.IsNullOrWhiteSpace(meta.Name)
+                        ? Path.GetFileName(staging)
+                        : meta.Name, staging));
+                    CustomGameStore.Save(rows);
+                }
+
+                return new GameInstallResult(true,
+                    Loc.F("{0} oyun kütüphanesine eklendi: {1}", meta.Name, staging), staging);
+            }
+            catch (Exception ex)
+            {
+                return new GameInstallResult(false,
+                    Loc.F("{0} kütüphaneye eklenemedi: {1}. Klasör: {2}", meta.Name, ex.Message, staging));
+            }
         }
 
         // ── Epic ──────────────────────────────────────────────────────────

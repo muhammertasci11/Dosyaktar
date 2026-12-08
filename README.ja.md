@@ -7,7 +7,7 @@
 **ローカルネットワークでファイル・フォルダー・インストール済みゲームを転送。インターネット不要、アカウント不要、広告なし。**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 ## ダウンロード
 
 - **ファイル** — `Dosyaktar.exe`
-- **バージョン** — 2.4.0
-- **サイズ** — 77.3 MB (77,299,900 bytes)
-- **SHA-256** — `7F3D7AF3811DDEB7D579FA766728E241D42543A235FEC79F46DECDF16747798C`
+- **バージョン** — 2.5.0
+- **サイズ** — 77.4 MB (77,365,866 bytes)
+- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
 - **対応 OS** — Windows 10 / 11 (x64)
 
-**[Dosyaktar v2.4.0 をダウンロード](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.4.0/Dosyaktar.exe)**
+**[Dosyaktar v2.5.0 をダウンロード](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
 
 > 2台とも同じバージョンで動作している必要があります。初回起動時に、LAN ポート用の Windows ファイアウォール規則を追加するため一度だけ管理者権限を求めます。
 
@@ -64,6 +64,9 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 |---|---|
 | **フラッシュ転送** — 8 MB ブロックを最大 32 本の TCP チャネルで並列転送（既定 8 本） | 大きなファイルでも単一ソケットではなく回線全体を使います |
 | **ゲーム転送** — Steam、Epic、GOG、Battle.net、Ubisoft、EA、Riot | インストール済みライブラリを検出し、転送先 PC に登録します |
+| **ワンクリックでゲームをインストール** — 受け取ったゲームはライブラリで待機 | Steam/Epic に登録、またはフォルダーのまま保持。再ダウンロード不要 |
+| **転送履歴** — 送信・受信・ゲームで絞り込み | ゲーム、デバイス、フォルダーで検索。カバーとファイル種類のアイコン付き |
+| **アバター** — 各 PC が選択 | 検出時に相手へ表示され、送信時は両画面で同じ飛行機アニメーション |
 | **PIN ペアリング** — 6桁コード | アカウントもメールも不要、クラウド経由なし |
 | **モバイルブリッジ** — 組み込み HTTP サーバー | スマホのブラウザから送受信、インストール不要 |
 | **6言語** — TR、EN、DE、FR、ES、JA | 再起動なしで即座に切り替わります |

@@ -72,13 +72,28 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Width="46" Height="46" CornerRadius="14"
-                                Background="{DynamicResource PrimaryGradientBrush}">
-                            <TextBlock Text="{Binding ConnectionIcon}"
-                                       FontFamily="{StaticResource IconFont}"
-                                       FontSize="20" Foreground="White"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid Width="46" Height="46"
+                              ToolTip="{Binding AvatarName}">
+                            <Border CornerRadius="14"
+                                    Background="{DynamicResource Surface2Brush}"
+                                    BorderBrush="{DynamicResource GlassBorderBrush}"
+                                    BorderThickness="1"/>
+                            <controls:AnimatedAvatar AvatarId="{Binding AvatarId}"
+                                                     Width="34" Height="34"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"/>
+                            <Border Width="17" Height="17" CornerRadius="8.5"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                    Margin="0,0,-2,-2"
+                                    Background="{DynamicResource CardFaceBrush}"
+                                    BorderBrush="{DynamicResource GlassBorderBrush}"
+                                    BorderThickness="1">
+                                <TextBlock Text="{Binding ConnectionIcon}"
+                                           FontFamily="{StaticResource IconFont}"
+                                           FontSize="8" Foreground="{DynamicResource AccentInkBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
 
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding DisplayName}"
@@ -196,7 +211,7 @@
 
         <!-- ── history item ─────────────────────────────────────────── -->
         <DataTemplate x:Key="HistoryItemTemplate">
-            <Border x:Name="HistoryRow" CornerRadius="14" Padding="14,12" Margin="0,0,0,9"
+            <Border x:Name="HistoryRow" CornerRadius="14" Padding="12,10" Margin="0,0,0,8"
                     Background="{DynamicResource GlassBrush}"
                     BorderBrush="{DynamicResource GlassBorderBrush}"
                     BorderThickness="1"
@@ -211,19 +226,37 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <Border Width="38" Height="38" CornerRadius="12"
-                            Background="{DynamicResource Surface2Brush}">
-                        <TextBlock x:Name="HIcon" Text="{Binding Icon}"
-                                   FontFamily="{StaticResource IconFont}" FontSize="15"
-                                   Foreground="{DynamicResource AccentInkBrush}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid Width="44" Height="44">
+                        <Border x:Name="HIconTile" CornerRadius="12"
+                                Background="{DynamicResource Surface2Brush}">
+                            <TextBlock x:Name="HIcon" Text="{Binding KindIcon}"
+                                       FontFamily="{StaticResource IconFont}" FontSize="16"
+                                       Foreground="{DynamicResource AccentInkBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border x:Name="HCoverClip" CornerRadius="12" Visibility="Collapsed"
+                                Background="{DynamicResource Surface2Brush}">
+                            <Border.Clip>
+                                <RectangleGeometry Rect="0,0,44,44" RadiusX="12" RadiusY="12"/>
+                            </Border.Clip>
+                            <Image Source="{Binding Cover}" Stretch="UniformToFill"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                    </Grid>
 
-                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding TitleText}" FontSize="13" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding DetailText}" FontSize="11"
-                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,1,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock Text="{Binding PeerText}" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentInkBrush}"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                            <TextBlock x:Name="HDot" Text=" · " FontSize="10.5"
+                                       Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding DetailText}" FontSize="10.5"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="320"/>
+                        </StackPanel>
                     </StackPanel>
 
                     <TextBlock Grid.Column="2" Text="{Binding WhenText}"
@@ -237,6 +270,13 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Success}" Value="False">
                     <Setter TargetName="HIcon" Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasCover}" Value="True">
+                    <Setter TargetName="HCoverClip" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="HIconTile" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasPeer}" Value="False">
+                    <Setter TargetName="HDot" Property="Visibility" Value="Collapsed"/>
                 </DataTrigger>
                 <Trigger SourceName="HistoryRow" Property="IsKeyboardFocused" Value="True">
                     <Setter TargetName="HistoryRow" Property="BorderBrush" Value="{DynamicResource AccentInkBrush}"/>
@@ -336,19 +376,14 @@
                             <Border x:Name="focus" CornerRadius="14" BorderThickness="1.5"
                                     BorderBrush="{DynamicResource AccentInkBrush}"
                                     Margin="-3" Visibility="Collapsed" IsHitTestVisible="False"/>
+                            <Border x:Name="hoverRing" CornerRadius="14" BorderThickness="1"
+                                    BorderBrush="{DynamicResource AccentInkBrush}"
+                                    Opacity="0" Margin="-3" IsHitTestVisible="False"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Border x:Name="hint" Width="15" Height="15" CornerRadius="7.5"
-                                    Background="{DynamicResource AccentFillBrush}"
-                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                    Margin="0,0,-3,-3" Opacity="0">
-                                <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}"
-                                           FontSize="7.5" Foreground="White"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="hint" Property="Opacity" Value="1"/>
+                                <Setter TargetName="hoverRing" Property="Opacity" Value="0.55"/>
                                 <Setter TargetName="root" Property="RenderTransform">
                                     <Setter.Value>
                                         <ScaleTransform ScaleX="1.08" ScaleY="1.08"/>
@@ -364,6 +399,33 @@
                                         <ScaleTransform ScaleX="0.94" ScaleY="0.94"/>
                                     </Setter.Value>
                                 </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ── profil: menü satırı ──────────────────────────────────── -->
+        <Style x:Key="ProfileMenuItem" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" CornerRadius="10" Padding="10,8"
+                                Background="Transparent" BorderThickness="1"
+                                BorderBrush="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource AccentInkBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -809,6 +871,79 @@
                         </StackPanel>
                     </Grid>
                 </Border>
+
+                <!-- ─────────── profil menüsü (avatar tıklaması) ─────────── -->
+                <Popup x:Name="ProfileMenu"
+                       PlacementTarget="{Binding ElementName=AvatarTile}"
+                       Placement="Right"
+                       VerticalOffset="-186"
+                       HorizontalOffset="6"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       PopupAnimation="Fade">
+                    <Border CornerRadius="16" Padding="8"
+                            MinWidth="212"
+                            Background="{DynamicResource CardFaceBrush}"
+                            BorderBrush="{DynamicResource GlassBorderBrush}"
+                            BorderThickness="1"
+                            Effect="{DynamicResource CardShadow}">
+                        <StackPanel>
+                            <Grid Margin="6,6,6,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <controls:AnimatedAvatar x:Name="MenuAvatar" Width="34" Height="34"
+                                                         VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtMenuName" FontSize="12.5" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtMenuHost" FontSize="10.5"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="4,0,4,6"/>
+
+                            <Button Style="{StaticResource ProfileMenuItem}" Tag="profile"
+                                    Click="ProfileMenu_Click"
+                                    AutomationProperties.Name="Profil ve avatarlar">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}"
+                                               FontSize="13" Width="20" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentInkBrush}"/>
+                                    <TextBlock Text="{loc:T 'Profil ve avatarlar'}" FontSize="12"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource ProfileMenuItem}" Tag="theme"
+                                    Click="ProfileMenu_Click"
+                                    AutomationProperties.Name="Temayı değiştir">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE790;" FontFamily="{StaticResource IconFont}"
+                                               FontSize="13" Width="20" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentInkBrush}"/>
+                                    <TextBlock Text="{loc:T 'Temayı değiştir'}" FontSize="12"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource ProfileMenuItem}" Tag="settings"
+                                    Click="ProfileMenu_Click"
+                                    AutomationProperties.Name="Ayarlar">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}"
+                                               FontSize="13" Width="20" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentInkBrush}"/>
+                                    <TextBlock Text="{loc:T 'Ayarlar'}" FontSize="12"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Popup>
 
                 <!-- ─────────── main content ─────────── -->
                 <Grid Grid.Column="1" Margin="14,0,0,10">
@@ -1281,6 +1416,36 @@
                                             Click="BtnClearHistory_Click"/>
                                 </Grid>
 
+                                <Grid Margin="0,0,0,12">
+                                    <WrapPanel x:Name="HistoryFilterBar" VerticalAlignment="Center">
+                                        <RadioButton Content="{loc:T 'Tümü'}" Tag="all" GroupName="histFilter"
+                                                     Style="{StaticResource FilterChip}" IsChecked="True"
+                                                     Checked="HistoryFilter_Checked"/>
+                                        <RadioButton Content="{loc:T 'Gönderilen'}" Tag="sent" GroupName="histFilter"
+                                                     Style="{StaticResource FilterChip}"
+                                                     Checked="HistoryFilter_Checked"/>
+                                        <RadioButton Content="{loc:T 'Alınan'}" Tag="received" GroupName="histFilter"
+                                                     Style="{StaticResource FilterChip}"
+                                                     Checked="HistoryFilter_Checked"/>
+                                        <RadioButton Content="{loc:T 'Oyunlar'}" Tag="games" GroupName="histFilter"
+                                                     Style="{StaticResource FilterChip}"
+                                                     Checked="HistoryFilter_Checked"/>
+                                    </WrapPanel>
+
+                                    <Grid HorizontalAlignment="Right" Width="248">
+                                        <TextBox x:Name="TxtHistorySearch"
+                                                 Style="{StaticResource ModernTextBox}"
+                                                 Padding="32,8,10,8"
+                                                 Tag="{loc:T 'Ara: oyun, cihaz, klasör…'}"
+                                                 TextChanged="TxtHistorySearch_TextChanged"/>
+                                        <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}"
+                                                   FontSize="11.5" Margin="11,0,0,0"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </Grid>
+                                </Grid>
+
                                 <Grid>
                                     <ItemsControl x:Name="HistoryList" ItemTemplate="{StaticResource HistoryItemTemplate}"/>
 
@@ -1293,9 +1458,9 @@
                                                            FontSize="26" Foreground="{DynamicResource AccentInkBrush}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
-                                            <TextBlock Text="{loc:T 'Henüz aktarım yok'}" Style="{StaticResource SectionText}"
+                                            <TextBlock x:Name="TxtEmptyHistoryTitle" Text="{loc:T 'Henüz aktarım yok'}" Style="{StaticResource SectionText}"
                                                        HorizontalAlignment="Center" Margin="0,16,0,3"/>
-                                            <TextBlock Text="{loc:T 'İlk dosyanı gönderdiğinde burada görünecek.'}"
+                                            <TextBlock x:Name="TxtEmptyHistorySub" Text="{loc:T 'İlk dosyanı gönderdiğinde burada görünecek.'}"
                                                        Style="{StaticResource MutedText}" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
@@ -1642,6 +1807,118 @@
                             HorizontalAlignment="Center" Margin="0,8,0,0"
                             Click="BtnPairingCancel_Click"/>
                 </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ══════════════════════ GELEN BİLDİRİMİ ══════════════════════ -->
+        <Grid x:Name="ToastHost" VerticalAlignment="Top" HorizontalAlignment="Right"
+              Margin="0,62,20,0" Visibility="Collapsed">
+            <Border x:Name="ArrivalToast" Width="376" CornerRadius="18" Padding="14"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource GlassBorderBrush}"
+                    BorderThickness="1"
+                    Effect="{DynamicResource CardShadow}"
+                    Opacity="0" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="ToastOffset" Y="-14"/>
+                </Border.RenderTransform>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="42" Height="42" CornerRadius="13"
+                            Background="{DynamicResource Surface2Brush}"
+                            BorderBrush="{DynamicResource GlassBorderBrush}"
+                            BorderThickness="1">
+                        <controls:AnimatedAvatar x:Name="ToastAvatar" Width="32" Height="32"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtToastTitle" FontSize="12.5" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtToastDetail" FontSize="10.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnToastAction" Style="{StaticResource PrimaryButton}"
+                                Padding="12,6" FontSize="11" Margin="0,0,4,0"
+                                Click="BtnToastAction_Click"/>
+                        <Button Style="{StaticResource IconButton}" Content="&#xE711;"
+                                Width="26" Height="26" FontSize="9"
+                                Click="BtnToastClose_Click" ToolTip="{loc:T 'Kapat'}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ══════════════════════ GÖNDERİM TÖRENİ ══════════════════════ -->
+        <Grid x:Name="CeremonyOverlay" Visibility="Collapsed">
+            <Rectangle x:Name="CeremonyDim" Fill="{DynamicResource OverlayBrush}" Opacity="0"/>
+            <Border x:Name="CeremonyCard" Width="540" Padding="22,20" CornerRadius="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="{DynamicResource GlassStrongBrush}"
+                    BorderBrush="{DynamicResource GlassBorderBrush}"
+                    BorderThickness="1"
+                    Effect="{DynamicResource CardShadow}"
+                    Opacity="0" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="CeremonyScale" ScaleX="0.94" ScaleY="0.94"/>
+                </Border.RenderTransform>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="52" Height="52" CornerRadius="16"
+                            Background="{DynamicResource Surface2Brush}"
+                            BorderBrush="{DynamicResource GlassBorderBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+                        <controls:AnimatedAvatar x:Name="CeremonyAvatar" Width="40" Height="40"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="14,0,18,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtCeremonyEyebrow" Text="{loc:T 'GÖNDERİLİYOR'}"
+                                   Style="{StaticResource EyebrowText}"
+                                   Foreground="{DynamicResource AccentInkBrush}"/>
+                        <TextBlock x:Name="TxtCeremonyTitle" FontSize="16.5" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                        <TextBlock x:Name="TxtCeremonySub" FontSize="11.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <Canvas Grid.Column="2" Width="158" Height="64" VerticalAlignment="Center">
+                        <Line x:Name="CeremonyTrail" X1="8" Y1="34" X2="150" Y2="34"
+                              Stroke="{DynamicResource AccentInkBrush}" StrokeThickness="1.6"
+                              StrokeDashArray="1 5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Opacity="0"/>
+                        <Ellipse x:Name="CeremonyGlow" Width="34" Height="34"
+                                 Fill="{DynamicResource AccentGlowBrush}" Opacity="0"
+                                 Canvas.Left="-6" Canvas.Top="18"/>
+                        <TextBlock x:Name="CeremonyPlane" Text="&#xE724;"
+                                   FontFamily="{StaticResource IconFont}" FontSize="28"
+                                   Foreground="{DynamicResource AccentInkBrush}"
+                                   Opacity="0" RenderTransformOrigin="0.5,0.5"
+                                   Canvas.Top="20" Canvas.Left="0">
+                            <TextBlock.RenderTransform>
+                                <TransformGroup>
+                                    <RotateTransform x:Name="CeremonyPlaneRotate" Angle="-8"/>
+                                    <TranslateTransform x:Name="CeremonyPlaneMove" X="-96"/>
+                                </TransformGroup>
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                    </Canvas>
+                </Grid>
             </Border>
         </Grid>
 

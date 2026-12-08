@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -24,10 +25,18 @@ namespace Dosyaktar.Services
         public double SpeedMBps { get; }
         public TimeSpan RemainingTime { get; }
         public int ActiveConnections { get; }
+        /// <summary>İlk dosyanın adı; kart başlığı bunu kullanır.</summary>
+        public string FileName { get; }
+        /// <summary>Tamamlanan dosya sayısı — "12/70" göstergesi.</summary>
+        public int CompletedFiles { get; }
+        public int FileCount { get; }
         // Bağlantı başına anlık durumlar: ThreadId -> Yüzde (0-100)
         public Dictionary<int, double> ThreadProgress { get; }
 
-        public FlashProgressEventArgs(double percentage, long bytes, long totalBytes, double speed, TimeSpan rem, int conns, Dictionary<int, double> threadProgress)
+        public FlashProgressEventArgs(
+            double percentage, long bytes, long totalBytes, double speed, TimeSpan rem,
+            int conns, Dictionary<int, double> threadProgress,
+            string fileName = "", int completedFiles = 0, int fileCount = 0)
         {
             OverallPercentage = percentage;
             TotalBytesReceived = bytes;
@@ -36,6 +45,9 @@ namespace Dosyaktar.Services
             RemainingTime = rem;
             ActiveConnections = conns;
             ThreadProgress = threadProgress;
+            FileName = fileName;
+            CompletedFiles = completedFiles;
+            FileCount = fileCount;
         }
     }
 
@@ -61,8 +73,9 @@ namespace Dosyaktar.Services
         private void OnStatus(string msg) => StatusChanged?.Invoke(this, msg);
         private void OnError(string msg) => Error?.Invoke(this, msg);
 
-        // Maksimum parça boyutu (Örn: 8 MB)
-        private const int ChunkSize = 8 * 1024 * 1024;
+        // Maksimum parça boyutu. 4 MB: 32 kanalda 128 MB kullanıcı belleği,
+        // Wi-Fi'de kanallar arasında daha iyi örtüşme.
+        private const int ChunkSize = 4 * 1024 * 1024;
 
         // Sessiz bekleme yerine sınırlı süre: 21 saniyelik TCP zaman aşımı
         // kullanıcıya "takıldı" gibi görünüyordu.
@@ -84,7 +97,7 @@ namespace Dosyaktar.Services
             TcpClient? masterClient = null;
             try
             {
-                masterClient = new TcpClient();
+                masterClient = new TcpClient { NoDelay = true };
                 await NetworkManager.ConnectTcpAsync(masterClient, targetIP, port, token, ConnectTimeoutMs);
 
                 using var stream = masterClient.GetStream();
@@ -148,6 +161,20 @@ namespace Dosyaktar.Services
                 int failedWorkers = 0;
                 string? firstWorkerError = null;
 
+                // Dosya başına ilerleme: "5/70" göstergesi ve biten dosya sayısı.
+                var fileBytes = new long[entries.Count];
+                var fileDone  = new int[entries.Count];
+                int completedFiles = 0;
+                int lastFileId = 0;
+                string firstName = entries.Count > 0 ? entries[0].relName : "";
+
+                // Büyük dosyaların tanıtıcısı parçalar arasında açık kalır: oyun
+                // aktarımında baytların neredeyse tamamı bu dosyalarda. Küçük
+                // dosyalar parça başına açılır; 70 bin dosyalık oyunda 70 bin
+                // tanıtıcı açık tutmak yerine yalnızca büyükler önbellekte.
+                const long HandleCacheThreshold = 16L * 1024 * 1024;
+                var readHandles = new System.Collections.Concurrent.ConcurrentDictionary<int, Microsoft.Win32.SafeHandles.SafeFileHandle>();
+
                 // UI Reporter
                 _ = Task.Run(async () =>
                 {
@@ -169,8 +196,15 @@ namespace Dosyaktar.Services
                             double pct = totalBytes > 0 ? (currentSent * 100.0) / totalBytes : 100;
                             var remTime = mbps > 0 ? TimeSpan.FromSeconds((totalBytes - currentSent) / (mbps * 1048576.0)) : TimeSpan.Zero;
 
+                            int nameId = Volatile.Read(ref lastFileId);
+                            string currentName = nameId >= 0 && nameId < entries.Count
+                                ? entries[nameId].relName
+                                : firstName;
+
                             ProgressChanged?.Invoke(this, new FlashProgressEventArgs(
-                                pct, currentSent, totalBytes, mbps, remTime, activeConns, new Dictionary<int, double>()));
+                                pct, currentSent, totalBytes, mbps, remTime, activeConns,
+                                new Dictionary<int, double>(),
+                                currentName, Volatile.Read(ref completedFiles), entries.Count));
                         }
                     }
                     catch (OperationCanceledException) { }
@@ -181,7 +215,7 @@ namespace Dosyaktar.Services
                 {
                     tasks.Add(Task.Run(async () =>
                     {
-                        using var worker = new TcpClient();
+                        using var worker = new TcpClient { NoDelay = true, SendBufferSize = 1 << 20 };
                         bool counted = false;
                         try
                         {
@@ -190,40 +224,64 @@ namespace Dosyaktar.Services
                             counted = true;
 
                             using var wStream = worker.GetStream();
-                            using var bWriter = new BinaryWriter(wStream, Encoding.UTF8, leaveOpen: true);
 
                             // Worker kendini tanıtıyor (1 = hello)
-                            bWriter.Write((byte)1);
-                            await wStream.FlushAsync(token);
+                            await wStream.WriteAsync(new byte[] { 1 }, token);
 
                             byte[] buffer = new byte[ChunkSize];
+                            byte[] header = new byte[17];
 
                             while (chunkQueue.TryDequeue(out var chunk))
                             {
                                 token.ThrowIfCancellationRequested();
+                                Volatile.Write(ref lastFileId, chunk.FileId);
 
-                                string filePath = entries[chunk.FileId].path;
-
-                                bWriter.Write((byte)2); // 2 = Data chunk
-                                bWriter.Write(chunk.FileId);
-                                bWriter.Write(chunk.Offset);
-                                bWriter.Write(chunk.Length);
+                                // 2 = Data chunk: 17 baytlık tek paket, tek syscall.
+                                header[0] = 2;
+                                BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(1),  chunk.FileId);
+                                BinaryPrimitives.WriteInt64LittleEndian(header.AsSpan(5),  chunk.Offset);
+                                BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(13), chunk.Length);
 
                                 if (chunk.Length > 0)
                                 {
-                                    using var handle = File.OpenHandle(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, FileOptions.Asynchronous);
-                                    var mem = buffer.AsMemory(0, chunk.Length);
-                                    int read = await RandomAccess.ReadAsync(handle, mem, chunk.Offset, token);
-                                    if (read != chunk.Length) throw new IOException(Loc.S("Dosya okunurken boyutta tutarsızlık."));
+                                    var entry = entries[chunk.FileId];
+                                    bool cached = entry.size >= HandleCacheThreshold;
 
-                                    await wStream.WriteAsync(mem, token);
+                                    Microsoft.Win32.SafeHandles.SafeFileHandle handle = cached
+                                        ? readHandles.GetOrAdd(chunk.FileId, id => File.OpenHandle(
+                                            entries[id].path, FileMode.Open, FileAccess.Read,
+                                            FileShare.Read, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                                        : File.OpenHandle(entry.path, FileMode.Open, FileAccess.Read,
+                                            FileShare.Read, FileOptions.Asynchronous | FileOptions.SequentialScan);
+
+                                    try
+                                    {
+                                        var mem = buffer.AsMemory(0, chunk.Length);
+                                        int read = await RandomAccess.ReadAsync(handle, mem, chunk.Offset, token);
+                                        if (read != chunk.Length) throw new IOException(Loc.S("Dosya okunurken boyutta tutarsızlık."));
+                                    }
+                                    finally
+                                    {
+                                        if (!cached) handle.Dispose();
+                                    }
                                 }
+
+                                await wStream.WriteAsync(header.AsMemory(0, 17), token);
+                                if (chunk.Length > 0)
+                                    await wStream.WriteAsync(buffer.AsMemory(0, chunk.Length), token);
+
                                 Interlocked.Add(ref totalSent, chunk.Length);
+
+                                long fileTotal = Interlocked.Add(ref fileBytes[chunk.FileId], chunk.Length);
+                                if (fileTotal >= entries[chunk.FileId].size &&
+                                    Interlocked.Exchange(ref fileDone[chunk.FileId], 1) == 0)
+                                {
+                                    Interlocked.Increment(ref completedFiles);
+                                }
                             }
 
                             // 3 = Bitti
-                            bWriter.Write((byte)3);
-                            await wStream.FlushAsync(token);
+                            await wStream.WriteAsync(new byte[] { 3 }, token);
                         }
                         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
                         catch (Exception ex)
@@ -240,6 +298,22 @@ namespace Dosyaktar.Services
                 }
 
                 await Task.WhenAll(tasks);
+
+                foreach (var h in readHandles.Values)
+                {
+                    try { h.Dispose(); } catch { }
+                }
+                readHandles.Clear();
+
+                // Son olay: kalan %1-2 arayüzde "takıldı" görünmesin.
+                if (!token.IsCancellationRequested)
+                {
+                    ProgressChanged?.Invoke(this, new FlashProgressEventArgs(
+                        100.0, totalBytes, totalBytes, 0, TimeSpan.Zero, 0,
+                        new Dictionary<int, double>(),
+                        entries.Count > 0 ? entries[^1].relName : "",
+                        entries.Count, entries.Count));
+                }
 
                 if (token.IsCancellationRequested)
                 {
@@ -268,7 +342,7 @@ namespace Dosyaktar.Services
 
                 // Master üzerinden ACK bekle (Alıcı diske yazmayı bitirdi mi?)
                 OnStatus(Loc.S("Alıcının dosyaları birleştirmesi bekleniyor…"));
-                writer.Write((byte)99); // Gönderim bitti sinyali
+                await stream.WriteAsync(new byte[] { 99 }, token); // Gönderim bitti sinyali
                 await stream.FlushAsync(token);
 
                 var ackBuf = new byte[1];
@@ -358,6 +432,16 @@ namespace Dosyaktar.Services
                 int activeConns = 0;
                 var threadProgressDict = new ConcurrentDictionary<int, double>();
 
+                int maxFileId = fileDict.Count > 0 ? fileDict.Max(f => f.Id) : -1;
+                var fileSizes = new long[maxFileId + 1];
+                foreach (var fd in fileDict) fileSizes[fd.Id] = fd.Size;
+
+                var fileBytes = new long[maxFileId + 1];
+                var fileDone  = new int[maxFileId + 1];
+                int completedFiles = 0;
+                int lastFileId = 0;
+                string firstName = fileDict.Count > 0 ? fileDict[0].RelativePath : "";
+
                 // UI Reporter Task
                 _ = Task.Run(async () =>
                 {
@@ -380,7 +464,14 @@ namespace Dosyaktar.Services
                             var remTime = mbps > 0 ? TimeSpan.FromSeconds((totalBytes - currentRecv) / (mbps * 1048576.0)) : TimeSpan.Zero;
 
                             var tp = new Dictionary<int, double>(threadProgressDict);
-                            ProgressChanged?.Invoke(this, new FlashProgressEventArgs(pct, currentRecv, totalBytes, mbps, remTime, activeConns, tp));
+                            int nameId = Volatile.Read(ref lastFileId);
+                            string currentName = nameId >= 0 && nameId < fileDict.Count
+                                ? fileDict[nameId].RelativePath
+                                : firstName;
+
+                            ProgressChanged?.Invoke(this, new FlashProgressEventArgs(
+                                pct, currentRecv, totalBytes, mbps, remTime, activeConns, tp,
+                                currentName, Volatile.Read(ref completedFiles), fileDict.Count));
                         }
                     }
                     catch (OperationCanceledException) { }
@@ -414,23 +505,29 @@ namespace Dosyaktar.Services
                             {
                                 using (worker)
                                 {
-                                    using var wStream = worker.GetStream();
-                                    using var bReader = new BinaryReader(wStream, Encoding.UTF8, leaveOpen: true);
+                                    worker.NoDelay = true;
 
-                                    byte hello = bReader.ReadByte();
-                                    if (hello != 1) return; // Yanlış protokol
+                                    using var wStream = worker.GetStream();
+
+                                    var hello = new byte[1];
+                                    if (!await ReadExactAsync(wStream, hello, 1, token)) return;
+                                    if (hello[0] != 1) return; // Yanlış protokol
 
                                     byte[] buffer = new byte[ChunkSize];
+                                    byte[] header = new byte[17];
 
                                     while (!token.IsCancellationRequested)
                                     {
-                                        byte cmd = bReader.ReadByte();
+                                        if (!await ReadExactAsync(wStream, header, 17, token)) break;
+
+                                        byte cmd = header[0];
                                         if (cmd == 3) break; // Bitti
                                         if (cmd != 2) throw new IOException(Loc.S("Bilinmeyen komut."));
 
-                                        int fileId = bReader.ReadInt32();
-                                        long offset = bReader.ReadInt64();
-                                        int length = bReader.ReadInt32();
+                                        int fileId = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(1));
+                                        long offset = BinaryPrimitives.ReadInt64LittleEndian(header.AsSpan(5));
+                                        int length = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(13));
+                                        Volatile.Write(ref lastFileId, fileId);
 
                                         if (length > 0)
                                         {
@@ -453,6 +550,13 @@ namespace Dosyaktar.Services
                                         }
 
                                         Interlocked.Add(ref totalReceived, length);
+
+                                        long fileTotal = Interlocked.Add(ref fileBytes[fileId], length);
+                                        if (fileId < fileSizes.Length && fileTotal >= fileSizes[fileId] &&
+                                            Interlocked.Exchange(ref fileDone[fileId], 1) == 0)
+                                        {
+                                            Interlocked.Increment(ref completedFiles);
+                                        }
                                     }
                                 }
                                 threadProgressDict[threadId] = 100.0; // Bittiğinde dolu kalsın
@@ -484,7 +588,9 @@ namespace Dosyaktar.Services
                 masterWriter.Write((byte)1);
                 await masterClient.GetStream().FlushAsync(token);
 
-                ProgressChanged?.Invoke(this, new FlashProgressEventArgs(100.0, totalBytes, totalBytes, 0, TimeSpan.Zero, 0, new Dictionary<int, double>()));
+                ProgressChanged?.Invoke(this, new FlashProgressEventArgs(
+                    100.0, totalBytes, totalBytes, 0, TimeSpan.Zero, 0, new Dictionary<int, double>(),
+                    firstName, fileDict.Count, fileDict.Count));
                 OnStatus(Loc.S("✓ Dosyalar başarıyla birleştirildi."));
 
                 return new TransferResult(true, Loc.S("Flash transfer başarılı."));
@@ -507,6 +613,23 @@ namespace Dosyaktar.Services
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Sockette tam olarak <paramref name="count"/> bayt okuyana kadar bekler.
+        /// Bağlantı kapanırsa false döner; yarım başlıkla ilerlenmez.
+        /// </summary>
+        private static async Task<bool> ReadExactAsync(
+            NetworkStream stream, byte[] buffer, int count, CancellationToken token)
+        {
+            int read = 0;
+            while (read < count)
+            {
+                int r = await stream.ReadAsync(buffer.AsMemory(read, count - read), token);
+                if (r == 0) return false;
+                read += r;
+            }
+            return true;
         }
     }
 }

@@ -31,6 +31,9 @@ namespace Dosyaktar.Views
         /// <summary>Gönder butonuna basıldığında seçili oyunu taşır.</summary>
         public event EventHandler<GameEntry>? SendRequested;
 
+        /// <summary>Gelen oyun kartındaki "Kur" düğmesi; kurulumu MainWindow yürütür.</summary>
+        public event EventHandler<PendingGame>? InstallRequested;
+
         public GameLibraryView()
         {
             InitializeComponent();
@@ -50,6 +53,24 @@ namespace Dosyaktar.Views
 
             _ready = true;
             ShowDetail(null);
+            RefreshIncoming();
+        }
+
+        /// <summary>
+        /// İndirilmiş ama kurulmamış oyunları üst şeritte gösterir. Kayıtlar
+        /// kalıcıdır: uygulama kapansa da "Kur" düğmesi burada kalır.
+        /// </summary>
+        public void RefreshIncoming()
+        {
+            if (!_ready || IncomingHost == null) return;
+
+            var pending = ReceivedGameService.Load();
+
+            IncomingList.ItemsSource = null;
+            IncomingList.ItemsSource = pending;
+
+            IncomingHost.Visibility = pending.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            TxtIncomingCount.Text   = pending.Count.ToString(Loc.Culture);
         }
 
         // ═════════════════════════════════════════════════════════════════
@@ -505,6 +526,12 @@ namespace Dosyaktar.Views
 
             TxtWarn.Visibility = Visibility.Collapsed;
             SendRequested?.Invoke(this, game);
+        }
+
+        private void BtnInstallPending_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is not PendingGame game) return;
+            InstallRequested?.Invoke(this, game);
         }
 
         private void BtnLaunchGame_Click(object sender, RoutedEventArgs e)

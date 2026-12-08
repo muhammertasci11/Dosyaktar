@@ -16,12 +16,14 @@ namespace Dosyaktar.Services
     // ─── Keşfedilen cihaz bilgisi ─────────────────────────────────────────────
     public sealed class DiscoveredPeer
     {
-        public string Hostname  { get; init; } = string.Empty;
-        public string IP        { get; set; } = string.Empty;
-        public int    Port      { get; set; }
-        public int    PairPort  { get; set; } = PairingService.PairingPort;
-        public string Version   { get; init; } = string.Empty;
-        public bool   IsWifi    { get; set; }
+        public string Hostname   { get; init; } = string.Empty;
+        public string InstanceId { get; init; } = string.Empty;
+        public string IP         { get; set; } = string.Empty;
+        public int    Port       { get; set; }
+        public int    PairPort   { get; set; } = PairingService.PairingPort;
+        public string Version    { get; init; } = string.Empty;
+        public bool   IsWifi     { get; set; }
+        public string AvatarId   { get; set; } = AvatarCatalog.DefaultId;
         public string ConnectionIcon => IsWifi ? "\uE701" : "\uE839";
         public bool   IsReceiving { get; set; }   // "Almaya Başla" modunda mı?
         public DateTime LastSeen  { get; set; }
@@ -31,6 +33,24 @@ namespace Dosyaktar.Services
 
         public string StatusText =>
             IsReceiving ? Loc.S("Almaya hazır") : Loc.S("Çevrimiçi");
+
+        public string AvatarName => Loc.S(AvatarCatalog.Find(AvatarId).Name);
+    }
+
+    /// <summary>
+    /// Gönderenin, aktarım başlamadan önce karşı tarafa yolladığı hafif sinyal.
+    /// İki bilgisayarda aynı anda başlayan "gönderim töreni" bu sinyalle tetiklenir.
+    /// </summary>
+    public sealed class SendIntentEventArgs : EventArgs
+    {
+        public string SenderName { get; init; } = "";
+        public string SenderIP   { get; init; } = "";
+        public string SenderInstance { get; init; } = "";
+        public string AvatarId   { get; init; } = AvatarCatalog.DefaultId;
+        public string Title      { get; init; } = "";
+        public string Kind       { get; init; } = "files";
+        public long   Bytes      { get; init; }
+        public string TransferId { get; init; } = "";
     }
 
     // ─── Keşif Servisi ────────────────────────────────────────────────────────
@@ -56,6 +76,13 @@ namespace Dosyaktar.Services
         public event EventHandler<IReadOnlyList<DiscoveredPeer>>? PeersChanged;
         public event EventHandler<string>?                         LogMessage;
 
+        /// <summary>
+        /// Gönderen, aktarım başlamadan hemen önce aynı ağa "şimdi gönderiyorum"
+        /// sinyali yayınlar. İki bilgisayardaki tören animasyonu bu sinyalle
+        /// aynı anda başlar.
+        /// </summary>
+        public event EventHandler<SendIntentEventArgs>? SendIntentReceived;
+
         // ── İç durum ──────────────────────────────────────────────────────────
         private readonly ConcurrentDictionary<string, DiscoveredPeer> _peers = new();
         private CancellationTokenSource? _cts;
@@ -73,6 +100,9 @@ namespace Dosyaktar.Services
 
         /// <summary>Yayında görünecek cihaz adı (ayarlardan değiştirilebilir).</summary>
         public string DeviceName { get; set; } = Environment.MachineName;
+
+        /// <summary>Yayında görünecek avatar kimliği (profil sayfasından seçilir).</summary>
+        public string AvatarId { get; set; } = AvatarCatalog.DefaultId;
 
         private void Log(string m) => LogMessage?.Invoke(this, m);
 
@@ -119,57 +149,21 @@ namespace Dosyaktar.Services
         {
             try
             {
-                var endpoint = new IPEndPoint(IPAddress.Broadcast, DiscoveryPort);
-
                 while (!ct.IsCancellationRequested)
                 {
-                    try
+                    var payload = new
                     {
-                        var interfaces = NetworkInterface.GetAllNetworkInterfaces()
-                            .Where(n => n.OperationalStatus == OperationalStatus.Up && 
-                                        n.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
-                                        !n.Description.Contains("Virtual") &&
-                                        !n.Description.Contains("Hyper-V") &&
-                                        !n.Name.Contains("vEthernet") &&
-                                        !n.Name.Contains("WSL"));
+                        type        = "hello",
+                        hostname    = DeviceName,
+                        port        = _transferPort,
+                        pairPort    = _pairPort,
+                        instance    = InstanceId,
+                        version     = UpdateService.GetCurrentVersion().ToString(),
+                        isReceiving = _isReceiving,
+                        avatar      = AvatarId
+                    };
 
-                        foreach (var nic in interfaces)
-                        {
-                            bool isWifi = nic.NetworkInterfaceType == NetworkInterfaceType.Wireless80211;
-
-                            foreach (var addr in nic.GetIPProperties().UnicastAddresses)
-                            {
-                                if (addr.Address.AddressFamily == AddressFamily.InterNetwork)
-                                {
-                                    var payload = new
-                                    {
-                                        hostname    = DeviceName,
-                                        ip          = addr.Address.ToString(),
-                                        port        = _transferPort,
-                                        pairPort    = _pairPort,
-                                        instance    = InstanceId,
-                                        version     = UpdateService.GetCurrentVersion().ToString(),
-                                        isReceiving = _isReceiving,
-                                        isWifi      = isWifi
-                                    };
-
-                                    byte[] data = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload));
-
-                                    try
-                                    {
-                                        using var udp = new UdpClient(new IPEndPoint(addr.Address, 0));
-                                        udp.EnableBroadcast = true;
-                                        await udp.SendAsync(data, data.Length, endpoint);
-                                    }
-                                    catch { /* Bazı IP'ler broadcast'e izin vermeyebilir, yut */ }
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception ex) when (!ct.IsCancellationRequested)
-                    {
-                        Log(Loc.F("Broadcast gönderme hatası: {0}", ex.Message));
-                    }
+                    await BroadcastPayloadAsync(payload, ct);
 
                     await Task.Delay(BroadcastMs, ct).ContinueWith(_ => { }); // hata yutma
                 }
@@ -178,6 +172,95 @@ namespace Dosyaktar.Services
             {
                 Log(Loc.F("Broadcast döngüsü durdu: {0}", ex.Message));
             }
+        }
+
+        /// <summary>
+        /// Aynı ağdaki tüm arayüzlerden tek bir UDP broadcast paketi yollar.
+        /// Duyuru, "şimdi gönderiyorum" sinyali ve gelecekteki hafif mesajlar
+        /// aynı yolu kullanır.
+        /// </summary>
+        private async Task BroadcastPayloadAsync(object payload, CancellationToken ct)
+        {
+            var endpoint = new IPEndPoint(IPAddress.Broadcast, DiscoveryPort);
+
+            var interfaces = NetworkInterface.GetAllNetworkInterfaces()
+                .Where(n => n.OperationalStatus == OperationalStatus.Up &&
+                            n.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
+                            !n.Description.Contains("Virtual") &&
+                            !n.Description.Contains("Hyper-V") &&
+                            !n.Name.Contains("vEthernet") &&
+                            !n.Name.Contains("WSL"));
+
+            foreach (var nic in interfaces)
+            {
+                ct.ThrowIfCancellationRequested();
+                bool isWifi = nic.NetworkInterfaceType == NetworkInterfaceType.Wireless80211;
+
+                foreach (var addr in nic.GetIPProperties().UnicastAddresses)
+                {
+                    if (addr.Address.AddressFamily != AddressFamily.InterNetwork) continue;
+
+                    try
+                    {
+                        var body = new Dictionary<string, object?>
+                        {
+                            ["hostname"]    = DeviceName,
+                            ["ip"]          = addr.Address.ToString(),
+                            ["port"]        = _transferPort,
+                            ["pairPort"]    = _pairPort,
+                            ["instance"]    = InstanceId,
+                            ["version"]     = UpdateService.GetCurrentVersion().ToString(),
+                            ["isReceiving"] = _isReceiving,
+                            ["isWifi"]      = isWifi,
+                            ["avatar"]      = AvatarId
+                        };
+
+                        // Çağıranın nesnesindeki alanları koru (type, title, …).
+                        foreach (var prop in payload.GetType().GetProperties())
+                        {
+                            string name = char.ToLowerInvariant(prop.Name[0]) + prop.Name[1..];
+                            body[name] = prop.GetValue(payload);
+                        }
+
+                        byte[] data = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(body));
+
+                        using var udp = new UdpClient(new IPEndPoint(addr.Address, 0));
+                        udp.EnableBroadcast = true;
+                        await udp.SendAsync(data, data.Length, endpoint);
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch { /* Bazı IP'ler broadcast'e izin vermeyebilir, yut */ }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Karşı tarafa "gönderim başlıyor" sinyali yollar. Ağ gecikmesi birkaç
+        /// milisaniye olduğundan iki bilgisayardaki tören aynı anda başlar.
+        /// </summary>
+        public void AnnounceSendIntent(SendIntentEventArgs intent)
+        {
+            if (_cts == null) return;
+
+            var payload = new
+            {
+                type       = "send",
+                hostname   = DeviceName,
+                instance   = InstanceId,
+                avatar     = AvatarId,
+                senderName = intent.SenderName,
+                title      = intent.Title,
+                kind       = intent.Kind,
+                bytes      = intent.Bytes,
+                transferId = intent.TransferId
+            };
+
+            _ = Task.Run(async () =>
+            {
+                try { await BroadcastPayloadAsync(payload, _cts.Token); }
+                catch (OperationCanceledException) { }
+                catch { /* tören sinyali kritik değil */ }
+            });
         }
 
         // ═════════════════════════════════════════════════════════════════════
@@ -212,6 +295,33 @@ namespace Dosyaktar.Services
                             if (remoteAddr.IsIPv4MappedToIPv6)
                                 remoteAddr = remoteAddr.MapToIPv4();
                             string ip = remoteAddr.ToString();
+
+                            string type = root.TryGetProperty("type", out var typeEl) ? typeEl.GetString() ?? "" : "";
+
+                            // ── Gönderim töreni sinyali ─────────────────────────
+                            // Duyuru değildir; eş listesine dokunmadan olayı iletir.
+                            if (type == "send")
+                            {
+                                string intentInst = root.TryGetProperty("instance", out var iiEl) ? iiEl.GetString() ?? "" : "";
+                                if (intentInst.Length > 0 && string.Equals(intentInst, InstanceId, StringComparison.Ordinal))
+                                    continue;
+
+                                var intent = new SendIntentEventArgs
+                                {
+                                    SenderName     = root.TryGetProperty("senderName", out var snEl) ? snEl.GetString() ?? ip : ip,
+                                    SenderIP       = ip,
+                                    SenderInstance = intentInst,
+                                    AvatarId       = root.TryGetProperty("avatar", out var avEl) ? avEl.GetString() ?? AvatarCatalog.DefaultId : AvatarCatalog.DefaultId,
+                                    Title          = root.TryGetProperty("title", out var tEl) ? tEl.GetString() ?? "" : "",
+                                    Kind           = root.TryGetProperty("kind", out var kEl) ? kEl.GetString() ?? "files" : "files",
+                                    Bytes          = root.TryGetProperty("bytes", out var bEl) && bEl.TryGetInt64(out long bytesVal) ? bytesVal : 0,
+                                    TransferId     = root.TryGetProperty("transferId", out var trEl) ? trEl.GetString() ?? "" : ""
+                                };
+
+                                SendIntentReceived?.Invoke(this, intent);
+                                continue;
+                            }
+
                             string host = root.TryGetProperty("hostname",    out var hEl)    ? hEl.GetString()    ?? "" : ip;
                             int    port = root.TryGetProperty("port",        out var portEl) ? portEl.GetInt32()       : FileTransferService.DefaultPort;
                             int    pp   = root.TryGetProperty("pairPort",    out var ppEl)   ? ppEl.GetInt32()         : PairingService.PairingPort;
@@ -219,6 +329,7 @@ namespace Dosyaktar.Services
                             string ver  = root.TryGetProperty("version",     out var verEl)  ? verEl.GetString()  ?? "" : "";
                             bool   recv = root.TryGetProperty("isReceiving", out var recvEl) && recvEl.GetBoolean();
                             bool   wifi = root.TryGetProperty("isWifi",      out var wifiEl) && wifiEl.GetBoolean();
+                            string avatar = root.TryGetProperty("avatar",    out var avHello) ? avHello.GetString() ?? AvatarCatalog.DefaultId : AvatarCatalog.DefaultId;
 
                             // Kendi yayınını yoksay. Yeni sürümler süreç kimliği taşır;
                             // aynı makinedeki ikinci örnek böylece gerçek bir eş sayılır.
@@ -262,18 +373,24 @@ namespace Dosyaktar.Services
 
                                 existing.IsReceiving = recv;
                                 existing.LastSeen    = DateTime.UtcNow;
-                                changed = wasReceiving != recv || moved;
+
+                                bool avatarChanged = !string.Equals(existing.AvatarId, avatar, StringComparison.Ordinal);
+                                if (avatarChanged) existing.AvatarId = avatar;
+
+                                changed = wasReceiving != recv || moved || avatarChanged;
                             }
                             else
                             {
                                 var peer = new DiscoveredPeer
                                 {
                                     Hostname    = host,
+                                    InstanceId  = inst,
                                     IP          = ip,
                                     Port        = port,
                                     PairPort    = pp,
                                     Version     = ver,
                                     IsWifi      = wifi,
+                                    AvatarId    = avatar,
                                     IsReceiving = recv,
                                     LastSeen    = DateTime.UtcNow
                                 };
