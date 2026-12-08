@@ -18,7 +18,56 @@
 <meta name="twitter:description" content="Files, folders and installed games between Windows PCs on the same network. No internet, no account, no ads." />
 <meta name="twitter:image" content="https://muhammertasci11.github.io/Dosyaktar/og.png" />
 <meta name="theme-color" content="#ffffff" />
+<meta name="author" content="Muhammer Taşçı" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://muhammertasci11.github.io/Dosyaktar/" />
+<link rel="me" href="https://github.com/muhammertasci11" />
 <link rel="icon" href="icon.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://muhammertasci11.github.io/Dosyaktar/#website",
+      "url": "https://muhammertasci11.github.io/Dosyaktar/",
+      "name": "Dosyaktar",
+      "description": "Transfer files, folders and installed games between Windows PCs on the same network.",
+      "inLanguage": ["tr", "en", "de", "fr", "es", "ja"],
+      "publisher": { "@id": "https://muhammertasci11.github.io/Dosyaktar/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://muhammertasci11.github.io/Dosyaktar/#person",
+      "name": "Muhammer Taşçı",
+      "url": "https://github.com/muhammertasci11",
+      "sameAs": ["https://github.com/muhammertasci11"],
+      "jobTitle": "Mechatronics engineering student, software and automation developer"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://muhammertasci11.github.io/Dosyaktar/#app",
+      "name": "Dosyaktar",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "File Transfer",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareVersion": "2.5.1",
+      "fileSize": "77.4 MB",
+      "url": "https://muhammertasci11.github.io/Dosyaktar/",
+      "downloadUrl": "https://github.com/muhammertasci11/Dosyaktar/releases/latest",
+      "releaseNotes": "https://github.com/muhammertasci11/Dosyaktar/releases/tag/v2.5.1",
+      "description": "Transfer files, folders and installed games between Windows PCs on the same network. No internet, no account, no ads. One self-contained EXE in six languages.",
+      "inLanguage": ["tr", "en", "de", "fr", "es", "ja"],
+      "isAccessibleForFree": true,
+      "license": "https://github.com/muhammertasci11/Dosyaktar/blob/main/LICENSE",
+      "keywords": "LAN file transfer, game transfer, Windows, WPF, C#, .NET 8",
+      "author": { "@id": "https://muhammertasci11.github.io/Dosyaktar/#person" },
+      "sameAs": ["https://github.com/muhammertasci11/Dosyaktar"],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  ]
+}
+</script>
 <style>
 :root{
   --ink:#0b1220;
@@ -213,6 +262,8 @@ h1{
 .foot-links{display:flex; flex-wrap:wrap; gap:18px}
 .foot-links a{color:var(--ink-2)}
 .foot-links a:hover{color:var(--accent)}
+.site-footer p a{color:var(--ink-2); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:2px}
+.site-footer p a:hover{color:var(--accent); text-decoration-color:currentColor}
 .foot-langs{display:flex; flex-wrap:wrap; gap:6px; margin:24px 0 18px; padding-top:20px; border-top:1px solid var(--line-soft)}
 .foot-langs button{
   font:inherit; font-size:12.5px; font-weight:600; color:var(--ink-3);
@@ -440,7 +491,7 @@ html[lang="de"] .lede,html[lang="de"] .feature p,html[lang="de"] .step p{hyphens
       </div>
     </div>
     <div class="foot-langs" id="footLangs" role="group" aria-label="Language"></div>
-    <p><span data-i18n="foot.made">Built by Muhammer Taşçı</span> · .NET 8 / WPF · © 2026</p>
+    <p><a href="https://github.com/muhammertasci11" rel="me" data-i18n="foot.made">Built by Muhammer Taşçı</a> · .NET 8 / WPF · © 2026</p>
   </div>
 </footer>
 
