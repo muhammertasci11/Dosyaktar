@@ -30,8 +30,8 @@ Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jus
 
 - **Fichier** — `Dosyaktar.exe`
 - **Version** — 2.5.0
-- **Taille** — 77.4 MB (77,365,866 bytes)
-- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
+- **Taille** — 77.4 MB (77,366,325 bytes)
+- **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **Système** — Windows 10 / 11 (x64)
 
 **[Télécharger Dosyaktar v2.5.0](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
@@ -48,7 +48,7 @@ Le mode flash découpe les fichiers en blocs de 8 Mo et les transporte sur **jus
 
 ## En action
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 4 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 6 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
 
 <sub>Enregistré avec deux fenêtres Dosyaktar sur une même machine : choisir l’appareil, envoyer, accepter, terminé.</sub>
 

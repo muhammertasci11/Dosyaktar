@@ -1327,12 +1327,15 @@ namespace Dosyaktar
                     {
                         string root = CommonTopFolder(dir, saved);
                         bool folder = !string.Equals(root, dir, StringComparison.OrdinalIgnoreCase);
+                        int fileCount = saved?.Count ?? 0;
 
-                        entry.Title      = folder ? Path.GetFileName(root) : "{0} dosya";
-                        entry.TitleCount = folder ? 0 : saved?.Count ?? 0;
+                        entry.Title      = folder
+                            ? Path.GetFileName(root)
+                            : (fileCount > 0 ? "{0} dosya" : Loc.S("Gelen dosyalar"));
+                        entry.TitleCount = folder ? 0 : fileCount;
                         entry.Detail     = folder
                             ? Loc.F("{0} · klasör", peer)
-                            : (saved is { Count: > 0 } ? FileTransferService.FormatSize(saved.Sum(SafeSize)) : dir);
+                            : (fileCount > 0 ? FileTransferService.FormatSize(saved!.Sum(SafeSize)) : dir);
                         entry.Path       = folder ? root : dir;
                         entry.Kind       = folder ? HistoryKind.Folder : HistoryKind.File;
                     }

@@ -30,8 +30,8 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 
 - **Dosya** — `Dosyaktar.exe`
 - **Sürüm** — 2.5.0
-- **Boyut** — 77.4 MB (77,365,866 bytes)
-- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
+- **Boyut** — 77.4 MB (77,366,325 bytes)
+- **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **Sistem** — Windows 10 / 11 (x64)
 
 **[Dosyaktar v2.5.0 indir](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
@@ -48,7 +48,7 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 
 ## Çalışırken
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 4 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 6 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
 
 <sub>Tek makinede iki Dosyaktar penceresinden kaydedildi: cihazı seç, gönder, kabul et, bitti.</sub>
 

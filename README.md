@@ -30,8 +30,8 @@ Flash mode splits files into 8 MB chunks and carries them over **up to 32 parall
 
 - **File** — `Dosyaktar.exe`
 - **Version** — 2.5.0
-- **Size** — 77.4 MB (77,365,866 bytes)
-- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
+- **Size** — 77.4 MB (77,366,325 bytes)
+- **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **System** — Windows 10 / 11 (x64)
 
 **[Download Dosyaktar v2.5.0](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
@@ -48,7 +48,7 @@ Flash mode splits files into 8 MB chunks and carries them over **up to 32 parall
 
 ## In action
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 4 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 6 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
 
 <sub>Recorded from two Dosyaktar windows on one machine: pick the device, send, accept, done.</sub>
 

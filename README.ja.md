@@ -30,8 +30,8 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 
 - **ファイル** — `Dosyaktar.exe`
 - **バージョン** — 2.5.0
-- **サイズ** — 77.4 MB (77,365,866 bytes)
-- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
+- **サイズ** — 77.4 MB (77,366,325 bytes)
+- **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **対応 OS** — Windows 10 / 11 (x64)
 
 **[Dosyaktar v2.5.0 をダウンロード](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
@@ -48,7 +48,7 @@ Dosyaktar は、同じ Wi-Fi または Ethernet 上の Windows PC 間でファ�
 
 ## 動作の様子
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="1 台の PC で Dosyaktar を 2 つ起動した様子: 近くのデバイスが表示され、4 GB のファイルを送信し、相手側が 6 桁の PIN を承認すると、進行状況バーが伸びてステータスバーに“Transfer complete”と表示されます。" />
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="1 台の PC で Dosyaktar を 2 つ起動した様子: 近くのデバイスが表示され、6 GB のファイルを送信し、相手側が 6 桁の PIN を承認すると、進行状況バーが伸びてステータスバーに“Transfer complete”と表示されます。" />
 
 <sub>1 台の PC で Dosyaktar を 2 つ起動して録画: デバイスを選び、送信し、相手が承認すれば完了です。</sub>
 

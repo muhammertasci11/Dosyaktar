@@ -30,8 +30,8 @@ Der Flash-Modus teilt Dateien in 8-MB-Blöcke und überträgt sie über **bis zu
 
 - **Datei** — `Dosyaktar.exe`
 - **Version** — 2.5.0
-- **Größe** — 77.4 MB (77,365,866 bytes)
-- **SHA-256** — `BF548C436EE45CA0FA36E01F7C95CA52A1826F149F7B5A9C9C8D55E86726B085`
+- **Größe** — 77.4 MB (77,366,325 bytes)
+- **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **System** — Windows 10 / 11 (x64)
 
 **[Dosyaktar v2.5.0 herunterladen](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.0/Dosyaktar.exe)**
@@ -48,7 +48,7 @@ Der Flash-Modus teilt Dateien in 8-MB-Blöcke und überträgt sie über **bis zu
 
 ## In Aktion
 
-<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Zwei Dosyaktar-Fenster auf einem Rechner: ein Gerät in der Nähe erscheint, eine 4-GB-Datei wird gesendet, die Gegenseite bestätigt die 6-stellige PIN, der Fortschrittsbalken füllt sich und die Statusleiste zeigt „Transfer complete“." />
+<img src="docs/shots/dosyaktar-demo.gif" width="100%" alt="Zwei Dosyaktar-Fenster auf einem Rechner: ein Gerät in der Nähe erscheint, eine 6-GB-Datei wird gesendet, die Gegenseite bestätigt die 6-stellige PIN, der Fortschrittsbalken füllt sich und die Statusleiste zeigt „Transfer complete“." />
 
 <sub>Aufgenommen mit zwei Dosyaktar-Fenstern auf einem Rechner: Gerät wählen, senden, annehmen, fertig.</sub>
 

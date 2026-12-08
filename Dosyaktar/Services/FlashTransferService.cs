@@ -412,6 +412,7 @@ namespace Dosyaktar.Services
                     : saveRoot + Path.DirectorySeparatorChar;
 
                 fileHandles = new Dictionary<int, SafeFileHandle>();
+                var savedPaths = new List<string>(fileDict.Count);
 
                 foreach (var fd in fileDict)
                 {
@@ -424,6 +425,7 @@ namespace Dosyaktar.Services
                     var handle = File.OpenHandle(safePath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite, FileOptions.Asynchronous);
                     RandomAccess.SetLength(handle, fd.Size); // SSD fragmantasyonunu engeller
                     fileHandles[fd.Id] = handle;
+                    savedPaths.Add(safePath);
                 }
 
                 OnStatus(Loc.F("Flash Modu: Dinleniyor (Port {0})…", dataPort));
@@ -593,7 +595,10 @@ namespace Dosyaktar.Services
                     firstName, fileDict.Count, fileDict.Count));
                 OnStatus(Loc.S("✓ Dosyalar başarıyla birleştirildi."));
 
-                return new TransferResult(true, Loc.S("Flash transfer başarılı."));
+                return new TransferResult(true, Loc.S("Flash transfer başarılı."))
+                {
+                    SavedPaths = savedPaths
+                };
             }
             catch (Exception ex)
             {
