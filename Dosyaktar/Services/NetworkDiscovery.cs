@@ -14,6 +14,13 @@ using System.Net.NetworkInformation;
 namespace Dosyaktar.Services
 {
     // ─── Keşfedilen cihaz bilgisi ─────────────────────────────────────────────
+    /// <summary>
+    /// Bir eşin duyurduğu tek bir adres: hangi bağlantı türünden geldiği ve
+    /// en son ne zaman duyulduğu. Aynı süreç Ethernet ve Wi-Fi'dan ayrı ayrı
+    /// duyuru yapar; kartta hangi adresin gösterileceği bu kayıtlardan seçilir.
+    /// </summary>
+    public readonly record struct PeerAddress(string Link, DateTime LastSeen);
+
     public sealed class DiscoveredPeer
     {
         public string Hostname   { get; init; } = string.Empty;
@@ -27,6 +34,14 @@ namespace Dosyaktar.Services
         public string ConnectionIcon => IsWifi ? "\uE701" : "\uE839";
         public bool   IsReceiving { get; set; }   // "Almaya Başla" modunda mı?
         public DateTime LastSeen  { get; set; }
+
+        /// <summary>
+        /// Bu eşin duyurduğu tüm adresler (IP → bağlantı türü ve tazelik).
+        /// Kullanıcıya gösterilmez; Ethernet adresi varken Wi-Fi adresinde
+        /// takılı kalmamak için adres seçiminde kullanılır.
+        /// </summary>
+        public ConcurrentDictionary<string, PeerAddress> Addresses { get; } =
+            new(StringComparer.Ordinal);
 
         public string DisplayName =>
             string.IsNullOrEmpty(Hostname) ? IP : Hostname;
@@ -70,6 +85,11 @@ namespace Dosyaktar.Services
         public  const int DiscoveryPort  = 5002;
         private const int BroadcastMs   = 2000;
         private const int PeerTimeoutMs = 8000;
+
+        // Bir adresin "canlı" sayılması için son duyurudan bu kadar süre geçmeli.
+        // Duyuru aralığı 2 sn; tek paket kaybı adresi hemen düşürmesin.
+        private const int AddressTtlMs       = 6000;
+        private const int AddressRetentionMs = 120_000;
 
         // ── Olaylar ───────────────────────────────────────────────────────────
         /// <summary>Peer listesi değiştiğinde (eklenme/çıkarılma/güncelleme) tetiklenir.</summary>
@@ -178,27 +198,27 @@ namespace Dosyaktar.Services
         /// Aynı ağdaki tüm arayüzlerden tek bir UDP broadcast paketi yollar.
         /// Duyuru, "şimdi gönderiyorum" sinyali ve gelecekteki hafif mesajlar
         /// aynı yolu kullanır.
+        ///
+        /// Her arayüz için hem sınırlı broadcast (255.255.255.255) hem de o
+        /// arayüzün alt ağ broadcast'i (ör. 192.168.1.255) gönderilir. Sınırlı
+        /// broadcast bazı sürücülerde/anahtarlarda yalnızca varsayılan karta
+        /// düşebiliyor; alt ağ adresi rotayı arayüze sabitler. Böylece Ethernet
+        /// bağlı cihaz, Wi-Fi açıkken de duyurusunu Ethernet'ten yapar.
         /// </summary>
         private async Task BroadcastPayloadAsync(object payload, CancellationToken ct)
         {
-            var endpoint = new IPEndPoint(IPAddress.Broadcast, DiscoveryPort);
-
-            var interfaces = NetworkInterface.GetAllNetworkInterfaces()
-                .Where(n => n.OperationalStatus == OperationalStatus.Up &&
-                            n.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
-                            !n.Description.Contains("Virtual") &&
-                            !n.Description.Contains("Hyper-V") &&
-                            !n.Name.Contains("vEthernet") &&
-                            !n.Name.Contains("WSL"));
-
-            foreach (var nic in interfaces)
+            foreach (var nic in GetBroadcastInterfaces())
             {
                 ct.ThrowIfCancellationRequested();
                 bool isWifi = nic.NetworkInterfaceType == NetworkInterfaceType.Wireless80211;
+                string link = isWifi ? "wifi"
+                            : nic.NetworkInterfaceType == NetworkInterfaceType.Ethernet ? "ethernet"
+                            : "other";
 
                 foreach (var addr in nic.GetIPProperties().UnicastAddresses)
                 {
                     if (addr.Address.AddressFamily != AddressFamily.InterNetwork) continue;
+                    if (IPAddress.IsLoopback(addr.Address)) continue;
 
                     try
                     {
@@ -212,6 +232,7 @@ namespace Dosyaktar.Services
                             ["version"]     = UpdateService.GetCurrentVersion().ToString(),
                             ["isReceiving"] = _isReceiving,
                             ["isWifi"]      = isWifi,
+                            ["link"]        = link,
                             ["avatar"]      = AvatarId
                         };
 
@@ -226,12 +247,70 @@ namespace Dosyaktar.Services
 
                         using var udp = new UdpClient(new IPEndPoint(addr.Address, 0));
                         udp.EnableBroadcast = true;
-                        await udp.SendAsync(data, data.Length, endpoint);
+
+                        foreach (var dest in BroadcastTargets(addr.Address, addr.PrefixLength))
+                        {
+                            try { await udp.SendAsync(data, data.Length, new IPEndPoint(dest, DiscoveryPort)); }
+                            catch { /* Bazı IP'ler broadcast'e izin vermeyebilir, yut */ }
+                        }
                     }
                     catch (OperationCanceledException) { throw; }
                     catch { /* Bazı IP'ler broadcast'e izin vermeyebilir, yut */ }
                 }
             }
+        }
+
+        /// <summary>
+        /// Keşif yayınına katılan arayüzler. Sanal/tünel kartları (Hyper-V,
+        /// VirtualBox, WSL, VPN) dışarıda kalır; ad karşılaştırması büyük/küçük
+        /// harf duyarsızdır ki "VirtualBox Host-Only" gibi adlar kaçmasın.
+        /// </summary>
+        private static IEnumerable<NetworkInterface> GetBroadcastInterfaces() =>
+            NetworkInterface.GetAllNetworkInterfaces()
+                .Where(n => n.OperationalStatus == OperationalStatus.Up &&
+                            n.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
+                            !IsVirtualInterface(n));
+
+        private static bool IsVirtualInterface(NetworkInterface nic)
+        {
+            string label = ((nic.Name ?? "") + " " + (nic.Description ?? "")).ToLowerInvariant();
+            return label.Contains("virtual") || label.Contains("hyper-v") ||
+                   label.Contains("vethernet") || label.Contains("wsl") ||
+                   label.Contains("vmware") || label.Contains("tailscale") ||
+                   label.Contains("zerotier") || label.Contains("wintun") ||
+                   label.Contains("tunnel") || label.Contains("bluetooth");
+        }
+
+        /// <summary>
+        /// Bir arayüz için gönderilecek broadcast adresleri: sınırlı broadcast
+        /// ve (varsa) alt ağ yönlendirmeli broadcast. /31 ve /32'de yönlendirmeli
+        /// broadcast yoktur; sınırlı broadcast yeterlidir.
+        /// </summary>
+        private static IEnumerable<IPAddress> BroadcastTargets(IPAddress address, int prefixLength)
+        {
+            yield return IPAddress.Broadcast;
+
+            if (prefixLength is < 1 or > 30) yield break;
+
+            uint host = ToUInt32(address);
+            uint mask = 0xFFFFFFFFu << (32 - prefixLength);
+            uint directed = (host & mask) | ~mask;
+            if (directed == 0xFFFFFFFFu) yield break;
+
+            yield return new IPAddress(new[]
+            {
+                (byte)(directed >> 24),
+                (byte)(directed >> 16),
+                (byte)(directed >> 8),
+                (byte)directed
+            });
+        }
+
+        private static uint ToUInt32(IPAddress address)
+        {
+            byte[] bytes = address.GetAddressBytes();
+            return ((uint)bytes[0] << 24) | ((uint)bytes[1] << 16) |
+                   ((uint)bytes[2] << 8)  | bytes[3];
         }
 
         /// <summary>
@@ -331,6 +410,12 @@ namespace Dosyaktar.Services
                             bool   wifi = root.TryGetProperty("isWifi",      out var wifiEl) && wifiEl.GetBoolean();
                             string avatar = root.TryGetProperty("avatar",    out var avHello) ? avHello.GetString() ?? AvatarCatalog.DefaultId : AvatarCatalog.DefaultId;
 
+                            // Bağlantı türü: yeni sürümler "link" alanını yollar (ethernet/wifi/other).
+                            // Eski sürümlerde yalnızca isWifi vardır; ona düşülür.
+                            string link = root.TryGetProperty("link", out var linkEl)
+                                ? linkEl.GetString() ?? (wifi ? "wifi" : "ethernet")
+                                : (wifi ? "wifi" : "ethernet");
+
                             // Kendi yayınını yoksay. Yeni sürümler süreç kimliği taşır;
                             // aynı makinedeki ikinci örnek böylece gerçek bir eş sayılır.
                             // Kimlik yoksa (eski sürüm) IP karşılaştırmasına düşülür.
@@ -350,6 +435,7 @@ namespace Dosyaktar.Services
                             // duyuru yapar, listede tek satır kalmalı. Kimlik yoksa (eski
                             // sürüm) IP:port'a düşülür — aynı makinedeki iki örnek ayrı satır olur.
                             string key = inst.Length > 0 ? "i:" + inst : ip + ":" + port;
+                            var now = DateTime.UtcNow;
 
                             bool changed;
                             if (_peers.TryGetValue(key, out var existing))
@@ -357,22 +443,29 @@ namespace Dosyaktar.Services
                                 bool wasReceiving = existing.IsReceiving;
                                 bool moved = false;
 
-                                // Aynı örnek başka bir ağ kartından da duyuruluyorsa, yerel ağda
-                                // erişilebilen adrese geç — ama zaten erişilebilir bir adres varken
-                                // her duyuruda adres değiştirme, yoksa liste sürekli yeniden çizilir.
-                                if (!string.Equals(existing.IP, ip, StringComparison.Ordinal) &&
-                                    NetworkManager.IsInLocalSubnet(ip) &&
-                                    !NetworkManager.IsInLocalSubnet(existing.IP))
+                                // Duyurulan adresi kaydet. Ethernet ve Wi-Fi duyuruları
+                                // ayrı adreslerdir; hangisinin gösterileceğine aşağıda
+                                // tazelik + bağlantı türü karar verir.
+                                existing.Addresses[ip] = new PeerAddress(link, now);
+                                PruneAddresses(existing, now);
+
+                                // Aynı örnek başka bir ağ kartından da duyuruluyorsa
+                                // erişilebilir ve daha hızlı adrese geç: kablolu (Ethernet),
+                                // yerel alt ağdaki ve hâlâ canlı adres Wi-Fi'yi yener.
+                                // Adres değişmediyse liste her duyuruda yeniden çizilmez.
+                                string best = PickBestAddress(existing, now);
+                                if (!string.Equals(existing.IP, best, StringComparison.Ordinal))
                                 {
-                                    existing.IP       = ip;
+                                    existing.IP       = best;
                                     existing.Port     = port;
                                     existing.PairPort = pp;
-                                    existing.IsWifi   = wifi;
+                                    existing.IsWifi   = existing.Addresses.TryGetValue(best, out var bestInfo)
+                                                        && string.Equals(bestInfo.Link, "wifi", StringComparison.Ordinal);
                                     moved = true;
                                 }
 
                                 existing.IsReceiving = recv;
-                                existing.LastSeen    = DateTime.UtcNow;
+                                existing.LastSeen    = now;
 
                                 bool avatarChanged = !string.Equals(existing.AvatarId, avatar, StringComparison.Ordinal);
                                 if (avatarChanged) existing.AvatarId = avatar;
@@ -389,11 +482,12 @@ namespace Dosyaktar.Services
                                     Port        = port,
                                     PairPort    = pp,
                                     Version     = ver,
-                                    IsWifi      = wifi,
+                                    IsWifi      = string.Equals(link, "wifi", StringComparison.Ordinal),
                                     AvatarId    = avatar,
                                     IsReceiving = recv,
-                                    LastSeen    = DateTime.UtcNow
+                                    LastSeen    = now
                                 };
+                                peer.Addresses[ip] = new PeerAddress(link, now);
                                 _peers[key] = peer;
                                 Log(Loc.F("Yeni cihaz: {0} ({1})", host, ip));
                                 changed = true;
@@ -456,6 +550,60 @@ namespace Dosyaktar.Services
         // ═════════════════════════════════════════════════════════════════════
         //  Yardımcılar
         // ═════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        /// Bir eş için gösterilecek adresi seçer. Aday adresler son
+        /// <see cref="AddressTtlMs"/> içinde duyulmuş olmalıdır. Kablolu adres
+        /// her zaman Wi-Fi'yi yener (duyuru o karttan geldiyse kart ayaktadır ve
+        /// daha hızlıdır); eşit bağlantı türünde yerel alt ağdaki adres öne
+        /// geçer. Eşit puanda mevcut adres korunur — liste titremez.
+        /// </summary>
+        private static string PickBestAddress(DiscoveredPeer peer, DateTime now)
+        {
+            string bestIp   = peer.IP;
+            int    bestRank = AddressRank(peer, bestIp, now);
+
+            foreach (var pair in peer.Addresses)
+            {
+                int rank = AddressRank(peer, pair.Key, now);
+                if (rank > bestRank)
+                {
+                    bestIp   = pair.Key;
+                    bestRank = rank;
+                }
+            }
+
+            return bestIp;
+        }
+
+        private static int AddressRank(DiscoveredPeer peer, string ip, DateTime now)
+        {
+            if (!peer.Addresses.TryGetValue(ip, out var info)) return int.MinValue;
+            if (now - info.LastSeen > TimeSpan.FromMilliseconds(AddressTtlMs)) return int.MinValue;
+
+            int score = info.Link switch
+            {
+                "ethernet" => 4,
+                "wifi"     => 2,
+                _          => 1
+            };
+            if (NetworkManager.IsInLocalSubnet(ip)) score += 1;
+            return score;
+        }
+
+        /// <summary>
+        /// Uzun süre duyulmayan adres kayıtlarını temizler (DHCP ile adres
+        /// değiştiren eşlerde sözlük büyümesin); gösterilen adres her zaman kalır.
+        /// </summary>
+        private static void PruneAddresses(DiscoveredPeer peer, DateTime now)
+        {
+            foreach (var pair in peer.Addresses)
+            {
+                if (pair.Key == peer.IP) continue;
+                if (now - pair.Value.LastSeen > TimeSpan.FromMilliseconds(AddressRetentionMs))
+                    peer.Addresses.TryRemove(pair.Key, out _);
+            }
+        }
 
         public IReadOnlyList<DiscoveredPeer> GetPeers() =>
             new List<DiscoveredPeer>(_peers.Values);

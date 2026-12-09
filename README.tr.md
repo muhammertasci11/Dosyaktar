@@ -7,7 +7,7 @@
 **Yerel ağda dosya, klasör ve kurulu oyun transferi. İnternet yok, hesap yok, reklam yok.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.1/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.2/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 ## İndir
 
 - **Dosya** — `Dosyaktar.exe`
-- **Sürüm** — 2.5.1
+- **Sürüm** — 2.5.2
 - **Boyut** — 77.4 MB (77,366,325 bytes)
 - **SHA-256** — `7B573AEF9D3FDF146BF535DE4B0CE61B5C9D0E21F2702D77B4E6015A1F6C2FC9`
 - **Sistem** — Windows 10 / 11 (x64)
 
-**[Dosyaktar v2.5.1 indir](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.1/Dosyaktar.exe)**
+**[Dosyaktar v2.5.2 indir](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.2/Dosyaktar.exe)**
 
 > İki bilgisayarda da aynı sürüm çalışmalı. İlk açılışta uygulama, LAN portları için Windows Firewall kuralı eklemek üzere bir kez yönetici izni ister.
 
@@ -48,7 +48,7 @@ Flash modu dosyaları 8 MB'lik parçalara bölüp **en fazla 32 paralel TCP kana
 
 ## Çalışırken
 
-<img src="docs/shots/dosyaktar-demo.gif?v=2.5.1" width="100%" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 6 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.2" width="100%" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 6 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
 
 <sub>Tek makinede iki Dosyaktar penceresinden kaydedildi: cihazı seç, gönder, kabul et, bitti.</sub>
 

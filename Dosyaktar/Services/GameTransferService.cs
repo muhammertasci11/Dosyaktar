@@ -186,7 +186,18 @@ namespace Dosyaktar.Services
             {
                 if (!keepMetaOnFailure) CleanupMeta(receivedDir, meta);
                 return new GameInstallResult(false,
-                    Loc.S("Oyun klasörü beklenen yerde değil; dosyalar indirme klasöründe kaldı."));
+                    Loc.F("Oyun klasörü beklenen yerde değil: {0}. Dosyalar indirme klasöründe: {1}",
+                           staging, receivedDir));
+            }
+
+            // Boş paket "kuruldu" sayılmaz: hedefte içi boş bir klasör bırakıp
+            // oyunu kütüphaneye eklemek, kullanıcıya kayıp bir kurulum gösterir.
+            if (!HasFiles(staging))
+            {
+                if (!keepMetaOnFailure) CleanupMeta(receivedDir, meta);
+                return new GameInstallResult(false,
+                    Loc.F("{0} klasörü boş geldi: {1}. Dosyalar indirme klasöründe: {2}",
+                           meta.Name, staging, receivedDir));
             }
 
             try
@@ -244,9 +255,36 @@ namespace Dosyaktar.Services
                 .ToList();
             if (libraries.Count == 0) libraries.Add(steamRoot);
 
+            // 1) Oyun başka bir kütüphanede kurulu mu? Dosyası olan klasör
+            //    kurulu sayılır: paket yeniden yazılmaz, kayıt temizlenir.
+            //    Dosyası olmayan (boş) klasör ise Steam'ın yarım bıraktığı
+            //    bir kalıntıdır; indirilen paket oraya tamamlanır.
+            string? repairLibrary = null;
+            foreach (string lib in libraries)
+            {
+                string libApps = Path.Combine(lib, "steamapps");
+                string libAcf = Path.Combine(libApps, meta.Steam.AcfName);
+                if (!File.Exists(libAcf)) continue;
+
+                var installed = SteamManifest.Parse(libAcf);
+                if (installed == null) continue;
+
+                string existing = Path.Combine(libApps, "common",
+                    string.IsNullOrWhiteSpace(installed.InstallDir)
+                        ? meta.InstallDir
+                        : installed.InstallDir);
+
+                if (HasFiles(existing))
+                    return new GameInstallResult(true,
+                        Loc.F("{0} zaten kurulu: {1}. İndirilen kopya silinmedi: {2}",
+                               meta.Name, existing, staging), existing);
+
+                repairLibrary ??= lib;
+            }
+
             string stagingDrive = Path.GetPathRoot(Path.GetFullPath(staging)) ?? "C:\\";
 
-            string library = libraries
+            string library = repairLibrary ?? libraries
                 .OrderByDescending(lib => string.Equals(
                     Path.GetPathRoot(lib), stagingDrive, StringComparison.OrdinalIgnoreCase))
                 .ThenByDescending(FreeSpace)
@@ -256,22 +294,60 @@ namespace Dosyaktar.Services
             Directory.CreateDirectory(common);
 
             string target = Path.Combine(common, meta.InstallDir);
-            if (Directory.Exists(target))
-                return new GameInstallResult(false,
-                    Loc.F("{0} bu kütüphanede zaten kurulu: {1}", meta.Name, target));
+            bool merged = Directory.Exists(target);
 
-            MoveDirectory(staging, target);
+            if (merged)
+            {
+                // Hedef klasör var: boş ya da eksik bırakılmış olabilir.
+                // Paketten eksik dosyaları ekle, var olan dosyalara dokunma.
+                var (copied, skipped) = MergeDirectory(staging, target);
+
+                if (copied == 0 && skipped == 0)
+                    return new GameInstallResult(false,
+                        Loc.F("{0} klasörü boş: {1}. Dosyalar indirme klasöründe: {2}",
+                               meta.Name, target, staging));
+
+                // Her dosya yerine konduysa indirilen kopya gereksizdir;
+                // korunan (atlanan) dosya varsa kopya yerinde bırakılır.
+                if (skipped == 0)
+                {
+                    try { Directory.Delete(staging, recursive: true); } catch { }
+                }
+            }
+            else
+            {
+                MoveDirectory(staging, target);
+            }
 
             // manifesti kütüphaneye yaz
             string apps = Path.Combine(library, "steamapps");
             Directory.CreateDirectory(apps);
             string acfPath = Path.Combine(apps, meta.Steam.AcfName);
             File.WriteAllText(acfPath,
-                RewriteAcf(meta.Steam.Acf, library, GameLibraryService.MeasureFolder(target)),
+                RewriteAcf(meta.Steam.Acf, library, GameLibraryService.MeasureFolder(target), meta.InstallDir),
                 new UTF8Encoding(false));
 
+            if (merged)
+            {
+                string kept = Directory.Exists(staging)
+                    ? " " + Loc.F("Aynı adlı dosyalar korundu; indirilen kopya: {0}", staging)
+                    : "";
+                return new GameInstallResult(true,
+                    Loc.F("{0} mevcut klasörde tamamlandı: {1}.{2}", meta.Name, target, kept), target);
+            }
+
             return new GameInstallResult(true,
-                Loc.F("{0} Steam kütüphanesine eklendi: {1}", meta.Name, library), target);
+                Loc.F("{0} Steam kütüphanesine eklendi: {1}", meta.Name, target), target);
+        }
+
+        private static bool HasFiles(string folder)
+        {
+            try
+            {
+                return Directory.Exists(folder)
+                    && Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Any();
+            }
+            catch { return false; }
         }
 
         private static long FreeSpace(string path)
@@ -281,23 +357,57 @@ namespace Dosyaktar.Services
         }
 
         /// <summary>
-        /// ACF metnindeki yol, boyut ve durum alanlarını hedef kütüphaneye göre yeniden yazar.
-        /// Diğer tüm alanlar (appid, name, installdir, buildid) korunur.
+        /// ACF metnindeki yol, klasör adı, boyut ve durum alanlarını hedef
+        /// kütüphaneye göre yeniden yazar. Diğer tüm alanlar (appid, name,
+        /// buildid) korunur.
         /// </summary>
-        internal static string RewriteAcf(string acf, string libraryPath, long sizeBytes)
+        internal static string RewriteAcf(string acf, string libraryPath, long sizeBytes,
+                                          string? installDir = null)
         {
             string escaped = libraryPath.Replace("\\", "\\\\");
             var output = new List<string>();
 
+            // SharedDepots bir bloktur: yalnızca anahtar satırını atmak,
+            // geride sahipsiz süslü parantezler bırakır ve ACF bozulur.
+            int dropDepth = 0;
+            bool dropBlock = false;
+
             foreach (var raw in acf.Replace("\r\n", "\n").Split('\n'))
             {
                 string trimmed = raw.TrimStart();
+
+                if (dropDepth > 0)
+                {
+                    if (trimmed.StartsWith("{")) dropDepth++;
+                    else if (trimmed.StartsWith("}")) dropDepth--;
+                    continue;
+                }
+
+                if (dropBlock)
+                {
+                    if (trimmed.StartsWith("{"))
+                    {
+                        dropDepth = 1;
+                        dropBlock = false;
+                    }
+                    continue;
+                }
+
                 int tab = raw.Length - trimmed.Length;
                 string indent = raw[..tab];
 
-                if (trimmed.StartsWith("\"Path\"", StringComparison.OrdinalIgnoreCase))
+                if (trimmed.StartsWith("\"SharedDepots\"", StringComparison.OrdinalIgnoreCase))
+                {
+                    dropBlock = true;
+                }
+                else if (trimmed.StartsWith("\"Path\"", StringComparison.OrdinalIgnoreCase))
                 {
                     output.Add($"{indent}\"Path\"\t\t\"{escaped}\"");
+                }
+                else if (installDir != null
+                      && trimmed.StartsWith("\"installdir\"", StringComparison.OrdinalIgnoreCase))
+                {
+                    output.Add($"{indent}\"installdir\"\t\t\"{installDir}\"");
                 }
                 else if (trimmed.StartsWith("\"SizeOnDisk\"", StringComparison.OrdinalIgnoreCase))
                 {
@@ -308,8 +418,7 @@ namespace Dosyaktar.Services
                     output.Add($"{indent}\"StateFlags\"\t\t\"4\"");
                 }
                 else if (trimmed.StartsWith("\"StagingPath\"", StringComparison.OrdinalIgnoreCase)
-                      || trimmed.StartsWith("\"ContentStatsPath\"", StringComparison.OrdinalIgnoreCase)
-                      || trimmed.StartsWith("\"SharedDepots\"", StringComparison.OrdinalIgnoreCase))
+                      || trimmed.StartsWith("\"ContentStatsPath\"", StringComparison.OrdinalIgnoreCase))
                 {
                     // taşınan oyun için geçersiz alanlar
                 }
@@ -465,6 +574,40 @@ namespace Dosyaktar.Services
                 Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
                 File.Copy(file, dst, overwrite: false);
             }
+        }
+
+        /// <summary>
+        /// Paketi var olan bir klasöre tamamlar: eksik dosyaları ekler, aynı
+        /// adlı dosyaları korur. Dönen sayaçlar kaç dosyanın eklendiğini ve
+        /// kaçının zaten yerinde olduğunu söyler.
+        /// </summary>
+        internal static (int copied, int skipped) MergeDirectory(string source, string target)
+        {
+            Directory.CreateDirectory(target);
+
+            int copied = 0, skipped = 0;
+
+            foreach (var dir in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetRelativePath(source, dir);
+                Directory.CreateDirectory(Path.Combine(target, rel));
+            }
+
+            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            {
+                string dst = Path.Combine(target, Path.GetRelativePath(source, file));
+                if (File.Exists(dst))
+                {
+                    skipped++;
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                File.Copy(file, dst, overwrite: false);
+                copied++;
+            }
+
+            return (copied, skipped);
         }
     }
 }

@@ -11,10 +11,10 @@
     <RootNamespace>Dosyaktar</RootNamespace>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
 
-    <!-- Surum: her release'de artirin (2.5.0 -> 2.5.1) -->
-    <Version>2.5.1</Version>
-    <AssemblyVersion>2.5.1.0</AssemblyVersion>
-    <FileVersion>2.5.1.0</FileVersion>
+    <!-- Surum: her release'de artirin (2.5.0 -> 2.5.2) -->
+    <Version>2.5.2</Version>
+    <AssemblyVersion>2.5.2.0</AssemblyVersion>
+    <FileVersion>2.5.2.0</FileVersion>
     <Product>Dosyaktar</Product>
     <Company>muhammertasci11</Company>
 

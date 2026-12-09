@@ -215,8 +215,10 @@ namespace Dosyaktar.Services
                 {
                     tasks.Add(Task.Run(async () =>
                     {
-                        using var worker = new TcpClient { NoDelay = true, SendBufferSize = 1 << 20 };
+                        using var worker = new TcpClient { NoDelay = true };
                         bool counted = false;
+                        FlashChunk? current = null;
+                        bool chunkSent = false;
                         try
                         {
                             await NetworkManager.ConnectTcpAsync(worker, targetIP, dataPort, token, ConnectTimeoutMs);
@@ -234,6 +236,8 @@ namespace Dosyaktar.Services
                             while (chunkQueue.TryDequeue(out var chunk))
                             {
                                 token.ThrowIfCancellationRequested();
+                                current  = chunk;
+                                chunkSent = false;
                                 Volatile.Write(ref lastFileId, chunk.FileId);
 
                                 // 2 = Data chunk: 17 baytlık tek paket, tek syscall.
@@ -278,6 +282,9 @@ namespace Dosyaktar.Services
                                 {
                                     Interlocked.Increment(ref completedFiles);
                                 }
+
+                                chunkSent = true;
+                                current   = null;
                             }
 
                             // 3 = Bitti
@@ -286,7 +293,15 @@ namespace Dosyaktar.Services
                         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
                         catch (Exception ex)
                         {
-                            // Kanal koptu: eksik parçalar aşağıda sayılır, sessizce yutulmaz.
+                            // Kanal koptu. O anda taşınan parça gönderilmediyse kuyruğa
+                            // geri konur: kalan kanallar onu tamamlar, tüm aktarım
+                            // tek bir kopan bağlantı yüzünden eksik kalmaz.
+                            if (!chunkSent && current is not null && !token.IsCancellationRequested)
+                            {
+                                chunkQueue.Enqueue(current);
+                                Volatile.Write(ref lastFileId, current.FileId);
+                            }
+
                             Interlocked.Increment(ref failedWorkers);
                             Interlocked.CompareExchange(ref firstWorkerError, ex.Message, null);
                         }
@@ -384,7 +399,7 @@ namespace Dosyaktar.Services
             var token = _cts.Token;
 
             TcpListener? workerListener = null;
-            Dictionary<int, SafeFileHandle>? fileHandles = null;
+            ConcurrentDictionary<int, SafeFileHandle>? openedHandles = null;
 
             try
             {
@@ -403,15 +418,18 @@ namespace Dosyaktar.Services
                 masterWriter.Write(dataPort);
                 await masterClient.GetStream().FlushAsync(token);
 
-                OnStatus(Loc.F("Flash Modu: Ön tahsis yapılıyor ({0} dosya)…", fileDict.Count));
+                OnStatus(Loc.F("Flash Modu: {0} dosya hazırlanıyor…", fileDict.Count));
 
-                // Dosyaları önceden oluştur ve boyutlandır (Pre-allocation)
+                // Dosya yollarını doğrula; disk işlemi yapma. Büyük bir oyun
+                // klasöründe on binlerce dosyayı aktarımdan önce açmak dakikalar
+                // sürüyordu ve gönderen 0%'da bekliyordu. Artık her dosya ilk
+                // parçası geldiğinde açılır; 32 kanal aynı anda açabilir.
                 string saveRoot = Path.GetFullPath(saveDirectory);
                 string saveRootWithSep = saveRoot.EndsWith(Path.DirectorySeparatorChar)
                     ? saveRoot
                     : saveRoot + Path.DirectorySeparatorChar;
 
-                fileHandles = new Dictionary<int, SafeFileHandle>();
+                var filePaths = new Dictionary<int, string>(fileDict.Count);
                 var savedPaths = new List<string>(fileDict.Count);
 
                 foreach (var fd in fileDict)
@@ -420,13 +438,39 @@ namespace Dosyaktar.Services
                     if (!safePath.StartsWith(saveRootWithSep, StringComparison.OrdinalIgnoreCase))
                         throw new IOException(Loc.S("Geçersiz dosya yolu: ") + fd.RelativePath);
 
-                    Directory.CreateDirectory(Path.GetDirectoryName(safePath)!);
-
-                    var handle = File.OpenHandle(safePath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite, FileOptions.Asynchronous);
-                    RandomAccess.SetLength(handle, fd.Size); // SSD fragmantasyonunu engeller
-                    fileHandles[fd.Id] = handle;
+                    filePaths[fd.Id] = safePath;
                     savedPaths.Add(safePath);
                 }
+
+                var fileById = fileDict.ToDictionary(f => f.Id);
+                var fileHandleTasks = new ConcurrentDictionary<int, Lazy<Task<SafeFileHandle>>>();
+                openedHandles = new ConcurrentDictionary<int, SafeFileHandle>();
+
+                Task<SafeFileHandle> OpenFile(int id)
+                {
+                    var fd = fileById[id];
+                    string path = filePaths[id];
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+                    var handle = File.OpenHandle(path, FileMode.Create, FileAccess.Write,
+                        FileShare.ReadWrite, FileOptions.Asynchronous);
+                    try
+                    {
+                        RandomAccess.SetLength(handle, fd.Size); // SSD fragmantasyonunu engeller
+                        openedHandles[id] = handle;
+                        return Task.FromResult(handle);
+                    }
+                    catch
+                    {
+                        handle.Dispose();
+                        throw;
+                    }
+                }
+
+                Lazy<Task<SafeFileHandle>> HandleFor(int id) =>
+                    fileHandleTasks.GetOrAdd(id, i => new Lazy<Task<SafeFileHandle>>(
+                        () => Task.Run(() => OpenFile(i)),
+                        LazyThreadSafetyMode.ExecutionAndPublication));
 
                 OnStatus(Loc.F("Flash Modu: Dinleniyor (Port {0})…", dataPort));
 
@@ -531,6 +575,15 @@ namespace Dosyaktar.Services
                                         int length = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(13));
                                         Volatile.Write(ref lastFileId, fileId);
 
+                                        // Eski bir gönderen daha büyük parça yollayabilir;
+                                        // tampon parça boyuna göre büyür, sabit boyuta takılmaz.
+                                        const int MaxChunkLength = 64 * 1024 * 1024;
+                                        if (fileId < 0 || fileId >= fileSizes.Length ||
+                                            offset < 0 || length < 0 || length > MaxChunkLength)
+                                            throw new IOException(Loc.S("Geçersiz parça başlığı."));
+                                        if (length > buffer.Length)
+                                            buffer = new byte[length];
+
                                         if (length > 0)
                                         {
                                             // Parçayı belleğe oku
@@ -546,9 +599,15 @@ namespace Dosyaktar.Services
                                                 threadProgressDict[threadId] = (readTotal * 100.0) / length;
                                             }
 
-                                            // Diske yaz
-                                            var handle = fileHandles[fileId];
+                                            // Diske yaz — dosya ilk parçada açılır, 32 kanal
+                                            // birbirini beklemeden farklı dosyalara yazabilir.
+                                            var handle = await HandleFor(fileId).Value;
                                             await RandomAccess.WriteAsync(handle, mem, offset, token);
+                                        }
+                                        else
+                                        {
+                                            // Boş dosya: hiç veri gelmese de diskte oluşmalı.
+                                            _ = await HandleFor(fileId).Value;
                                         }
 
                                         Interlocked.Add(ref totalReceived, length);
@@ -583,8 +642,8 @@ namespace Dosyaktar.Services
                         Loc.F("{0}. Dosyalar eksik, yeniden gönderin.", FileTransferService.FormatSize(totalBytes)));
 
                 // Dosyaları kapat (ACK'ten önce: alıcı "hazır" dediğinde diskte tam olsun)
-                foreach (var h in fileHandles.Values) h.Dispose();
-                fileHandles.Clear();
+                foreach (var h in openedHandles.Values) h.Dispose();
+                openedHandles.Clear();
 
                 // Master'a ACK dön
                 masterWriter.Write((byte)1);
@@ -610,9 +669,9 @@ namespace Dosyaktar.Services
                 workerListener?.Stop();
                 masterClient?.Close();
 
-                if (fileHandles != null)
+                if (openedHandles != null)
                 {
-                    foreach (var h in fileHandles.Values)
+                    foreach (var h in openedHandles.Values)
                     {
                         try { h.Dispose(); } catch { }
                     }

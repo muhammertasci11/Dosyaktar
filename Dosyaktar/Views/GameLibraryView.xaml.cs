@@ -26,6 +26,7 @@ namespace Dosyaktar.Views
         private bool _ready;
         private bool _canSend;
         private bool _sending;
+        private bool _refreshPending;
         private int _filteredCount;
 
         /// <summary>Gönder butonuna basıldığında seçili oyunları taşır.</summary>
@@ -128,7 +129,17 @@ namespace Dosyaktar.Views
         /// <summary>Kütüphaneleri yeniden tarar.</summary>
         public async Task RefreshAsync()
         {
-            if (!_ready || _library.IsScanning) return;
+            if (!_ready) return;
+
+            // Kurulum az önce bitmiş olabilir; süren tarama eski listeyi
+            // döndürecekse isteği düşürme, tarama bitince yinele.
+            if (_library.IsScanning)
+            {
+                _refreshPending = true;
+                return;
+            }
+
+            _refreshPending = false;
 
             _scanCts?.Dispose();
             _scanCts = new CancellationTokenSource();
@@ -174,6 +185,12 @@ namespace Dosyaktar.Views
             {
                 BtnRefresh.IsEnabled = true;
                 UpdateViewState();
+
+                if (_refreshPending)
+                {
+                    _refreshPending = false;
+                    _ = RefreshAsync();
+                }
             }
         }
 

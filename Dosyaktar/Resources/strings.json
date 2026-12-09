@@ -3876,5 +3876,61 @@
     "fr": "{0}/{1} · {2} envoyé",
     "es": "{0}/{1} · {2} enviado",
     "ja": "{0}/{1} · {2} を送信しました"
+  },
+  "Flash Modu: {0} dosya hazırlanıyor…": {
+    "en": "Flash mode: preparing {0} files…",
+    "de": "Flash-Modus: {0} Dateien werden vorbereitet…",
+    "fr": "Mode Flash : préparation de {0} fichiers…",
+    "es": "Modo Flash: preparando {0} archivos…",
+    "ja": "フラッシュモード: {0} 件のファイルを準備中…"
+  },
+  "Geçersiz parça başlığı.": {
+    "en": "Invalid chunk header.",
+    "de": "Ungültiger Chunk-Header.",
+    "fr": "En-tête de fragment non valide.",
+    "es": "Cabecera de fragmento no válida.",
+    "ja": "無効なチャンクヘッダーです。"
+  },
+  "Aynı adlı dosyalar korundu; indirilen kopya: {0}": {
+    "en": "Files with the same name were kept; downloaded copy: {0}",
+    "de": "Dateien mit gleichem Namen wurden beibehalten; heruntergeladene Kopie: {0}",
+    "fr": "Les fichiers portant le même nom ont été conservés ; copie téléchargée : {0}",
+    "es": "Se conservaron los archivos con el mismo nombre; copia descargada: {0}",
+    "ja": "同名のファイルは保持しました。ダウンロードしたコピー: {0}"
+  },
+  "{0} klasörü boş geldi: {1}. Dosyalar indirme klasöründe: {2}": {
+    "en": "{0} arrived as an empty folder: {1}. The files are in the downloads folder: {2}",
+    "de": "{0} kam als leerer Ordner an: {1}. Die Dateien liegen im Download-Ordner: {2}",
+    "fr": "{0} est arrivé sous forme de dossier vide : {1}. Les fichiers sont dans le dossier de téléchargements : {2}",
+    "es": "{0} llegó como carpeta vacía: {1}. Los archivos están en la carpeta de descargas: {2}",
+    "ja": "{0} は空のフォルダーとして届きました: {1}。ファイルはダウンロードフォルダーにあります: {2}"
+  },
+  "{0} klasörü boş: {1}. Dosyalar indirme klasöründe: {2}": {
+    "en": "The {0} folder is empty: {1}. The files are in the downloads folder: {2}",
+    "de": "Der Ordner {0} ist leer: {1}. Die Dateien liegen im Download-Ordner: {2}",
+    "fr": "Le dossier {0} est vide : {1}. Les fichiers sont dans le dossier de téléchargements : {2}",
+    "es": "La carpeta {0} está vacía: {1}. Los archivos están en la carpeta de descargas: {2}",
+    "ja": "{0} のフォルダーは空です: {1}。ファイルはダウンロードフォルダーにあります: {2}"
+  },
+  "{0} mevcut klasörde tamamlandı: {1}.{2}": {
+    "en": "{0} was completed in the existing folder: {1}.{2}",
+    "de": "{0} wurde im vorhandenen Ordner vervollständigt: {1}.{2}",
+    "fr": "{0} a été complété dans le dossier existant : {1}.{2}",
+    "es": "{0} se completó en la carpeta existente: {1}.{2}",
+    "ja": "{0} を既存のフォルダーで完成させました: {1}.{2}"
+  },
+  "{0} zaten kurulu: {1}. İndirilen kopya silinmedi: {2}": {
+    "en": "{0} is already installed: {1}. The downloaded copy was not deleted: {2}",
+    "de": "{0} ist bereits installiert: {1}. Die heruntergeladene Kopie wurde nicht gelöscht: {2}",
+    "fr": "{0} est déjà installé : {1}. La copie téléchargée n'a pas été supprimée : {2}",
+    "es": "{0} ya está instalado: {1}. La copia descargada no se eliminó: {2}",
+    "ja": "{0} はすでにインストールされています: {1}。ダウンロードしたコピーは削除されていません: {2}"
+  },
+  "Oyun klasörü beklenen yerde değil: {0}. Dosyalar indirme klasöründe: {1}": {
+    "en": "The game folder is not where expected: {0}. The files are in the downloads folder: {1}",
+    "de": "Der Spielordner ist nicht am erwarteten Ort: {0}. Die Dateien liegen im Download-Ordner: {1}",
+    "fr": "Le dossier du jeu n'est pas à l'emplacement attendu : {0}. Les fichiers sont dans le dossier de téléchargements : {1}",
+    "es": "La carpeta del juego no está donde se esperaba: {0}. Los archivos están en la carpeta de descargas: {1}",
+    "ja": "ゲームのフォルダーが想定の場所にありません: {0}。ファイルはダウンロードフォルダーにあります: {1}"
   }
 }

@@ -345,6 +345,20 @@ namespace Dosyaktar.Services
         // ── tarama ────────────────────────────────────────────────────────
         public async Task<List<GameEntry>> ScanAsync(CancellationToken ct = default)
         {
+            try
+            {
+                return await ScanCoreAsync(ct);
+            }
+            finally
+            {
+                // İptal ya da beklenmeyen hata taramayı yarıda bıraksa bile
+                // bayrak kapanır: yoksa sonraki yenilemeler sessizce düşer.
+                IsScanning = false;
+            }
+        }
+
+        private async Task<List<GameEntry>> ScanCoreAsync(CancellationToken ct)
+        {
             IsScanning = true;
             Status?.Invoke(this, Loc.S("Kütüphaneler taranıyor…"));
 
@@ -439,7 +453,6 @@ namespace Dosyaktar.Services
             Status?.Invoke(this, Loc.F("{0} oyun bulundu", unique.Count));
             return unique;
         }
-
         // ── boyutları arka planda tamamla ─────────────────────────────────
         public async Task SizeMissingAsync(IReadOnlyList<GameEntry> games,
                                            IProgress<GameEntry>? progress = null,
