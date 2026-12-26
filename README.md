@@ -7,7 +7,7 @@
 **Files, folders and installed games over your local network. No internet, no account, no ads.**
 
 [![Latest release](https://img.shields.io/github/v/release/muhammertasci11/Dosyaktar?style=flat-square&logo=github&label=release)](https://github.com/muhammertasci11/Dosyaktar/releases/latest)
-[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.3/Dosyaktar.exe)
+[![Download](https://img.shields.io/badge/download-Dosyaktar.exe-6a3bff?style=flat-square&logo=windows)](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.4/Dosyaktar.exe)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4?style=flat-square&logo=dotnet)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d6?style=flat-square&logo=windows)
 ![Languages](https://img.shields.io/badge/languages-6-0bbfd6?style=flat-square)
@@ -29,12 +29,12 @@ Flash mode splits files into 8 MB chunks and carries them over **up to 32 parall
 ## Download
 
 - **File** — `Dosyaktar.exe`
-- **Version** — 2.5.3
-- **Size** — 77.4 MB (77,458,181 bytes)
-- **SHA-256** — `5EE1421F79D1D9A370DDA3509276B9E7D682963B4A766D198635DE8C64775C4A`
+- **Version** — 2.5.4
+- **Size** — 77.4 MB (77,480,182 bytes)
+- **SHA-256** — `624087DD1C1AB43BCF2E8E2BCE8BF5EB77E02F4B1FC3CB9B79249BBE0A3BFE3B`
 - **System** — Windows 10 / 11 (x64)
 
-**[Download Dosyaktar v2.5.3](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.3/Dosyaktar.exe)**
+**[Download Dosyaktar v2.5.4](https://github.com/muhammertasci11/Dosyaktar/releases/download/v2.5.4/Dosyaktar.exe)**
 
 > Both computers must run the same version. On first start the app asks for administrator rights once, to add the Windows Firewall rule for the LAN ports.
 
@@ -48,7 +48,7 @@ Flash mode splits files into 8 MB chunks and carries them over **up to 32 parall
 
 ## In action
 
-<img src="docs/shots/dosyaktar-demo.gif?v=2.5.3" width="100%" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 6 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
+<img src="docs/shots/dosyaktar-demo.gif?v=2.5.4" width="100%" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 6 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
 
 <sub>Recorded from two Dosyaktar windows on one machine: pick the device, send, accept, done.</sub>
 

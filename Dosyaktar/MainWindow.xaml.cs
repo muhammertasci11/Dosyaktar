@@ -3254,7 +3254,10 @@ namespace Dosyaktar
                 }
                 else if (!silentAuto)
                 {
-                    SetStatus(Loc.S("Sürüm güncel"), "ok");
+                    if (svc.LastCheckFailed)
+                        SetStatus(Loc.S("Güncelleme kontrolü başarısız"), "err");
+                    else
+                        SetStatus(Loc.S("Sürüm güncel"), "ok");
                 }
             }
             catch (Exception ex)
