@@ -12,6 +12,7 @@ namespace Dosyaktar.Services
         public bool   CheckUpdates  { get; set; } = true;
         public bool   AutoUpdate    { get; set; } = true;  // Varsayılan: otomatik güncelle
         public bool   AutoReceive   { get; set; } = true;  // Oturum açıkken dinlemeye başla
+        public bool   AutoOpenOnReceive { get; set; } = true; // Gelen dosya/oyun konumunu aç
         public bool   DarkMode      { get; set; } = false;
         public string Theme         { get; set; } = "prism";
         public string Hostname      { get; set; } = Environment.MachineName;

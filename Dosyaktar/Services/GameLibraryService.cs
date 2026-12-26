@@ -370,7 +370,8 @@ namespace Dosyaktar.Services
                 ("Battle.net", ScanBattleNetAsync),
                 ("Ubisoft",    ScanUbisoftAsync),
                 ("EA",         ScanEaAsync),
-                ("Riot",       ScanRiotAsync)
+                ("Riot",       ScanRiotAsync),
+                (Loc.S("Klasör"), ScanStandaloneAsync)
             };
 
             var found = new List<GameEntry>();
@@ -589,65 +590,316 @@ namespace Dosyaktar.Services
         // ══════════════════════════════════════════════════════════════════
         //  EPIC
         // ══════════════════════════════════════════════════════════════════
-        private async Task<List<GameEntry>> ScanEpicAsync(CancellationToken ct)
+        private sealed class EpicHit
         {
-            await Task.Yield();
-            var games = new List<GameEntry>();
+            public string  Path = "";
+            public string  Name = "";
+            public int     NamePriority;
+            public string? Namespace;
+            public string? ItemId;
+            public string? AppName;
+            public string? LaunchExecutable;
+            public string? ManifestPath;
+            public int     ManifestPriority;
+        }
 
-            string dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                "Epic", "EpicGamesLauncher", "Data", "Manifests");
+        private Task<List<GameEntry>> ScanEpicAsync(CancellationToken ct)
+            => Task.Run(() => ScanEpicCore(ct), ct);
 
-            if (!Directory.Exists(dir)) return games;
+        private static List<GameEntry> ScanEpicCore(CancellationToken ct)
+        {
+            var hits = new Dictionary<string, EpicHit>(StringComparer.OrdinalIgnoreCase);
+            string localEpic = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "com.epicgames.eglv2");
+            string catalogCache = Path.Combine(localEpic, "cache", "prod", "catalog-cache.json");
+            var catalog = LoadEpicCatalogTitles(catalogCache);
 
-            foreach (var item in Directory.EnumerateFiles(dir, "*.item"))
+            void Upsert(string? rawPath, string? name, int namePriority,
+                        string? ns, string? itemId, string? app, string? launchExe,
+                        string? manifestPath, int manifestPriority)
+            {
+                if (string.IsNullOrWhiteSpace(rawPath)) return;
+
+                string full;
+                try { full = Path.GetFullPath(rawPath.Trim().Trim('"')); }
+                catch { return; }
+
+                string key = full.TrimEnd('\\', '/');
+                if (key.Length == 0) return;
+
+                if (!hits.TryGetValue(key, out var hit))
+                {
+                    hit = new EpicHit { Path = full };
+                    hits[key] = hit;
+                }
+
+                if (!string.IsNullOrWhiteSpace(name) && namePriority >= hit.NamePriority)
+                {
+                    hit.Name = name!.Trim();
+                    hit.NamePriority = namePriority;
+                }
+                if (hit.Namespace == null && !string.IsNullOrWhiteSpace(ns)) hit.Namespace = ns;
+                if (hit.ItemId == null && !string.IsNullOrWhiteSpace(itemId)) hit.ItemId = itemId;
+                if (hit.AppName == null && !string.IsNullOrWhiteSpace(app)) hit.AppName = app;
+                if (hit.LaunchExecutable == null && !string.IsNullOrWhiteSpace(launchExe))
+                    hit.LaunchExecutable = launchExe;
+                if (!string.IsNullOrWhiteSpace(manifestPath) && manifestPriority >= hit.ManifestPriority)
+                {
+                    hit.ManifestPath = manifestPath;
+                    hit.ManifestPriority = manifestPriority;
+                }
+            }
+
+            void LoadItemFile(string itemPath, int priority)
             {
                 ct.ThrowIfCancellationRequested();
                 try
                 {
-                    using var doc = JsonDocument.Parse(File.ReadAllText(item));
+                    using var doc = JsonDocument.Parse(File.ReadAllText(itemPath));
                     var root = doc.RootElement;
+                    if (root.ValueKind != JsonValueKind.Object) return;
 
                     if (root.TryGetProperty("bIsIncompleteInstall", out var incomplete)
-                        && incomplete.ValueKind == JsonValueKind.True) continue;
+                        && incomplete.ValueKind == JsonValueKind.True) return;
 
                     string? name = Str(root, "DisplayName");
-                    string? path = Str(root, "InstallLocation");
+                    string? dir  = Str(root, "InstallLocation");
                     string? app  = Str(root, "AppName");
                     string? ns   = Str(root, "CatalogNamespace");
                     string? cat  = Str(root, "CatalogItemId");
-                    if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(path)) continue;
-                    if (!Directory.Exists(path)) continue;
+                    string? exe  = Str(root, "LaunchExecutable");
+                    if (string.IsNullOrWhiteSpace(dir)) return;
 
-                    string? uri = null;
-                    if (!string.IsNullOrWhiteSpace(ns) && !string.IsNullOrWhiteSpace(cat)
-                        && !string.IsNullOrWhiteSpace(app))
-                        uri = $"com.epicgames.launcher://apps/{ns}%3A{cat}%3A{app}?action=launch&silent=true";
+                    if (string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(cat)
+                        && catalog.TryGetValue(cat!, out var title)) name = title;
 
-                    string? exe = null;
-                    var launchExe = Str(root, "LaunchExecutable");
-                    if (!string.IsNullOrWhiteSpace(launchExe))
-                    {
-                        string candidate = Path.Combine(path, launchExe.Replace('/', '\\'));
-                        if (File.Exists(candidate)) exe = candidate;
-                    }
-
-                    games.Add(new GameEntry
-                    {
-                        Name           = name,
-                        InstallPath    = path,
-                        Provider       = GameProvider.Epic,
-                        AppId          = app,
-                        ManifestPath   = item,
-                        LaunchUri      = uri,
-                        ExecutablePath = exe,
-                        CoverPath      = FindLocalIcon(path)
-                    });
+                    Upsert(dir, name, priority, ns, cat, app, exe, itemPath, priority);
                 }
-                catch { }
+                catch { /* bozuk .item → atla */ }
             }
 
-            await Task.CompletedTask;
+            // 1) Güncel Epic istemcisinin tarama kayıtları (import-scan, not-imported dahil)
+            string importDir = Path.Combine(localEpic, "import-scan", "v1-items");
+            if (Directory.Exists(importDir))
+            {
+                foreach (var item in SafeEnumerateFiles(importDir, "*.item", SearchOption.AllDirectories))
+                    LoadItemFile(item, 3);
+            }
+
+            // 2) Eski Epic manifest klasörü (geriye dönük destek)
+            string legacyDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                "Epic", "EpicGamesLauncher", "Data", "Manifests");
+            if (Directory.Exists(legacyDir))
+            {
+                foreach (var item in SafeEnumerateFiles(legacyDir, "*.item", SearchOption.TopDirectoryOnly))
+                    LoadItemFile(item, 2);
+            }
+
+            // 3) Kurulum günlüğü: aynı installationId için son satır geçerlidir.
+            string installations = Path.Combine(localEpic, "installations.jsonl");
+            if (File.Exists(installations))
+            {
+                var last = new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    foreach (var line in File.ReadLines(installations))
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        if (string.IsNullOrWhiteSpace(line)) continue;
+                        try
+                        {
+                            using var doc = JsonDocument.Parse(line);
+                            var root = doc.RootElement;
+                            if (root.ValueKind != JsonValueKind.Object) continue;
+                            string? id = Str(root, "installationId");
+                            if (string.IsNullOrWhiteSpace(id)) continue;
+                            last[id!] = root.Clone();
+                        }
+                        catch { }
+                    }
+                }
+                catch { }
+
+                foreach (var root in last.Values)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    bool complete = root.TryGetProperty("complete", out var c)
+                                    && c.ValueKind == JsonValueKind.True;
+                    if (!complete) continue;
+
+                    string? dir = Str(root, "dir");
+                    if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir)) continue;
+
+                    string? ns     = Str(root, "namespace");
+                    string? itemId = Str(root, "itemId");
+                    string? app    = Str(root, "artifactId");
+                    string? exe    = Str(root, "launchExecutable");
+                    string? title  = null;
+                    if (!string.IsNullOrWhiteSpace(itemId)) catalog.TryGetValue(itemId!, out title);
+
+                    Upsert(dir, title, 2, ns, itemId, app, exe, null, 0);
+                }
+            }
+
+            // 4) Listelerde olmayan Epic klasörleri: sürücü kökü\Epic Games ve Program Files\Epic Games
+            var epicRoots = new List<string>();
+            foreach (var driveRoot in FixedDriveRoots())
+                epicRoots.Add(Path.Combine(driveRoot, "Epic Games"));
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            if (!string.IsNullOrWhiteSpace(pf)) epicRoots.Add(Path.Combine(pf, "Epic Games"));
+            if (!string.IsNullOrWhiteSpace(pf86)) epicRoots.Add(Path.Combine(pf86, "Epic Games"));
+
+            foreach (var epicRoot in epicRoots.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!Directory.Exists(epicRoot)) continue;
+
+                foreach (var dir in SafeEnumerateDirectories(epicRoot))
+                {
+                    ct.ThrowIfCancellationRequested();
+                    try
+                    {
+                        string full = Path.GetFullPath(dir);
+                        string key = full.TrimEnd('\\', '/');
+                        if (hits.ContainsKey(key)) continue;
+
+                        string folder = Path.GetFileName(key);
+                        string name = GameDiscovery.CleanName(folder);
+                        Upsert(full, string.IsNullOrWhiteSpace(name) ? folder : name, 1,
+                               null, null, null, null, null, 0);
+                    }
+                    catch { }
+                }
+            }
+
+            var games = new List<GameEntry>();
+            foreach (var hit in hits.Values)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!Directory.Exists(hit.Path)) continue;
+
+                string name = hit.Name;
+                if (string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(hit.ItemId)
+                    && catalog.TryGetValue(hit.ItemId!, out var title))
+                    name = title;
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    string folder = Path.GetFileName(hit.Path.TrimEnd('\\', '/'));
+                    name = GameDiscovery.CleanName(folder);
+                    if (string.IsNullOrWhiteSpace(name)) name = folder;
+                }
+
+                string? exe = null;
+                if (!string.IsNullOrWhiteSpace(hit.LaunchExecutable))
+                {
+                    string candidate = Path.Combine(hit.Path,
+                        hit.LaunchExecutable!.Replace('/', '\\').TrimStart('\\'));
+                    if (File.Exists(candidate)) exe = candidate;
+                }
+                exe ??= GameDiscovery.FindBestExe(hit.Path);
+
+                string? uri = null;
+                if (!string.IsNullOrWhiteSpace(hit.Namespace)
+                    && !string.IsNullOrWhiteSpace(hit.ItemId)
+                    && !string.IsNullOrWhiteSpace(hit.AppName))
+                {
+                    uri = $"com.epicgames.launcher://apps/{hit.Namespace}%3A{hit.ItemId}%3A{hit.AppName}?action=launch&silent=true";
+                }
+
+                games.Add(new GameEntry
+                {
+                    Name           = name,
+                    InstallPath    = hit.Path,
+                    Provider       = GameProvider.Epic,
+                    AppId          = string.IsNullOrWhiteSpace(hit.AppName) ? hit.ItemId : hit.AppName,
+                    ManifestPath   = hit.ManifestPath,
+                    LaunchUri      = uri,
+                    ExecutablePath = exe,
+                    CoverPath      = FindLocalIcon(hit.Path)
+                });
+            }
+
+            return games;
+        }
+
+        private static string[] SafeEnumerateFiles(string dir, string pattern, SearchOption option)
+        {
+            try { return Directory.GetFiles(dir, pattern, option); }
+            catch { return Array.Empty<string>(); }
+        }
+
+        private static string[] SafeEnumerateDirectories(string dir)
+        {
+            try { return Directory.GetDirectories(dir); }
+            catch { return Array.Empty<string>(); }
+        }
+
+        private static IEnumerable<string> FixedDriveRoots()
+        {
+            DriveInfo[] drives;
+            try { drives = DriveInfo.GetDrives(); }
+            catch { yield break; }
+
+            foreach (var drive in drives)
+            {
+                bool fixedType = false, ready = false;
+                try
+                {
+                    fixedType = drive.DriveType == DriveType.Fixed;
+                    if (fixedType) ready = drive.IsReady;
+                }
+                catch { }
+
+                if (fixedType && ready) yield return drive.RootDirectory.FullName;
+            }
+        }
+
+        private static Dictionary<string, string> LoadEpicCatalogTitles(string path)
+        {
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (!File.Exists(path)) return map;
+                using var doc = JsonDocument.Parse(File.ReadAllText(path));
+                var root = doc.RootElement;
+                if (!root.TryGetProperty("items", out var items)
+                    || items.ValueKind != JsonValueKind.Object) return map;
+
+                foreach (var prop in items.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind != JsonValueKind.Object) continue;
+                    if (!prop.Value.TryGetProperty("item", out var item)
+                        || item.ValueKind != JsonValueKind.Object) continue;
+                    string? title = Str(item, "title");
+                    if (!string.IsNullOrWhiteSpace(title)) map[prop.Name] = title!;
+                }
+            }
+            catch { }
+            return map;
+        }
+
+        // ══════════════════════════════════════════════════════════════════
+        //  Sağlayıcısız (klasöre indirilmiş) oyunlar
+        // ══════════════════════════════════════════════════════════════════
+        private async Task<List<GameEntry>> ScanStandaloneAsync(CancellationToken ct)
+        {
+            var found = await Task.Run(() => GameDiscovery.ScanDrives(ct), ct);
+            var games = new List<GameEntry>(found.Count);
+            foreach (var d in found)
+            {
+                games.Add(new GameEntry
+                {
+                    Name           = d.Name,
+                    InstallPath    = d.InstallPath,
+                    Provider       = GameProvider.Folder,
+                    ExecutablePath = d.ExecutablePath,
+                    IsCustom       = true,
+                    CoverPath      = FindLocalIcon(d.InstallPath)
+                });
+            }
             return games;
         }
 

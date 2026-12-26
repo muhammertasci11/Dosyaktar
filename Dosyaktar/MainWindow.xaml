@@ -1451,6 +1451,10 @@
                                         <CheckBox x:Name="ChkAutoReceive" Style="{StaticResource ToggleSwitch}"
                                                   Content="{loc:T 'Otomatik alma modu — gelen aktarımları sormadan kabul et'}"
                                                   Click="Setting_Changed"/>
+
+                                        <CheckBox x:Name="ChkAutoOpenReceive" Style="{StaticResource ToggleSwitch}"
+                                                  Content="{loc:T 'Alınan dosyanın konumunu otomatik aç'}"
+                                                  Margin="0,14,0,0" Click="Setting_Changed"/>
                                     </StackPanel>
                                 </Border>
 

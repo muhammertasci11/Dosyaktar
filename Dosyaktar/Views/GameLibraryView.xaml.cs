@@ -539,16 +539,41 @@ namespace Dosyaktar.Views
             try
             {
                 var owner = Window.GetWindow(this);
-                string? path = FolderPicker.ShowDialog(owner!, Loc.S("Oyun klasörü seç"));
+                string? path = FolderPicker.ShowDialog(owner, Loc.S("Oyun klasörü seç"));
                 if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
 
-                var rows = CustomGameStore.Load();
-                if (!rows.Any(r => string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase)))
+                var found = new List<(string Name, string Path)>();
+
+                var root = GameDiscovery.DetectRoot(path);
+                if (root != null)
                 {
-                    string name = Path.GetFileName(path.TrimEnd('\\', '/'));
-                    rows.Add((string.IsNullOrWhiteSpace(name) ? path : name, path));
-                    CustomGameStore.Save(rows);
+                    found.Add((root.Name, root.InstallPath));
                 }
+                else
+                {
+                    foreach (var game in GameDiscovery.FindGamesUnder(path))
+                        found.Add((game.Name, game.InstallPath));
+
+                    // Klasörün içinde tanınan oyun yoksa seçilen klasörün kendisi eklenir.
+                    if (found.Count == 0)
+                    {
+                        string trimmed = path.TrimEnd('\\', '/');
+                        string name = Path.GetFileName(trimmed);
+                        found.Add((string.IsNullOrWhiteSpace(name) ? path : name, path));
+                    }
+                }
+
+                var rows = CustomGameStore.Load();
+                bool changed = false;
+                foreach (var (name, gamePath) in found)
+                {
+                    if (rows.Any(r => string.Equals(r.Path, gamePath, StringComparison.OrdinalIgnoreCase)))
+                        continue;
+                    rows.Add((name, gamePath));
+                    changed = true;
+                }
+
+                if (changed) CustomGameStore.Save(rows);
 
                 await RefreshAsync();
             }

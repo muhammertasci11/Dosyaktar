@@ -1271,6 +1271,7 @@ namespace Dosyaktar
                         CompleteTransferCard(true, Loc.S("Oyun alındı — kurmaya hazır"));
                         SetStatus(Loc.F("{0} alındı — kurmaya hazır", meta.Name), "ok");
                         AppendLog(Loc.F("[Oyun] {0} alındı, kurulum bekliyor.", meta.Name), "ok");
+                        AutoOpenReceivedLocation(pending.StagingPath);
                     });
 
                     return;
@@ -1315,8 +1316,54 @@ namespace Dosyaktar
                     AddHistory(entry);
                     SetStatus(Loc.S("Dosyalar alındı"), "ok");
                     AppendLog(Loc.S("[Alındı] ") + dir, "ok");
+
+                    if (saved is { Count: 1 })
+                        AutoOpenReceivedLocation(null, saved[0]);
+                    else
+                        AutoOpenReceivedLocation(CommonTopFolder(dir, saved));
                 });
             });
+        }
+
+        /// <summary>
+        /// Gelen aktarımın konumunu Explorer'da açar. Tek dosyada dosyayı seçer,
+        /// klasör/oyun paketinde ilgili klasörü açar. Ayar kapalıysa dokunmaz.
+        /// </summary>
+        private void AutoOpenReceivedLocation(string? folder, string? fileToSelect = null)
+        {
+            if (!_settings.AutoOpenOnReceive) return;
+
+            try
+            {
+                string? target = null;
+                string? select = null;
+
+                if (!string.IsNullOrWhiteSpace(fileToSelect) && File.Exists(fileToSelect))
+                {
+                    select = fileToSelect;
+                    target = fileToSelect;
+                }
+                else if (!string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder))
+                {
+                    target = folder;
+                }
+
+                if (target == null) return;
+
+                string args = select != null
+                    ? $"/select,\"{select}\""
+                    : $"\"{target}\"";
+
+                Process.Start(new ProcessStartInfo("explorer.exe", args)
+                {
+                    UseShellExecute = true
+                });
+                AppendLog(Loc.S("Konum açıldı: ") + (select ?? target), "ok");
+            }
+            catch (Exception ex)
+            {
+                AppendLog(Loc.S("Konum açılamadı: ") + ex.Message, "warn");
+            }
         }
 
         private static long SafeSize(string path)
@@ -3004,6 +3051,7 @@ namespace Dosyaktar
             TxtDownloadFolder.Text = EffectiveDownloadDir;
 
             ChkAutoReceive.IsChecked = _settings.AutoReceive;
+            ChkAutoOpenReceive.IsChecked = _settings.AutoOpenOnReceive;
             ChkFlashMode.IsChecked   = _settings.UseFlashMode;
             ChkCheckUpdates.IsChecked = _settings.CheckUpdates;
             ChkAutoUpdate.IsChecked   = _settings.AutoUpdate;
@@ -3067,6 +3115,7 @@ namespace Dosyaktar
             else TxtDownloadFolder.Text = EffectiveDownloadDir;
 
             _settings.AutoReceive = ChkAutoReceive.IsChecked == true;
+            _settings.AutoOpenOnReceive = ChkAutoOpenReceive.IsChecked == true;
             _settings.UseFlashMode = ChkFlashMode.IsChecked == true;
             _settings.CheckUpdates = ChkCheckUpdates.IsChecked == true;
             _settings.AutoUpdate  = ChkAutoUpdate.IsChecked == true;

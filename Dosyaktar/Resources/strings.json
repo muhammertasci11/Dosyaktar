@@ -3932,5 +3932,12 @@
     "fr": "Le dossier du jeu n'est pas à l'emplacement attendu : {0}. Les fichiers sont dans le dossier de téléchargements : {1}",
     "es": "La carpeta del juego no está donde se esperaba: {0}. Los archivos están en la carpeta de descargas: {1}",
     "ja": "ゲームのフォルダーが想定の場所にありません: {0}。ファイルはダウンロードフォルダーにあります: {1}"
+  },
+  "Alınan dosyanın konumunu otomatik aç": {
+    "en": "Open received file location automatically",
+    "de": "Speicherort der empfangenen Datei automatisch öffnen",
+    "fr": "Ouvrir automatiquement l'emplacement du fichier reçu",
+    "es": "Abrir automáticamente la ubicación del archivo recibido",
+    "ja": "受信したファイルの場所を自動的に開く"
   }
 }
