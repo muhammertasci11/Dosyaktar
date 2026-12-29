@@ -109,7 +109,7 @@ Arayüz ve bu dokümanlar altı dilde gelir. Eksik metin anahtar değil, Türkç
 
 ## Geliştirici
 
-**[Muhammer Taşçı](https://github.com/muhammertasci11)** — Mekatronik Mühendisliği öğrencisi, yazılım ve otomasyon geliştirici.
+**[Muhammer Taşçı](https://muhammertasci11.github.io/)** — Mekatronik Mühendisliği öğrencisi, yazılım ve otomasyon geliştirici.
 
 ## Lisans
 

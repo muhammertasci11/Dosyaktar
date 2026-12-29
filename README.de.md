@@ -109,7 +109,7 @@ Oberfläche und diese Dokumentation gibt es in sechs Sprachen. Fehlende Texte fa
 
 ## Entwickler
 
-**[Muhammer Taşçı](https://github.com/muhammertasci11)** — Student der Mechatronik, Software- und Automatisierungsentwickler.
+**[Muhammer Taşçı](https://muhammertasci11.github.io/)** — Student der Mechatronik, Software- und Automatisierungsentwickler.
 
 ## Lizenz
 

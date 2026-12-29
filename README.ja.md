@@ -109,7 +109,7 @@ dotnet publish -c Release
 
 ## 作者
 
-**[Muhammer Taşçı](https://github.com/muhammertasci11)** — メカトロニクス工学専攻、ソフトウェアおよび自動化開発者。
+**[Muhammer Taşçı](https://muhammertasci11.github.io/)** — メカトロニクス工学専攻、ソフトウェアおよび自動化開発者。
 
 ## ライセンス
 

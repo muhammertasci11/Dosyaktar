@@ -109,7 +109,7 @@ The interface and these docs ship in six languages. Missing strings fall back to
 
 ## Author
 
-**[Muhammer Taşçı](https://github.com/muhammertasci11)** — Mechatronics Engineering student, software and automation developer.
+**[Muhammer Taşçı](https://muhammertasci11.github.io/)** — Mechatronics Engineering student, software and automation developer.
 
 ## License
 

@@ -109,7 +109,7 @@ La interfaz y esta documentación vienen en seis idiomas. Un texto que falte cae
 
 ## Autor
 
-**[Muhammer Taşçı](https://github.com/muhammertasci11)** — estudiante de Ingeniería Mecatrónica, desarrollador de software y automatización.
+**[Muhammer Taşçı](https://muhammertasci11.github.io/)** — estudiante de Ingeniería Mecatrónica, desarrollador de software y automatización.
 
 ## Licencia
 
