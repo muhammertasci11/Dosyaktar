@@ -20,7 +20,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/shots/dosyaktar-demo.gif?v=2.5.4" width="720" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 6 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
+  <img src="docs/shots/dosyaktar-demo.gif?v=2.5.4b" width="900" alt="Two Dosyaktar windows on one machine: a nearby device appears, a 6 GB file is sent, the other side accepts the 6-digit PIN, the progress bar fills and the status bar reads Transfer complete." />
 </p>
 
 <p align="center"><sub>Recorded from two Dosyaktar windows on one machine: pick the device, send, accept, done.</sub></p>

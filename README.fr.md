@@ -20,7 +20,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/shots/dosyaktar-demo.gif?v=2.5.4" width="720" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 6 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
+  <img src="docs/shots/dosyaktar-demo.gif?v=2.5.4b" width="900" alt="Deux fenêtres Dosyaktar sur une machine : un appareil proche apparaît, un fichier de 6 Go est envoyé, l’autre côté valide le code PIN à 6 chiffres, la barre de progression se remplit et la barre d’état affiche « Transfer complete »." />
 </p>
 
 <p align="center"><sub>Enregistré avec deux fenêtres Dosyaktar sur une même machine : choisir l’appareil, envoyer, accepter, terminé.</sub></p>

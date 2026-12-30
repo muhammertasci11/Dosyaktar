@@ -181,7 +181,9 @@ namespace Dosyaktar
             StartAmbientMotion();
             StartScanPulse();
             _ = CheckUpdatesOnStartAsync();
-            EnsureFirewallPermission();
+            // CLI/QA çalışmaları (--shot, --queue, --offscreen…) sisteme dokunmaz;
+            // yönetici izni isteyen güvenlik duvarı denemesi bu oturumlarda atlanır.
+            if (!App.Ephemeral) EnsureFirewallPermission();
         }
 
         /// <summary>

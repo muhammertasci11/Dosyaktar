@@ -20,7 +20,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/shots/dosyaktar-demo.gif?v=2.5.4" width="720" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 6 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
+  <img src="docs/shots/dosyaktar-demo.gif?v=2.5.4b" width="900" alt="Tek makinede iki Dosyaktar penceresi: yakındaki cihaz belirir, 6 GB dosya gönderilir, karşı taraf 6 haneli PIN’i kabul eder, ilerleme çubuğu dolar ve durum çubuğunda “Aktarım tamamlandı” yazar." />
 </p>
 
 <p align="center"><sub>Tek makinede iki Dosyaktar penceresinden kaydedildi: cihazı seç, gönder, kabul et, bitti.</sub></p>
